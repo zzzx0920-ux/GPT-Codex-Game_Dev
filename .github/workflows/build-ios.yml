@@ -1,0 +1,35 @@
+name: Build Beuri Face (unsigned)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract app source
+        run: unzip -q BeuriFace-source.zip -d source
+      - name: Core tests
+        working-directory: source
+        run: swift test
+      - name: Build iPhone app without signing
+        working-directory: source
+        run: >-
+          xcodebuild -project BeuriFace.xcodeproj -scheme BeuriFace
+          -configuration Release -destination 'generic/platform=iOS'
+          -archivePath build/BeuriFace.xcarchive
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+      - name: Package unsigned build
+        working-directory: source
+        run: |
+          mkdir -p build/package/Payload
+          cp -R build/BeuriFace.xcarchive/Products/Applications/BeuriFace.app build/package/Payload/
+          cd build/package
+          zip -qry ../BeuriFace-UNSIGNED.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeuriFace-UNSIGNED-needs-signing
+          path: source/build/BeuriFace-UNSIGNED.ipa
+          retention-days: 7
