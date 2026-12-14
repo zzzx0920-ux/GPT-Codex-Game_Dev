@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Demo GIF and stills recorded in Godot 4.4.1 (Movie Maker)
+- CI smoke test: runs the demo in Godot 4.4.1 on every push
+- Fire tuned: 64 particles, narrower quad, softer intensity, earlier dissolve; closer demo camera
+- `docs/.gdignore` so documentation images are not imported
 - `VfxSpawner.spawn()` one-line API; one-shot effects free themselves
 - Demo spawns hit sparks from code; project icon; texture preview image in README
 - `docs/case_studies.md`: comparison with other Godot VFX repos

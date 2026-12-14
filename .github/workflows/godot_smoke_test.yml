@@ -1,0 +1,30 @@
+name: Godot smoke test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  run-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GODOT_VERSION: 4.4.1-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot and verify checksum
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}
+          file=Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -sSL -o "$file" "$base/$file"
+          curl -sSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep " $file\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$file" && mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
+      - name: Import assets
+        run: ./godot --headless --path . --import 2>&1 | tee import.log
+      - name: Run the demo for 120 frames
+        run: ./godot --headless --path . --quit-after 120 2>&1 | tee run.log
+      - name: Fail on engine or script errors
+        run: |
+          if grep -E "ERROR|SCRIPT ERROR|Parse Error" import.log run.log; then exit 1; fi
+          echo "No errors"

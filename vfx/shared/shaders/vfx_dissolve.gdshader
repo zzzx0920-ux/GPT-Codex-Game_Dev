@@ -33,7 +33,7 @@ void fragment() {
 	vec3 m = texture(mask_tex, warped).rgb;
 	float heat = m.r * (0.6 + 0.8 * n1 * n2) * mix(0.7, 1.0, m.b);
 	// Dissolve: raise the threshold as the particle ages, top of the flame first.
-	float threshold = life + (1.0 - m.g) * 0.3;
+	float threshold = life * 0.85 + (1.0 - m.g) * 0.25;
 	float alpha = smoothstep(threshold, threshold + edge_softness, heat);
 	ALBEDO = texture(ramp_tex, vec2(clamp(heat, 0.0, 1.0), 0.5)).rgb * intensity * COLOR.rgb;
 	ALPHA = alpha * COLOR.a;
