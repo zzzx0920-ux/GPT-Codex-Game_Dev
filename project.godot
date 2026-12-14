@@ -9,6 +9,7 @@ config/name="Godot VFX Toolkit"
 config/description="Shared VFX shaders, textures and texture-management standards for Godot 4."
 run/main_scene="res://demo/demo.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
+config/icon="res://icon.svg"
 
 [rendering]
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vfx/fire/fire.tscn" id="1_fire"]
-[ext_resource type="PackedScene" path="res://vfx/hit_sparks/hit_sparks.tscn" id="2_sparks"]
+[ext_resource type="Script" path="res://demo/demo.gd" id="2_script"]
 
 [sub_resource type="Environment" id="Environment_demo"]
 background_mode = 1
@@ -9,6 +9,7 @@ background_color = Color(0.03, 0.04, 0.06, 1)
 glow_enabled = true
 
 [node name="Demo" type="Node3D"]
+script = ExtResource("2_script")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_demo")
@@ -18,5 +19,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 4)
 
 [node name="Fire" parent="." instance=ExtResource("1_fire")]
 
-[node name="HitSparks" parent="." instance=ExtResource("2_sparks")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1, 0)
