@@ -1,8 +1,8 @@
 # Beuri Face
 
-iPhone facial capture for Unreal Engine Live Link — over a **USB cable** or Wi‑Fi.
+iPhone facial capture for **Godot 4** and Unreal Engine Live Link — over a **USB cable** or Wi‑Fi.
 
-Beuri Face reads ARKit face blendshapes on an iPhone with a TrueDepth camera and streams them to Unreal Engine using the Live Link ARKit UDP protocol (v6). It is built for indie animators and game developers who want to drive a character's face without a mocap rig.
+Beuri Face reads ARKit face blendshapes on an iPhone with a TrueDepth camera and streams them using the Live Link ARKit UDP protocol (v6). A drop-in GDScript receiver drives blend shapes in Godot 4 directly; Unreal's Live Link ARKit source works too. It is built for indie animators and game developers who want to drive a character's face without a mocap rig.
 
 > 아이폰 ARKit 얼굴 추적 값을 언리얼 엔진 Live Link로 보내는 앱입니다. USB 케이블(인터넷·Wi‑Fi 불필요) 또는 Wi‑Fi로 전송합니다. 카메라 영상은 저장하거나 전송하지 않고 표정 수치만 보냅니다.
 
@@ -24,7 +24,8 @@ Beuri Face reads ARKit face blendshapes on an iPhone with a TrueDepth camera and
 | `Tests/` | XCTest for the packet layout |
 | `Tools/protocol_probe.py` | Python reference encoder, layout check, and optional localhost probe |
 | `Tools/generate_project.py` | Regenerates `BeuriFace.xcodeproj` |
-| `docs/` | Guides — [3D effects & texture management](docs/3d-effects-texture-guide.md) (Korean) |
+| `godot/beuri_face_receiver.gd` | Godot 4 receiver: UDP → blend shapes + wrinkle‑map weights |
+| `docs/` | [Godot 4 3D VFX & texture management guide](docs/godot_3d_vfx_texture_guide.md) (Korean) |
 | `.github/workflows/build-ios.yml` | CI: runs tests and builds an **unsigned** `.ipa` |
 
 ## Build
@@ -45,6 +46,13 @@ python3 Tools/protocol_probe.py                 # layout check
 python3 Tools/protocol_probe.py --send-local    # synthetic frames to 127.0.0.1:11112 for 20 s
 ```
 
+## Use with Godot 4
+
+1. Copy `godot/beuri_face_receiver.gd` into your project and attach it to the face `MeshInstance3D`.
+2. Name the model's shape keys after ARKit channels (`EyeBlinkLeft`, `JawOpen`, … or `eyeBlinkLeft`).
+3. Run the scene. In the app: settings → **Wi‑Fi**, enter the PC IP and port `11111`, Subject `iPhone`, then start.
+4. Optional: assign the face `ShaderMaterial` to `wrinkle_material` to get `wrinkle_weights` (eye, brow, mouth) for wrinkle normal maps. See the [guide](docs/godot_3d_vfx_texture_guide.md#9-베우리-얼굴-beuri-face--godot-블렌드셰이프--주름-맵).
+
 ## Use with Unreal Engine
 
 **Wi‑Fi**
@@ -62,7 +70,8 @@ python3 Tools/protocol_probe.py --send-local    # synthetic frames to 127.0.0.1:
 - Publish the PC‑side USB bridge
 - Head rotation and eye gaze channels
 - Signed TestFlight build
-- Example Unreal project with a Live Link‑driven face and wrinkle maps
+- Example Godot 4 project with a Beuri face, blend shapes and wrinkle maps
+- Godot USB receiver (no Wi‑Fi needed)
 
 ## Contributing
 
