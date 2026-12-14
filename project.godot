@@ -1,0 +1,15 @@
+; Engine configuration file.
+; Open this folder with Godot 4 (Project Manager -> Import).
+
+config_version=5
+
+[application]
+
+config/name="Godot VFX Toolkit"
+config/description="Shared VFX shaders, textures and texture-management standards for Godot 4."
+run/main_scene="res://demo/demo.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

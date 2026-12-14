@@ -1,7 +1,8 @@
 # Godot 4 — 3D 이펙트 & 텍스처 관리 가이드
 
-베우리 캐릭터 얼굴과 3D 이펙트(파티클)에 쓰는 텍스처를 Godot 4에서 **가볍고, 찾기 쉽고, 다시 쓰기 좋게** 관리하는 방법입니다.
+3D 이펙트(파티클)와 캐릭터에 쓰는 텍스처를 Godot 4에서 **가볍고, 찾기 쉽고, 다시 쓰기 좋게** 관리하는 방법입니다.
 Godot 공식 문서의 *Project organization*, *Importing images* 권장 사항을 기준으로 했습니다.
+이 저장소 자체가 이 규칙대로 만들어져 있고, `tools/check_assets.py`가 규칙을 자동으로 검사합니다(GitHub Actions에서 push마다 실행).
 
 ---
 
@@ -9,15 +10,15 @@ Godot 공식 문서의 *Project organization*, *Importing images* 권장 사항�
 
 - **파일·폴더 이름은 모두 `snake_case` 소문자.** 공식 문서 권장 사항입니다. 내보낸 게임(PCK)은 대소문자를 구분하기 때문에, Windows에서 잘 되던 경로가 빌드 후 깨지는 문제를 막아 줍니다.
 - 예외: C# 스크립트는 `PascalCase.cs`.
-- 노드 이름은 `PascalCase` (`BeuriHead`, `HitSparks`), 변수·함수는 `snake_case`.
+- 노드 이름은 `PascalCase` (`HeroHead`, `HitSparks`), 변수·함수는 `snake_case`.
 
 텍스처 접미어(용도)를 붙여서 한눈에 구분합니다.
 
 | 접미어 | 뜻 | 예시 |
 |---|---|---|
-| `_albedo` | 색(Base Color) | `beuri_face_albedo.png` |
-| `_normal` | 노멀 맵 | `beuri_face_normal.png` |
-| `_orm` | AO·Roughness·Metallic 패킹 | `beuri_face_orm.png` |
+| `_albedo` | 색(Base Color) | `hero_face_albedo.png` |
+| `_normal` | 노멀 맵 | `hero_face_normal.png` |
+| `_orm` | AO·Roughness·Metallic 패킹 | `hero_face_orm.png` |
 | `_mask` | 흑백/채널 패킹 마스크 | `fire_mask.png` |
 | `_emission` | 발광 | `rune_emission.png` |
 | `_flipbook_8x8` | 플립북(가로×세로 칸 수) | `smoke_flipbook_8x8.png` |
@@ -34,23 +35,21 @@ Godot 공식 권장은 **에셋을 그것을 쓰는 씬 옆에 두는 것**입�
 res://
 ├─ project.godot
 ├─ characters/
-│  └─ beuri/
-│     ├─ beuri.tscn
-│     ├─ beuri.glb
-│     ├─ beuri_face_albedo.png
-│     ├─ beuri_face_normal.png
-│     ├─ beuri_face_orm.png
-│     ├─ beuri_wrinkle_normal.png
-│     ├─ beuri_wrinkle_mask.png
-│     └─ beuri_face.gdshader
+│  └─ hero/
+│     ├─ hero.tscn
+│     ├─ hero.glb
+│     ├─ hero_face_albedo.png
+│     ├─ hero_face_normal.png
+│     └─ hero_face_orm.png
 ├─ vfx/
 │  ├─ shared/                 여러 이펙트가 같이 쓰는 것
 │  │  ├─ textures/            noise, ramp, 원·링·스파크 모양
 │  │  └─ shaders/             vfx_additive.gdshader, vfx_dissolve.gdshader
 │  ├─ hit_sparks/
-│  │  ├─ hit_sparks.tscn      (GPUParticles3D)
-│  │  └─ hit_sparks_material.tres
+│  │  └─ hit_sparks.tscn      (GPUParticles3D)
 │  └─ fire/
+│     ├─ fire.tscn
+│     └─ fire_mask.png        이 이펙트만 쓰는 채널 패킹 마스크
 ├─ addons/                    외부 플러그인은 여기만
 └─ source_art/                .psd .kra .blend 원본
    └─ .gdignore               ← 빈 파일. Godot가 이 폴더를 임포트하지 않음
@@ -118,13 +117,12 @@ uniform sampler2D ramp_tex : source_color, repeat_disable, filter_linear;
 | 노이즈 | 256~512 |
 | 램프 | 256×1 ~ 256×8 |
 | 얼굴 albedo / normal | 2048 (클로즈업 많으면 4096) |
-| 주름 노멀 / 마스크 | 1024 |
 
 ## 6. 채널 패킹
 
 흑백 마스크 여러 장을 RGBA 한 장에 넣으면 샘플 수와 메모리가 같이 줄어듭니다.
 
-`fire_mask.png`
+[`vfx/fire/fire_mask.png`](../vfx/fire/fire_mask.png)
 | 채널 | 내용 |
 |---|---|
 | R | 기본 모양 |
@@ -164,6 +162,8 @@ StandardMaterial3D로 할 때:
 
 ## 8. 텍스처를 새로 안 그리는 셰이더 기법
 
+완성본: [`vfx/shared/shaders/vfx_dissolve.gdshader`](../vfx/shared/shaders/vfx_dissolve.gdshader) (파티클 수명에 따라 디졸브), [`vfx_additive.gdshader`](../vfx/shared/shaders/vfx_additive.gdshader) (스파크·글로우). 아래는 핵심만 줄인 예입니다.
+
 ```glsl
 shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled;
@@ -190,15 +190,12 @@ void fragment() {
 - **램프로 색 입히기**: 흑백 텍스처 + `ramp_tex`만 바꾸면 빨강·파랑 버전
 - 파티클마다 다른 값은 `COLOR`(Color Ramp)나 `INSTANCE_CUSTOM`(ParticleProcessMaterial의 Custom 데이터)으로 넘깁니다.
 
-## 9. 베우리 얼굴: Beuri Face → Godot 블렌드셰이프 + 주름 맵
+## 9. 캐릭터 표정용 주름 맵
 
-이 저장소의 [`godot/beuri_face_receiver.gd`](../godot/beuri_face_receiver.gd)는 아이폰 Beuri Face 앱이 Wi‑Fi로 보내는 Live Link ARKit 패킷을 Godot에서 직접 받습니다.
+블렌드셰이프(셰이프 키) 값에 맞춰 주름 노멀을 섞으면, 표정을 지을 때만 주름이 보입니다.
 
-1. 모델(`beuri.glb`)의 셰이프 키 이름을 ARKit 이름과 맞춥니다 (`EyeBlinkLeft`, `JawOpen` … 또는 `eyeBlinkLeft`처럼 첫 글자 소문자도 자동 인식).
-2. 얼굴 `MeshInstance3D`에 스크립트를 붙이고, 앱에서 PC IP와 포트 `11111`을 입력해 전송합니다.
-3. **주름 맵**: 표정을 지을 때만 주름 노멀이 보이게 합니다.
-   - `beuri_wrinkle_mask.png` — R: 눈가, G: 미간, B: 입가
-   - 스크립트의 `wrinkle_material`에 얼굴 ShaderMaterial을 지정하면 `EyeSquint*`, `BrowDown*`, `MouthSmile*` 값을 셰이더 uniform `wrinkle_weights`로 넘깁니다.
+- `hero_wrinkle_normal.png` + `hero_wrinkle_mask.png` (R: 눈가, G: 미간, B: 입가)
+- 스크립트에서 블렌드셰이프 값을 읽어 `material.set_shader_parameter("wrinkle_weights", Vector3(...))`로 넘깁니다.
 
 ```glsl
 uniform sampler2D base_normal : hint_normal;
@@ -244,6 +241,7 @@ void fragment() {
 - [ ] 셰이더에서 색 텍스처에만 `source_color`를 붙였는가
 - [ ] 공용 텍스처로 대신하거나 다른 마스크와 채널 패킹할 수 없는가
 - [ ] 실행해서 Debugger → Video RAM으로 용량을 확인했는가
+- [ ] `python3 tools/check_assets.py`가 PASS인가
 
 ---
 

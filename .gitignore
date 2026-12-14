@@ -1,8 +1,17 @@
+# Godot 4 import cache and editor data (never commit)
+.godot/
+/android/
+
+# OS / tools
 .DS_Store
-.build/
-build/
-DerivedData/
-xcuserdata/
-*.xcuserstate
-*.p12
-*.mobileprovision
+Thumbs.db
+*.tmp
+
+# Exports
+/build/
+*.pck
+*.exe
+*.apk
+
+# Python
+__pycache__/

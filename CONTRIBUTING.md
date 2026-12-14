@@ -3,11 +3,13 @@
 Thanks for helping! / 기여해 주셔서 감사합니다.
 
 1. Open an issue first for anything bigger than a small fix.
-2. Keep the protocol in sync: if you change `Core/LiveLinkPacket.swift`, update `Tools/protocol_probe.py` and `Tests/` too.
-3. Run before sending a PR:
+2. Follow the standards in [docs/godot_3d_vfx_texture_guide.md](docs/godot_3d_vfx_texture_guide.md):
+   snake_case names, texture usage suffixes, power‑of‑two sizes.
+3. New effect = one folder under `vfx/` with its `.tscn` and only the textures it alone uses.
+   Reuse `vfx/shared/` whenever you can.
+4. Before sending a PR, run the demo in Godot 4.4+ and:
    ```bash
-   swift test
-   python3 Tools/protocol_probe.py
+   python3 tools/check_assets.py
    ```
-4. Never commit signing files (`*.p12`, `*.mobileprovision`) or camera recordings.
-5. Bug reports: include iPhone model, iOS version, Unreal version, USB or Wi‑Fi, and the fps / frame‑age numbers shown in the app.
+5. Do not commit `.godot/` (import cache). Do commit `*.import` files.
+6. Only add textures you made or that are CC0 / compatible with MIT; say where they came from in the PR.
