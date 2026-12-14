@@ -14,6 +14,8 @@ Reusable 3D VFX shaders, shared textures and **texture‑management standards fo
 | `vfx/fire/fire.tscn` | Looping fire (`GPUParticles3D` + dissolve shader) |
 | `vfx/hit_sparks/hit_sparks.tscn` | Burst of sparks with gravity and colour ramp |
 | `demo/demo.tscn` | Main scene showing both effects |
+| `docs/vfx_guidelines.md` | VFX production guidelines (Korean): purpose, timing, shape, colour, layers, budgets, checklist |
+| `docs/2d_to_3d_vfx_tips.md` | Moving from 2D to 3D VFX in Godot 4 (Korean): billboards, mesh effects, soft particles, sorting, lighting |
 | `docs/godot_3d_vfx_texture_guide.md` | Texture management guide (Korean): naming, folders, import settings, channel packing, particles, profiling |
 | `tools/check_assets.py` | Checks snake_case names, texture usage suffixes and power‑of‑two sizes |
 
@@ -39,7 +41,10 @@ Run the checker locally:
 python3 tools/check_assets.py
 ```
 
-Full details: [docs/godot_3d_vfx_texture_guide.md](docs/godot_3d_vfx_texture_guide.md)
+Full details:
+- [VFX guidelines](docs/vfx_guidelines.md)
+- [2D → 3D VFX tips](docs/2d_to_3d_vfx_tips.md)
+- [Texture management guide](docs/godot_3d_vfx_texture_guide.md)
 
 ## Roadmap
 

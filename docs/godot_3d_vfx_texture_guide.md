@@ -2,6 +2,8 @@
 
 3D 이펙트(파티클)와 캐릭터에 쓰는 텍스처를 Godot 4에서 **가볍고, 찾기 쉽고, 다시 쓰기 좋게** 관리하는 방법입니다.
 Godot 공식 문서의 *Project organization*, *Importing images* 권장 사항을 기준으로 했습니다.
+함께 보기: [이펙트 제작 지침](vfx_guidelines.md) · [2D → 3D 전환 팁](2d_to_3d_vfx_tips.md)
+
 이 저장소 자체가 이 규칙대로 만들어져 있고, `tools/check_assets.py`가 규칙을 자동으로 검사합니다(GitHub Actions에서 push마다 실행).
 
 ---
