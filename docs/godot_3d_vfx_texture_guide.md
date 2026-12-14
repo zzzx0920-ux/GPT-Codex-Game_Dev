@@ -46,7 +46,7 @@ res://
 ├─ vfx/
 │  ├─ shared/                 여러 이펙트가 같이 쓰는 것
 │  │  ├─ textures/            noise, ramp, 원·링·스파크 모양
-│  │  └─ shaders/             vfx_toon_mesh.gdshader, vfx_toon_slash.gdshader
+│  │  └─ shaders/             vfx_toon_mesh, vfx_slash_mask, vfx_card
 │  ├─ hit_impact/
 │  │  └─ hit_impact.tscn      (GPUParticles3D 4개: 구, 토러스, 원뿔, 큐브)
 │  └─ fire/
