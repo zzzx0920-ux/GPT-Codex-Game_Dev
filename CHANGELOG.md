@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Texture pipeline** (`tools/texture_lab.py`) from realtimevfx / GDC / SIGGRAPH references: toon smoke atlas with normals + erosion + SDF, slash distance-field mask with brush streaks, SDF flare/spark, cell noise, colour ramps
+- `vfx_toon_smoke` shader; `vfx_slash_mask` now SDF + outline + gradient-mapped colour; slam dust uses toon smoke; old flat masks removed
+- `docs/texture_production.md`
 - New attacks: rising slash (inherited scene), thrust (twisted cone mesh), ground slam (rings, cracks, dust, debris); `demo/combo_showcase.tscn`; `docs/attack_breakdown.md`
 - Card shader split into a shared include with additive and alpha-blended versions; two-tone puff shading and life erosion
 - **Slash rebuilt the way shipped games do it** (from analysing Chop Chop, Godot TPS Demo, REEBOO files): UV arc mesh generated in code, hand-painted-style channel-packed mask, echo arc, velocity-stretched spark cards, embers, flash card, light flash, one AnimationPlayer timeline

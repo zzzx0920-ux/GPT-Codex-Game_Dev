@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://davuegwwvmmm0"
-path="res://.godot/imported/slash_mask.png-b24d3c1ff935b182a371d91888a6c0cc.ctex"
+uid="uid://c0lngr8j1yyqw"
+path="res://.godot/imported/slash_sdf_mask.png-9cefac5f62e1b6df873fab7412b90077.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://vfx/slash/slash_mask.png"
-dest_files=["res://.godot/imported/slash_mask.png-b24d3c1ff935b182a371d91888a6c0cc.ctex"]
+source_file="res://vfx/slash/slash_sdf_mask.png"
+dest_files=["res://.godot/imported/slash_sdf_mask.png-9cefac5f62e1b6df873fab7412b90077.ctex"]
 
 [params]
 

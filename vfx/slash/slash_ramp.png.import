@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djbn6qv0jhv3i"
-path="res://.godot/imported/puff_mask.png-03aa51e1fce8b2480dd317eed1627574.ctex"
+uid="uid://cu4y4s36sjvfl"
+path="res://.godot/imported/slash_ramp.png-bdeea9ea473722659baf2a415f7b5607.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://vfx/shared/textures/puff_mask.png"
-dest_files=["res://.godot/imported/puff_mask.png-03aa51e1fce8b2480dd317eed1627574.ctex"]
+source_file="res://vfx/slash/slash_ramp.png"
+dest_files=["res://.godot/imported/slash_ramp.png-bdeea9ea473722659baf2a415f7b5607.ctex"]
 
 [params]
 

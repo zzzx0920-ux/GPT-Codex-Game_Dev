@@ -20,7 +20,7 @@ ALLOWED_NAMES = {
 }
 SNAKE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)*$")
 TEXTURE_EXT = {".png", ".jpg", ".jpeg", ".tga", ".webp", ".exr", ".hdr"}
-SUFFIX = re.compile(r"_(albedo|normal|orm|mask|emission|noise|ramp|flipbook_\d+x\d+)$")
+SUFFIX = re.compile(r"_(albedo|normal|orm|mask|emission|noise|ramp|sdf|atlas|flipbook_\d+x\d+)$")
 TEXTURE_ROOTS = ("vfx", "characters")
 
 
@@ -48,7 +48,7 @@ def main(root):
             errors.append(f"{rel}: use snake_case for file and folder names")
         if path.is_file() and path.suffix.lower() in TEXTURE_EXT and rel.parts[0] in TEXTURE_ROOTS:
             if not SUFFIX.search(path.stem):
-                errors.append(f"{rel}: add a usage suffix (_albedo, _normal, _orm, _mask, _emission, _noise, _ramp, _flipbook_NxM)")
+                errors.append(f"{rel}: add a usage suffix (_albedo, _normal, _orm, _mask, _emission, _noise, _ramp, _sdf, _atlas, _flipbook_NxM)")
             size = png_size(path) if path.suffix.lower() == ".png" else None
             if size and not (power_of_two(size[0]) and power_of_two(size[1])):
                 errors.append(f"{rel}: {size[0]}x{size[1]} is not a power of two")

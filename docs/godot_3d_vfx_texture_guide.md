@@ -26,6 +26,8 @@ Godot 공식 문서의 *Project organization*, *Importing images* 권장 사항�
 | `_flipbook_8x8` | 플립북(가로×세로 칸 수) | `smoke_flipbook_8x8.png` |
 | `_noise` | 타일링 노이즈 | `perlin_noise.png` |
 | `_ramp` | 색 그라디언트 | `fire_ramp.png` |
+| `_sdf` | 거리장 (0.5 = 경계, 임계값으로 모양·외곽선) | `flare_sdf.png` |
+| `_atlas` | 한 장에 변형 여러 개 (채널 패킹 포함) | `toon_smoke_atlas.png` |
 
 리소스 파일: 머티리얼 `*.tres`(텍스트라서 Git diff가 보임), 씬 `*.tscn`.
 

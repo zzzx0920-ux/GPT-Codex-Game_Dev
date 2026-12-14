@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qla4rs25228c"
-path="res://.godot/imported/flare_mask.png-4e60866e8cc9bf5dcf1e4eeac13faeba.ctex"
+uid="uid://cg6l2fqfssr2a"
+path="res://.godot/imported/gold_ramp.png-a07f74fe35d0b6c3fa41bbbdc6cc4c86.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://vfx/shared/textures/flare_mask.png"
-dest_files=["res://.godot/imported/flare_mask.png-4e60866e8cc9bf5dcf1e4eeac13faeba.ctex"]
+source_file="res://vfx/shared/textures/gold_ramp.png"
+dest_files=["res://.godot/imported/gold_ramp.png-a07f74fe35d0b6c3fa41bbbdc6cc4c86.ctex"]
 
 [params]
 

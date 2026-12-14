@@ -2,7 +2,6 @@
 
 vfx/slam/crack_mask.png  (256 x 256): R = jagged radial cracks from the centre,
                                       G = 1 at the centre -> 0 at the edge (for fade/glow)
-vfx/shared/textures/puff_mask.png (128 x 128): lumpy toon puff for dust and smoke
 """
 import sys
 import numpy as np
@@ -35,10 +34,4 @@ dist = np.clip(1 - np.sqrt(xx ** 2 + yy ** 2), 0, 1)
 rgb = np.stack([shape, dist, np.zeros_like(shape)], -1)
 Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').save(f'{slam_dir}/crack_mask.png')
 
-n = 128
-y, x = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1
-r = np.sqrt(x ** 2 + y ** 2); a = np.arctan2(y, x)
-lumps = 0.8 + 0.05 * np.sin(7 * a + 0.7) + 0.03 * np.sin(11 * a + 2.1)
-puff = np.clip((lumps - r) / 0.5, 0, 1) ** 0.8
-Image.fromarray((puff * 255).astype(np.uint8), 'L').save(f'{shared_dir}/puff_mask.png')
 print('ok')
