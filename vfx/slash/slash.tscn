@@ -3,10 +3,11 @@
 [ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="1_effect"]
 [ext_resource type="Script" path="res://vfx/slash/slash_arc_mesh.gd" id="2_arc"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_slash_mask.gdshader" id="3_slash"]
-[ext_resource type="Texture2D" path="res://vfx/slash/slash_mask.png" id="4_mask"]
+[ext_resource type="Texture2D" path="res://vfx/slash/slash_sdf_mask.png" id="4_mask"]
+[ext_resource type="Texture2D" path="res://vfx/slash/slash_ramp.png" id="9_ramp"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="5_card"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_streak_mask.png" id="6_streak"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_mask.png" id="7_flare"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_sdf.png" id="6_streak"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="7_flare"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/ember_mask.png" id="8_ember"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_arc"]
@@ -24,15 +25,16 @@ rings = 4
 render_priority = 1
 shader = ExtResource("3_slash")
 shader_parameter/mask_tex = ExtResource("4_mask")
-shader_parameter/core_color = Color(1, 1, 0.95, 1)
-shader_parameter/main_color = Color(0.45, 0.85, 1, 1)
-shader_parameter/tail_color = Color(0.15, 0.35, 1, 1)
-shader_parameter/energy = 1.5
+shader_parameter/ramp_tex = ExtResource("9_ramp")
+shader_parameter/outline_color = Color(0.05, 0.08, 0.32, 1)
+shader_parameter/outline_width = 0.05
+shader_parameter/energy = 1.4
+shader_parameter/ramp_shift = 0.0
+shader_parameter/streak_strength = 0.18
 shader_parameter/sweep_from = -0.9
 shader_parameter/sweep_to = 0.35
 shader_parameter/sweep_power = 0.45
-shader_parameter/erode_start = 0.45
-shader_parameter/edge_width = 0.08
+shader_parameter/erode_start = 0.4
 shader_parameter/use_particle_life = true
 shader_parameter/progress = 0.5
 
@@ -40,15 +42,16 @@ shader_parameter/progress = 0.5
 render_priority = 0
 shader = ExtResource("3_slash")
 shader_parameter/mask_tex = ExtResource("4_mask")
-shader_parameter/core_color = Color(0.6, 0.85, 1, 1)
-shader_parameter/main_color = Color(0.25, 0.5, 1, 1)
-shader_parameter/tail_color = Color(0.12, 0.2, 0.8, 1)
+shader_parameter/ramp_tex = ExtResource("9_ramp")
+shader_parameter/outline_color = Color(0.04, 0.05, 0.22, 1)
+shader_parameter/outline_width = 0.05
 shader_parameter/energy = 0.9
+shader_parameter/ramp_shift = -0.35
+shader_parameter/streak_strength = 0.18
 shader_parameter/sweep_from = -0.95
 shader_parameter/sweep_to = 0.25
 shader_parameter/sweep_power = 0.5
 shader_parameter/erode_start = 0.3
-shader_parameter/edge_width = 0.08
 shader_parameter/use_particle_life = true
 shader_parameter/progress = 0.5
 
@@ -61,8 +64,8 @@ shader = ExtResource("5_card")
 shader_parameter/mask_tex = ExtResource("6_streak")
 shader_parameter/facing = 1
 shader_parameter/energy = 3.0
-shader_parameter/cut = 0.25
-shader_parameter/core_cut = 0.8
+shader_parameter/cut = 0.5
+shader_parameter/core_cut = 0.72
 shader_parameter/core_color = Color(1, 1, 0.95, 1)
 shader_parameter/stretch = 1.0
 
@@ -95,8 +98,8 @@ shader = ExtResource("5_card")
 shader_parameter/mask_tex = ExtResource("7_flare")
 shader_parameter/facing = 0
 shader_parameter/energy = 2.2
-shader_parameter/cut = 0.3
-shader_parameter/core_cut = 0.85
+shader_parameter/cut = 0.5
+shader_parameter/core_cut = 0.68
 shader_parameter/core_color = Color(1, 1, 1, 1)
 shader_parameter/stretch = 1.0
 

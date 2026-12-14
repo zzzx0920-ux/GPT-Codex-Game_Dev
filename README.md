@@ -6,6 +6,12 @@
 
 *Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
 
+## Textures
+
+Textures carry gradients (distance fields, erosion order, normals) and colour comes from ramps — see [docs/texture_production.md](docs/texture_production.md) and `tools/texture_lab.py`.
+
+![Before / after](docs/images/texture_before_after.png)
+
 ## Combo: 5 attacks
 
 ![One character, five attacks: slash, reverse slash, rising slash, thrust, ground slam](docs/images/combo.gif)
@@ -40,6 +46,8 @@ Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.t
 |---|---|
 | `vfx/shared/shaders/vfx_toon_mesh.gdshader` | Toon shader for VFX meshes: 3 flat light bands, hard rim, noise dissolve with a burn edge over particle age, optional vertex wobble |
 | `vfx/shared/shaders/vfx_slash_mask.gdshader` | Slash: slides a hand-painted-style mask (R shape, G core, B noise) along an arc mesh with VFX UVs; fast-start sweep, eroding tail |
+| `vfx/shared/shaders/vfx_toon_smoke.gdshader` | Cartoon smoke cards: normal-mapped puff atlas lit in 3 tones, SDF outline, erosion map |
+| `tools/texture_lab.py` | Makes the textures: toon smoke atlas, slash SDF mask, flare/spark SDFs, cell noise, colour ramps |
 | `vfx/shared/shaders/vfx_card.gdshader` | Cards for small layers: camera-facing or velocity-stretched, hard-cut mask, hot core |
 | `vfx/vfx_effect.gd` | Timeline-driven effect root (AnimationPlayer): per-layer start times, light curves, `finished`, auto-free or replay |
 | `vfx/shared/textures/perlin_noise.png` | Tileable noise shared by every effect (dissolve, wobble) |
@@ -81,7 +89,7 @@ Requirements: Godot 4.4+; tested with the Compatibility renderer, also works wit
 ## Standards (short version)
 
 - File and folder names: `snake_case` (Godot's own recommendation).
-- Texture names end with a usage suffix: `_albedo`, `_normal`, `_orm`, `_mask`, `_emission`, `_noise`, `_ramp`, `_flipbook_8x8`.
+- Texture names end with a usage suffix: `_albedo`, `_normal`, `_orm`, `_mask`, `_emission`, `_noise`, `_ramp`, `_sdf`, `_atlas`, `_flipbook_8x8`.
 - Sizes are powers of two. 3D textures import as **VRAM Compressed**; ramps and UI as **Lossless**.
 - Only colour textures get `source_color` in shaders; masks, ORM and noise stay linear.
 - Original art (`.psd`, `.kra`, `.blend`) lives in `source_art/`, which has a `.gdignore`.
@@ -101,6 +109,7 @@ Ground blast — telegraph fills up, then the impact lands exactly on the ring:
 ![Ground blast](docs/images/ground_blast_preview.png)
 
 Full details:
+- [Texture production](docs/texture_production.md)
 - [Attack breakdown](docs/attack_breakdown.md)
 - [Slash breakdown](docs/slash_breakdown.md)
 - [MOBA VFX principles](docs/moba_vfx_principles.md)

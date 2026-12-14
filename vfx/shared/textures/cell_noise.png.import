@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdv71nsj10f18"
-path="res://.godot/imported/spark_streak_mask.png-69fb1249f4a635ce58224ecb9b2c4f0d.ctex"
+uid="uid://ddbpf6ndi2pl3"
+path="res://.godot/imported/cell_noise.png-aac837922cd6c421631c62acaf95ad27.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://vfx/shared/textures/spark_streak_mask.png"
-dest_files=["res://.godot/imported/spark_streak_mask.png-69fb1249f4a635ce58224ecb9b2c4f0d.ctex"]
+source_file="res://vfx/shared/textures/cell_noise.png"
+dest_files=["res://.godot/imported/cell_noise.png-aac837922cd6c421631c62acaf95ad27.ctex"]
 
 [params]
 
