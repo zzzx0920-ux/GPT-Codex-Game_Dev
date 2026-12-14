@@ -3,6 +3,7 @@ extends Node3D
 signal finished
 const DURATION := 1.58
 const PROFILE := preload("res://vfx/tidal_breaker/wave_profile_mask.png")
+const CURRENT := preload("res://vfx/tidal_breaker/wave_current_mask.png")
 const FOAM := preload("res://vfx/tidal_breaker/wave_foam_mask.png")
 const BODY := preload("res://vfx/tidal_breaker/tidal_surface.gdshader")
 const IMPACT := preload("res://vfx/tidal_breaker/tidal_impact.gd")
@@ -11,6 +12,7 @@ const WASH := preload("res://vfx/tidal_breaker/tidal_wash.gdshader")
 @export var autoplay := true
 @export var auto_free := true
 @export var impact_layers := true
+@export var surface_flow := true
 var _impact: Node3D
 var _body: MeshInstance3D
 var _foot: MeshInstance3D
@@ -26,6 +28,8 @@ func _ready() -> void:
 	_body_mat.shader = BODY
 	_body_mat.set_shader_parameter("profiles", PROFILE)
 	_body_mat.set_shader_parameter("foam_map", FOAM)
+	_body_mat.set_shader_parameter("current_map", CURRENT)
+	_body_mat.set_shader_parameter("surface_flow", surface_flow)
 	_body = _new_mesh(_grid(), _body_mat)
 	# The shader deforms the input grid well beyond its CPU AABB.
 	_body.custom_aabb = AABB(Vector3(-2.6, -0.1, -1.6), Vector3(5.3, 2.2, 3.2))

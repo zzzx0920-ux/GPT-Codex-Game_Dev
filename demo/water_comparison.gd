@@ -12,16 +12,21 @@ var _time := 0.0
 var _manual_view := 0
 var _capture := false
 var _compare_impact := false
+var _compare_surface := false
 var _paused := false
 
 func _ready() -> void:
 	_capture = OS.get_cmdline_user_args().has("--capture")
 	_compare_impact = scene_file_path.ends_with("water_impact_comparison.tscn")
+	_compare_surface = scene_file_path.ends_with("water_surface_comparison.tscn")
 	var layout := HBoxContainer.new()
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.add_theme_constant_override("separation",2)
-	if _compare_impact:
+	if _compare_surface:
+		_panel(layout,REBUILD,"A   BEFORE / FIXED FOAM",true,false)
+		_panel(layout,REBUILD,"B   FLOWING CREST",true,true)
+	elif _compare_impact:
 		_panel(layout,REBUILD,"A   TIDAL BREAKER",false)
 		_panel(layout,REBUILD,"B   IMPACT LAYERS",true)
 	else:
@@ -72,7 +77,7 @@ func _update() -> void:
 	var moment := "SWELL" if beat < .30 else ("CURL" if beat < .63 else ("IMPACT" if beat < 1.00 else "RUNOUT"))
 	_status.text = "WATER STUDY   /   %s   /   %s" % ["3/4 VIEW" if quarter else "SIDE VIEW", moment]
 
-func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impact: bool) -> void:
+func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impact: bool, with_flow := false) -> void:
 	var frame := SubViewportContainer.new()
 	layout.add_child(frame)
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -122,6 +127,7 @@ func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impac
 	effect.set("auto_free",false)
 	if scene == REBUILD:
 		effect.set("impact_layers",with_impact)
+		effect.set("surface_flow",with_flow)
 	vp.add_child(effect)
 	_effects.append(effect)
 	_label(frame,Vector2(24,61),28,Color("#fff1dc")).text = title

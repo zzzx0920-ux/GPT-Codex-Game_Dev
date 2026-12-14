@@ -4,6 +4,8 @@ render_mode unshaded, cull_disabled, depth_draw_opaque, shadows_disabled;
 uniform sampler2D profiles : filter_linear, repeat_disable;
 uniform sampler2D foam_map : filter_linear, repeat_disable;
 uniform float phase = 0.0;
+uniform bool surface_flow = false;
+uniform sampler2D current_map : repeat_enable, filter_linear;
 varying float beat;
 varying vec3 v_observed;
 varying float skirt;
@@ -45,6 +47,21 @@ void vertex() {
 	v_observed = (MODELVIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
 }
 
+// Two overlapping short moves, half a cycle apart. The currently
+// discontinuous phase always has zero weight (the Valve flow-map method).
+vec2 advected_patterns(vec2 uv, float life) {
+	vec2 velocity = (texture(current_map, uv).rg * 2.0 - 1.0);
+	float time = life*1.36 + .078*sin(uv.y*5.4+uv.x*4.2);
+	float a = fract(time);
+	float b = fract(time + .5);
+	vec2 field = uv*vec2(1.16,1.0);
+	vec2 one = texture(current_map, field - velocity*(a-.5)*.46).ba;
+	vec2 two = texture(current_map, field - velocity*(b-.5)*.46 + vec2(.137,.073)).ba;
+	float xa = 1.0-abs(2.0*a-1.0);
+	float cross_fade = xa*xa*(3.0-2.0*xa);
+	return mix(two,one,cross_fade);
+}
+
 void fragment() {
 	float u = UV.x;
 	float v = UV.y;
@@ -58,7 +75,9 @@ void fragment() {
 	vec3 blue_cyan = vec3(.08,.59,.79);
 	vec3 water = mix(navy,cobalt,smoothstep(.18,.72,depth));
 	water = mix(water,blue_cyan,smoothstep(.41,.99,depth + .30*face_rim));
-	water += m.g * vec3(.025,.12,.15);
+	if (!surface_flow || skirt >= 0.5) {
+		water += m.g * vec3(.025,.12,.15);
+	}
 	float active = smoothstep(.12,.36,beat);
 	float late = smoothstep(.64,.92,beat);
 	float lip = smoothstep(.32,.74,m.r)*active;
@@ -67,6 +86,23 @@ void fragment() {
 	water *= 1.0 - .23*smoothstep(.68,.83,u)*active;
 	vec3 foam = mix(vec3(.42,.73,.83),vec3(.92,1.0,1.0),smoothstep(.40,.93,m.r + .21*n_light));
 	vec3 paint = mix(water,foam,max(lip,rim_line));
+	if (surface_flow && skirt < 0.5) {
+		vec2 mark = advected_patterns(UV,phase);
+		// Long painted highlights live on the shoulder; cells live where
+		// the curl aerates and shrink into an edge as the lip breaks.
+		float life = smoothstep(.08,.31,beat);
+		float release = smoothstep(.58,.89,beat);
+		float curtains = smoothstep(.18,.46,u)*(1.0-smoothstep(.84,.99,u));
+		float moving_band = .26 + .51*smoothstep(.11,.65,beat);
+		float intensity = 0.45 + .55*(1.0-smoothstep(.09,.33,abs(u-moving_band)));
+		float glint = smoothstep(.075,.52,mark.y)*curtains*life*intensity*(1.0-release*.75);
+		float crown = smoothstep(.46,.78,u)*(1.0-smoothstep(.95,1.0,u));
+		float web = smoothstep(.10,.54,mark.x)*crown*life;
+		web *= smoothstep(.11,.37,m.a+.21*(1.0-release));
+		float white_cap = lip*(.74+.26*smoothstep(.15,.62,m.a+mark.x*.32));
+		vec3 glazed = mix(water,vec3(.30,.80,.96),glint*.81);
+		paint = mix(glazed,foam,clamp(max(white_cap,web*.74)+rim_line*.35,0.0,1.0));
+	}
 	ALBEDO = mix(paint, mix(navy*0.73, water*0.86, .30+ .36*n_light), skirt * .70);
 	float edge_fade = smoothstep(.0,.15,v)*smoothstep(.0,.15,1.0-v)*smoothstep(0.0,.06,u);
 	float rest = (1.0-smoothstep(.80,.98,phase))*smoothstep(0.004,0.105,phase);

@@ -11,3 +11,4 @@
 |---|---|---|
 | [Tidal Breaker](tidal_breaker.md) | 물마루 메시 → 흰 포말 → 방향성 물방울 → 얕게 퍼지는 물 | 측면·사선 A/B, Godot 4.7.2 Compatibility |
 | [착수 레이어 패스](tidal_breaker.md#impact-pass-preserve-the-curl-add-what-happens-on-contact) | 접촉 지점의 물보라 시트 → 진행 방향으로 흐르는 포말 → 물방울이 내려앉는 위치의 작은 물결 | 동일한 파도에서 레이어만 끄고 켠 A/B |
+| [표면 흐름 패스](tidal_breaker.md#surface-flow-pass) | 방향 맵과 포말 마스크를 분리하고, 교차 재생으로 텍스처가 끊기지 않게 함 | 물마루와 착수는 동일하고 재질만 바꾼 A/B |

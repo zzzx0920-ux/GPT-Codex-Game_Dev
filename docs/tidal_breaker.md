@@ -35,3 +35,17 @@ Godot 4.7.2, Compatibility/OpenGL using Mesa software renderer. The preview was 
 - A/B uses the exported `impact_layers` switch to isolate the added layers. It compares both at the same time, scale and angle; the model remains deterministic when scrubbed.
 
 Reference cue: [Stylization at Pixar, water in Luca](https://renderman.pixar.com/stories/stylization-at-pixar) treats foam silhouette as an art-directed moving layer. This scene uses original, stylized shapes and does not recreate Pixar's simulation. Verification: Godot 4.7.2 Compatibility A/B capture, and `godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_impact.gd`.
+
+## Surface-flow pass
+Open `demo/water_surface_comparison.tscn` for the old shading on the left and the moving surface on the right. Both sides keep the previously approved wave mesh and impact additions. The `surface_flow` switch changes only the material.
+
+- R/G of `wave_current_mask.png` carry the original UV direction field. The flow follows the curl toward the crest and spreads outward across the shoulders.
+- B contains broken foam webs; A is a separate band of long surface highlights. A soft shoulder mask and a narrower crest mask keep those details out of the dark back and underside.
+- Two short distortion windows are offset by half a cycle and smoothly cross-faded, so the UV restart is hidden. Foam recedes during the existing collapse instead of uniformly covering the whole wave.
+- Bake the packed data using `python vfx/tidal_breaker/bake_surface_current.py`. Keep the texture lossless and disable alpha-border repair (A is a highlight mask).
+
+References: [Alex Vlachos, Valve, SIGGRAPH 2010](https://cdn.cloudflare.steamstatic.com/apps/valve/2010/siggraph2010_vlachos_waterflow.pdf), specifically the staggered UV phases, adapted here to authored foam and highlights instead of normals; [Caycee Martindale's water and ripples](https://caycee_martindale.artstation.com/projects/8BNKN6), specifically the distinction between foam and refraction near rocks. The water-attack shader uses no imported reference maps or screen refraction.
+
+Validation: actual side/three-quarter Game view captured on Godot 4.7.2 Compatibility; `godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_surface.gd` verifies the two versions share geometry timing, droplets, and contact effects. Windows and Godot 4.4 remain untested.
+
+Other references reviewed for the next contact study (not implemented here): [Alice Duarte's render-texture ripple trail and separate foam graph](https://liiceduarte.artstation.com/projects/b55d6m), [Ghislain Girardot's Tropical Diorama technical breakdown](https://www.youtube.com/watch?v=r3mkjFxMgoQ). Useful when testing interactive contacts on actual level geometry, not as justification for adding refraction or full-screen distortion to this effect.

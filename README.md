@@ -12,7 +12,7 @@ A water-only rebuild from overlapping wave sheets to a single curling 3D surface
 
 ![Tidal Breaker A/B from Godot: original on the left, rebuild on the right](docs/images/tidal_breaker_ab.webp)
 
-The second study, `demo/water_impact_comparison.tscn`, keeps the same curl and isolates the new impact sheets, forward foam and droplet landing arcs.
+Two follow-up scenes isolate individual changes: `demo/water_impact_comparison.tscn` toggles splash, runoff, and landing arcs; `demo/water_surface_comparison.tscn` compares the new flow-map-driven foam and highlights without changing the shape or impact.
 
 [Water study and sources](docs/tidal_breaker.md) · [3D layer workflow / 한국어](docs/vfx_layer_workflow.md)
 
