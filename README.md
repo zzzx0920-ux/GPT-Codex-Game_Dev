@@ -18,8 +18,11 @@
 | `vfx/fire/fire.tscn` | Looping toon fire: rising low‑poly spheres that swell, shrink and burn away |
 | `vfx/hit_impact/hit_impact.tscn` | Hit: flash sphere, expanding shockwave torus, velocity‑aligned cone spikes, tumbling debris cubes |
 | `vfx/slash/slash.tscn` | Sword slash: a tilted arc band swept by the slash shader |
+| `vfx/ground_blast/` | MOBA‑style area ability: ground telegraph (exact hit radius, fill = time to impact, team colour) → flash column, shockwave, spikes |
+| `vfx/shared/shaders/vfx_toon_telegraph.gdshader` | Ground telegraph shader: crisp radius ring, growing fill with bright leading edge, dark secondary area |
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
-| `demo/demo.tscn` | Main scene: looping fire; hit and slash spawned from code every second; orbiting camera |
+| `demo/demo.tscn` | Main scene: looping fire; hit, slash and ground blast (enemy red / ally blue) spawned every second; orbiting camera |
+| `docs/moba_vfx_principles.md` | MOBA VFX principles from Riot Games' public style guide and dev blogs, and how this repo applies them (Korean) |
 | `docs/case_studies.md` | What we learned from other Godot VFX repos and what was adopted (Korean) |
 | `docs/vfx_guidelines.md` | VFX production guidelines (Korean): purpose, timing, shape, colour, layers, budgets, checklist |
 | `docs/2d_to_3d_vfx_tips.md` | Moving from 2D to 3D VFX in Godot 4 (Korean): billboards, mesh effects, soft particles, sorting, lighting |
@@ -59,7 +62,12 @@ python3 tools/check_assets.py
 | --- | --- |
 | ![Hit impact](docs/images/hit_impact_preview.png) | ![Slash](docs/images/slash_preview.png) |
 
+Ground blast — telegraph fills up, then the impact lands exactly on the ring:
+
+![Ground blast](docs/images/ground_blast_preview.png)
+
 Full details:
+- [MOBA VFX principles](docs/moba_vfx_principles.md)
 - [VFX guidelines](docs/vfx_guidelines.md)
 - [2D → 3D VFX tips](docs/2d_to_3d_vfx_tips.md)
 - [Texture management guide](docs/godot_3d_vfx_texture_guide.md)
