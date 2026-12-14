@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="2_noise"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/color_light = Color(1, 1, 0.92, 1)
+shader_parameter/color_mid = Color(1, 0.85, 0.6, 1)
+shader_parameter/color_dark = Color(0.9, 0.6, 0.5, 1)
+shader_parameter/rim_color = Color(1, 1, 0.95, 1)
+shader_parameter/edge_color = Color(0.3, 0.05, 0.1, 1)
+shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
+shader_parameter/rim_threshold = 0.8
+shader_parameter/noise_tex = ExtResource("2_noise")
+shader_parameter/noise_scale = 2.0
+shader_parameter/noise_speed = Vector2(0, 0)
+shader_parameter/use_particle_life = true
+shader_parameter/dissolve_start = 0.3
+shader_parameter/edge_width = 0.08
+shader_parameter/wobble = 0.0
+shader_parameter/tint_with_particle_color = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+material = SubResource("ShaderMaterial_flash")
+radius = 0.5
+height = 1.0
+radial_segments = 20
+rings = 10
+
+[sub_resource type="Curve" id="Curve_flash"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.3, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 0.75), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_flash"]
+curve = SubResource("Curve_flash")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_flash"]
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_flash")
+color = Color(1, 0.95, 0.6, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wave"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/color_light = Color(1, 1, 0.92, 1)
+shader_parameter/color_mid = Color(1, 0.85, 0.6, 1)
+shader_parameter/color_dark = Color(0.9, 0.6, 0.5, 1)
+shader_parameter/rim_color = Color(1, 1, 0.95, 1)
+shader_parameter/edge_color = Color(0.3, 0.05, 0.1, 1)
+shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
+shader_parameter/rim_threshold = 0.8
+shader_parameter/noise_tex = ExtResource("2_noise")
+shader_parameter/noise_scale = 3.0
+shader_parameter/noise_speed = Vector2(0, 0)
+shader_parameter/use_particle_life = true
+shader_parameter/dissolve_start = 0.25
+shader_parameter/edge_width = 0.08
+shader_parameter/wobble = 0.0
+shader_parameter/tint_with_particle_color = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_wave"]
+material = SubResource("ShaderMaterial_wave")
+inner_radius = 0.42
+outer_radius = 0.52
+rings = 48
+ring_segments = 10
+
+[sub_resource type="Curve" id="Curve_wave"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.4, 1.2), 0.0, 0.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_wave"]
+curve = SubResource("Curve_wave")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_wave"]
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_wave")
+color = Color(1, 0.7, 0.25, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_spike"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/color_light = Color(1, 1, 0.92, 1)
+shader_parameter/color_mid = Color(1, 0.85, 0.6, 1)
+shader_parameter/color_dark = Color(0.9, 0.6, 0.5, 1)
+shader_parameter/rim_color = Color(1, 1, 0.95, 1)
+shader_parameter/edge_color = Color(0.3, 0.05, 0.1, 1)
+shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
+shader_parameter/rim_threshold = 0.8
+shader_parameter/noise_tex = ExtResource("2_noise")
+shader_parameter/noise_scale = 1.0
+shader_parameter/noise_speed = Vector2(0, 0)
+shader_parameter/use_particle_life = true
+shader_parameter/dissolve_start = 0.5
+shader_parameter/edge_width = 0.08
+shader_parameter/wobble = 0.0
+shader_parameter/tint_with_particle_color = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spike"]
+material = SubResource("ShaderMaterial_spike")
+top_radius = 0.0
+bottom_radius = 0.06
+height = 0.5
+radial_segments = 8
+rings = 1
+
+[sub_resource type="Curve" id="Curve_spike"]
+_data = [Vector2(0, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_spike"]
+curve = SubResource("Curve_spike")
+
+[sub_resource type="Gradient" id="Gradient_spike"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.95, 0.6, 1, 1, 0.45, 0.15, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_spike"]
+gradient = SubResource("Gradient_spike")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spike"]
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 4.0
+initial_velocity_max = 7.0
+gravity = Vector3(0, 0, 0)
+damping_min = 12.0
+damping_max = 18.0
+scale_min = 0.8
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_spike")
+color_ramp = SubResource("GradientTexture1D_spike")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_debris"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/color_light = Color(1, 1, 0.92, 1)
+shader_parameter/color_mid = Color(1, 0.85, 0.6, 1)
+shader_parameter/color_dark = Color(0.9, 0.6, 0.5, 1)
+shader_parameter/rim_color = Color(1, 1, 0.95, 1)
+shader_parameter/edge_color = Color(0.3, 0.05, 0.1, 1)
+shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
+shader_parameter/rim_threshold = 0.8
+shader_parameter/noise_tex = ExtResource("2_noise")
+shader_parameter/noise_scale = 1.0
+shader_parameter/noise_speed = Vector2(0, 0)
+shader_parameter/use_particle_life = true
+shader_parameter/dissolve_start = 0.6
+shader_parameter/edge_width = 0.08
+shader_parameter/wobble = 0.0
+shader_parameter/tint_with_particle_color = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_debris"]
+material = SubResource("ShaderMaterial_debris")
+size = Vector3(0.07, 0.07, 0.07)
+
+[sub_resource type="Gradient" id="Gradient_debris"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.8, 0.35, 1, 0.9, 0.3, 0.15, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_debris"]
+gradient = SubResource("Gradient_debris")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_debris"]
+particle_flag_rotate_y = true
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 2.0
+initial_velocity_max = 3.5
+angular_velocity_min = -540.0
+angular_velocity_max = 540.0
+gravity = Vector3(0, -9, 0)
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_debris")
+
+[node name="HitImpact" type="Node3D"]
+
+[node name="Flash" type="GPUParticles3D" parent="."]
+amount = 1
+lifetime = 0.22
+explosiveness = 1.0
+visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_flash")
+draw_pass_1 = SubResource("SphereMesh_flash")
+
+[node name="Shockwave" type="GPUParticles3D" parent="."]
+amount = 1
+lifetime = 0.4
+explosiveness = 1.0
+visibility_aabb = AABB(-1.5, -0.5, -1.5, 3, 1, 3)
+process_material = SubResource("ParticleProcessMaterial_wave")
+draw_pass_1 = SubResource("TorusMesh_wave")
+
+[node name="Spikes" type="GPUParticles3D" parent="."]
+amount = 12
+lifetime = 0.35
+explosiveness = 1.0
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("ParticleProcessMaterial_spike")
+draw_pass_1 = SubResource("CylinderMesh_spike")
+
+[node name="Debris" type="GPUParticles3D" parent="."]
+amount = 8
+lifetime = 0.7
+explosiveness = 1.0
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("ParticleProcessMaterial_debris")
+draw_pass_1 = SubResource("BoxMesh_debris")

@@ -29,16 +29,15 @@
 | 한 줄 생성 + 자동 삭제 | [`vfx/vfx_spawner.gd`](../vfx/vfx_spawner.gd) — `VfxSpawner.spawn(scene, parent, position)` |
 | 데모 씬에서 API 사용 예 | [`demo/demo.gd`](../demo/demo.gd) — 1초마다 스파크를 생성 |
 | 공용/전용 폴더 분리 | `vfx/shared/` + `vfx/<effect>/` (이미 적용) |
-| 첫 화면 그림 | README에 공용 텍스처 미리보기 이미지 |
+| 첫 화면 그림 | README에 Godot로 녹화한 데모 GIF와 이펙트별 이미지 |
 | 프로젝트 아이콘 | `icon.svg` |
-| 아트 라이선스 명시 | 모든 텍스처는 이 저장소에서 코드로 생성 → MIT로 명시 |
+| 아트 라이선스 명시 | 노이즈 텍스처는 코드로 생성, 메시는 Godot 기본 도형 → 모두 MIT |
 | 성능 수치 | [이펙트 지침](vfx_guidelines.md) 6장 성능 예산 |
 | 토픽 태그 | godot, godot4, vfx, shaders, gamedev |
 | 로드맵을 이슈로 | #4 플립북 연기, #5 충격파·보호막, #6 모바일/웹 |
 
 ## 4. 아직 남은 것 (사용자를 만들려면)
 
-- [ ] **이펙트가 실제로 움직이는 GIF**를 README 맨 위에 (Godot에서 데모 실행 → 화면 녹화)
 - [ ] **v0.1.0 릴리스** 만들기
 - [ ] **Godot Asset Library 등록** — godotengine.org/asset-library → Submit Asset
   - Category: Shaders 또는 Demos, Godot version: 4.4, License: MIT

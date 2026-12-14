@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_slash.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_slash"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/color_head = Color(1, 1, 0.92, 1)
+shader_parameter/color_body = Color(0.55, 0.9, 1, 1)
+shader_parameter/color_tail = Color(0.25, 0.5, 1, 1)
+shader_parameter/edge_color = Color(0.08, 0.1, 0.35, 1)
+shader_parameter/arc_length = 0.4
+shader_parameter/sweep_span = 0.55
+shader_parameter/use_particle_life = true
+shader_parameter/progress = 0.5
+shader_parameter/edge_width = 0.06
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_slash"]
+material = SubResource("ShaderMaterial_slash")
+top_radius = 0.55
+bottom_radius = 0.65
+height = 0.2
+radial_segments = 64
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_slash"]
+gravity = Vector3(0, 0, 0)
+
+[node name="Slash" type="Node3D"]
+
+[node name="Arc" type="GPUParticles3D" parent="."]
+transform = Transform3D(0.906, -0.423, 0, 0.423, 0.906, 0, 0, 0, 1, 0, 0, 0)
+amount = 1
+lifetime = 0.35
+explosiveness = 1.0
+visibility_aabb = AABB(-1.2, -1.2, -1.2, 2.4, 2.4, 2.4)
+process_material = SubResource("ParticleProcessMaterial_slash")
+draw_pass_1 = SubResource("CylinderMesh_slash")

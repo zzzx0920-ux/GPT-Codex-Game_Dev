@@ -15,7 +15,7 @@ script = ExtResource("2_script")
 environment = SubResource("Environment_demo")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.75, 2.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.85, 2.6)
 
 [node name="Fire" parent="." instance=ExtResource("1_fire")]
 
