@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demo/combo_showcase.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://vfx/slash/slash.tscn" id="2_slash"]
+[ext_resource type="PackedScene" path="res://vfx/slash/slash_rising.tscn" id="3_rising"]
+[ext_resource type="PackedScene" path="res://vfx/thrust/thrust.tscn" id="4_thrust"]
+
+[sub_resource type="Environment" id="Environment_combo"]
+background_mode = 1
+background_color = Color(0.02, 0.025, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.28, 0.35, 1)
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.16, 0.18, 0.22, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.75, 0.72, 0.68, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.28
+height = 1.5
+
+[node name="ComboShowcase" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_combo")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 4, 0)
+light_energy = 0.35
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Character" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Character"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Slash" parent="Character" instance=ExtResource("2_slash")]
+autoplay = false
+auto_free = false
+
+[node name="SlashRising" parent="Character" instance=ExtResource("3_rising")]
+autoplay = false
+auto_free = false
+
+[node name="Thrust" parent="Character" instance=ExtResource("4_thrust")]
+autoplay = false
+auto_free = false
+
+[node name="MoveName" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.35, -0.4)
+billboard = 1
+pixel_size = 0.004
+text = ""
+font_size = 56
+outline_size = 10
+
+[node name="Camera3D" type="Camera3D" parent="."]
+fov = 55.0

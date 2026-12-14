@@ -1,0 +1,54 @@
+// Shared body of the card shaders (vfx_card = additive glow, vfx_card_mix = alpha-blended puffs).
+
+uniform sampler2D mask_tex : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform int facing : hint_enum("Camera", "Velocity") = 0;
+uniform float energy : hint_range(0.0, 10.0) = 3.0;
+uniform float cut : hint_range(0.0, 1.0) = 0.25;
+uniform float core_cut : hint_range(0.0, 1.0) = 0.75;
+uniform vec4 core_color : source_color = vec4(1.0, 1.0, 0.95, 1.0);
+uniform float stretch : hint_range(1.0, 8.0) = 1.0;
+// Puffs: two-tone toon shading, the outer band of the mask darker (0 = flat).
+uniform float shade : hint_range(0.0, 1.0) = 0.0;
+uniform float shade_cut : hint_range(0.0, 1.0) = 0.6;
+// Shrinks the shape over the particle's life by raising the cut (toon-style fade).
+uniform float erode : hint_range(0.0, 1.0) = 0.0;
+
+varying float life;
+uniform vec4 shade_color : source_color = vec4(0.55, 0.5, 0.5, 1.0);
+
+void vertex() {
+	life = clamp(INSTANCE_CUSTOM.y, 0.0, 1.0);
+	vec3 pos = MODEL_MATRIX[3].xyz;
+	float sx = length(MODEL_MATRIX[0].xyz);
+	if (facing == 0) {
+		float a = INSTANCE_CUSTOM.x;
+		vec3 right = INV_VIEW_MATRIX[0].xyz;
+		vec3 up = INV_VIEW_MATRIX[1].xyz;
+		vec3 r = (right * cos(a) + up * sin(a)) * sx;
+		vec3 u = (-right * sin(a) + up * cos(a)) * sx;
+		vec3 world = pos + r * VERTEX.x + u * VERTEX.y;
+		POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+	} else {
+		vec3 axis = MODEL_MATRIX[1].xyz;
+		float len = max(length(axis), 0.0001);
+		axis /= len;
+		vec3 to_cam = normalize(CAMERA_POSITION_WORLD - pos);
+		vec3 side = cross(axis, to_cam);
+		side = length(side) > 0.0001 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
+		vec3 world = pos + side * VERTEX.x * sx + axis * VERTEX.y * len * stretch;
+		POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+	}
+}
+
+void fragment() {
+	float m = texture(mask_tex, UV).r;
+	if (m < mix(cut, 0.98, life * erode)) {
+		discard;
+	}
+	vec3 col = m > core_cut ? core_color.rgb : COLOR.rgb;
+	if (shade > 0.0 && m < shade_cut && m < core_cut) {
+		col = mix(col, col * shade_color.rgb, shade);
+	}
+	ALBEDO = col * energy;
+	ALPHA = COLOR.a;
+}

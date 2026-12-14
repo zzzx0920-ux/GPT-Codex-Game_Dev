@@ -6,6 +6,12 @@
 
 *Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
 
+## Combo: 5 attacks
+
+![One character, five attacks: slash, reverse slash, rising slash, thrust, ground slam](docs/images/combo.gif)
+
+Slash, rising slash (inherits the slash), thrust and ground slam — all built the same way. Breakdown: [docs/attack_breakdown.md](docs/attack_breakdown.md). Demo: `demo/combo_showcase.tscn`.
+
 ## Sword slash
 
 ![Slash attached to a character, forward and reverse swings](docs/images/slash.gif)
@@ -40,9 +46,13 @@ Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.t
 | `vfx/fire/fire.tscn` | Looping toon fire: rising low‑poly spheres that swell, shrink and burn away |
 | `vfx/hit_impact/hit_impact.tscn` | Hit: flash sphere, expanding shockwave torus, velocity‑aligned cone spikes, tumbling debris cubes |
 | `vfx/slash/` | **Sword slash built like shipped games**: UV arc mesh (`slash_arc_mesh.gd`), slash mask, echo arc, spark/ember/flash cards, light flash, one AnimationPlayer timeline — see [breakdown](docs/slash_breakdown.md) |
+| `vfx/slash/slash_rising.tscn` | Rising slash: inherits the slash scene, only the pivot rotation changes |
+| `vfx/thrust/` | Thrust: twisted cone mesh (`thrust_cone_mesh.gd`) with the slash mask, speed-line cards, tip flash, sparks, light |
+| `vfx/slam/` | Ground slam: flash, double shockwave ring, glowing cracks, toon dust puffs, tumbling debris, light |
 | `vfx/ground_blast/` | MOBA‑style area ability: ground telegraph (exact hit radius, fill = time to impact, team colour) → flash column, shockwave, spikes |
 | `vfx/shared/shaders/vfx_toon_telegraph.gdshader` | Ground telegraph shader: crisp radius ring, growing fill with bright leading edge, dark secondary area |
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
+| `demo/combo_showcase.tscn` | One character plays a 5-hit combo; slam shakes the camera |
 | `demo/slash_showcase.tscn` | Slash attached to a stand-in character, replayed every swing, forward/reverse |
 | `demo/gallery.tscn` | Gallery: each effect alone, centred, with its name (F6) |
 | `demo/demo.tscn` | Main scene: looping fire; hit, slash and ground blast (enemy red / ally blue) spawned every second; orbiting camera |
@@ -91,6 +101,7 @@ Ground blast — telegraph fills up, then the impact lands exactly on the ring:
 ![Ground blast](docs/images/ground_blast_preview.png)
 
 Full details:
+- [Attack breakdown](docs/attack_breakdown.md)
 - [Slash breakdown](docs/slash_breakdown.md)
 - [MOBA VFX principles](docs/moba_vfx_principles.md)
 - [VFX guidelines](docs/vfx_guidelines.md)
