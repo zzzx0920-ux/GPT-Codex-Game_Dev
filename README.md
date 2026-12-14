@@ -2,7 +2,9 @@
 
 Reusable 3D VFX shaders, shared textures and **texture‑management standards for Godot 4** — with an automatic checker that keeps a project on those standards.
 
-![Shared textures](docs/images/shared_textures_preview.png)
+![Fire and hit sparks running in Godot 4.4.1](docs/images/demo.gif)
+
+*Recorded from `demo/demo.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer).*
 
 > Godot 4용 3D 이펙트 셰이더, 공용 텍스처, 그리고 텍스처 관리 기준을 모은 저장소입니다. 기준은 [가이드](docs/godot_3d_vfx_texture_guide.md)에 정리했고, `tools/check_assets.py`가 push마다 자동으로 검사합니다.
 
@@ -22,6 +24,7 @@ Reusable 3D VFX shaders, shared textures and **texture‑management standards fo
 | `docs/2d_to_3d_vfx_tips.md` | Moving from 2D to 3D VFX in Godot 4 (Korean): billboards, mesh effects, soft particles, sorting, lighting |
 | `docs/godot_3d_vfx_texture_guide.md` | Texture management guide (Korean): naming, folders, import settings, channel packing, particles, profiling |
 | `tools/check_assets.py` | Checks snake_case names, texture usage suffixes and power‑of‑two sizes |
+| `.github/workflows/godot_smoke_test.yml` | CI: downloads Godot 4.4.1 (checksum verified), imports the project and runs the demo; fails on any engine or script error |
 
 ## Quick start
 
@@ -50,6 +53,10 @@ Run the checker locally:
 ```bash
 python3 tools/check_assets.py
 ```
+
+Shared textures:
+
+![Shared textures](docs/images/shared_textures_preview.png)
 
 Full details:
 - [VFX guidelines](docs/vfx_guidelines.md)

@@ -13,5 +13,5 @@ func _process(delta: float) -> void:
 	_timer += delta
 	if _timer >= spawn_interval:
 		_timer = 0.0
-		var spot := Vector3(randf_range(1.0, 2.2), randf_range(0.6, 1.6), randf_range(-0.5, 0.5))
+		var spot := Vector3(randf_range(1.0, 1.6), randf_range(0.5, 1.1), randf_range(-0.3, 0.3))
 		VfxSpawner.spawn(HIT_SPARKS, self, spot)

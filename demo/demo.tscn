@@ -5,7 +5,7 @@
 
 [sub_resource type="Environment" id="Environment_demo"]
 background_mode = 1
-background_color = Color(0.03, 0.04, 0.06, 1)
+background_color = Color(0.012, 0.016, 0.026, 1)
 glow_enabled = true
 
 [node name="Demo" type="Node3D"]
@@ -15,7 +15,7 @@ script = ExtResource("2_script")
 environment = SubResource("Environment_demo")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.75, 2.4)
 
 [node name="Fire" parent="." instance=ExtResource("1_fire")]
 
