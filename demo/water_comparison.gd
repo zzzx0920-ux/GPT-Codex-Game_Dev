@@ -11,16 +11,22 @@ var _status: Label
 var _time := 0.0
 var _manual_view := 0
 var _capture := false
+var _compare_impact := false
 var _paused := false
 
 func _ready() -> void:
 	_capture = OS.get_cmdline_user_args().has("--capture")
+	_compare_impact = scene_file_path.ends_with("water_impact_comparison.tscn")
 	var layout := HBoxContainer.new()
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.add_theme_constant_override("separation",2)
-	_panel(layout,BASE,"A   ORIGINAL")
-	_panel(layout,REBUILD,"B   TIDAL BREAKER")
+	if _compare_impact:
+		_panel(layout,REBUILD,"A   TIDAL BREAKER",false)
+		_panel(layout,REBUILD,"B   IMPACT LAYERS",true)
+	else:
+		_panel(layout,BASE,"A   ORIGINAL",false)
+		_panel(layout,REBUILD,"B   TIDAL BREAKER",false)
 	_status = _label(self, Vector2(25,18), 20, Color("#d7e5f7"))
 	_status.text = "WATER STUDY"
 	if not _capture:
@@ -63,10 +69,10 @@ func _update() -> void:
 	var beat := maxf(0.0,fposmod(_time,CYCLE)-PRE)
 	for effect in _effects:
 		effect.call("sample",beat)
-	var moment := "SWELL" if beat < .30 else ("CURL" if beat < .63 else ("BREAK" if beat < .93 else "RUNOUT"))
+	var moment := "SWELL" if beat < .30 else ("CURL" if beat < .63 else ("IMPACT" if beat < 1.00 else "RUNOUT"))
 	_status.text = "WATER STUDY   /   %s   /   %s" % ["3/4 VIEW" if quarter else "SIDE VIEW", moment]
 
-func _panel(layout: HBoxContainer, scene: PackedScene, title: String) -> void:
+func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impact: bool) -> void:
 	var frame := SubViewportContainer.new()
 	layout.add_child(frame)
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -114,6 +120,8 @@ func _panel(layout: HBoxContainer, scene: PackedScene, title: String) -> void:
 	var effect := scene.instantiate() as Node3D
 	effect.set("autoplay",false)
 	effect.set("auto_free",false)
+	if scene == REBUILD:
+		effect.set("impact_layers",with_impact)
 	vp.add_child(effect)
 	_effects.append(effect)
 	_label(frame,Vector2(24,61),28,Color("#fff1dc")).text = title

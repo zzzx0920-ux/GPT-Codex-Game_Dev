@@ -25,3 +25,13 @@ Review the shape / break / aftermath on the same camera. Capture the previous pa
 
 ## Verification
 Godot 4.7.2, Compatibility/OpenGL using Mesa software renderer. The preview was captured from `water_comparison.tscn`. Windows and Godot 4.4 were not tested for this study.
+
+## Impact pass: preserve the curl, add what happens on contact
+`demo/water_impact_comparison.tscn`: previous Tidal Breaker on the left, the same wave with contact overlays on the right. This is not the older Tidal Roll comparison. The water profile map, main material and initial droplet paths are unchanged.
+
+- At 0.80 s, two asymmetric near-ground sheets open from the contact point, then tear at their thin edges. The sheet should never obscure the curl ahead of contact.
+- A flat foam footprint grows into the travel direction and lasts after the sheet drops. It is not a circular shockwave.
+- Small arcs start where selected existing drops physically return to the ground. The time and point use the same ballistic equation as the droplet mesh. These are effects only, not collision or gameplay.
+- A/B uses the exported `impact_layers` switch to isolate the added layers. It compares both at the same time, scale and angle; the model remains deterministic when scrubbed.
+
+Reference cue: [Stylization at Pixar, water in Luca](https://renderman.pixar.com/stories/stylization-at-pixar) treats foam silhouette as an art-directed moving layer. This scene uses original, stylized shapes and does not recreate Pixar's simulation. Verification: Godot 4.7.2 Compatibility A/B capture, and `godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_impact.gd`.

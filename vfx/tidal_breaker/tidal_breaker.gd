@@ -5,10 +5,13 @@ const DURATION := 1.58
 const PROFILE := preload("res://vfx/tidal_breaker/wave_profile_mask.png")
 const FOAM := preload("res://vfx/tidal_breaker/wave_foam_mask.png")
 const BODY := preload("res://vfx/tidal_breaker/tidal_surface.gdshader")
+const IMPACT := preload("res://vfx/tidal_breaker/tidal_impact.gd")
 const WASH := preload("res://vfx/tidal_breaker/tidal_wash.gdshader")
 
 @export var autoplay := true
 @export var auto_free := true
+@export var impact_layers := true
+var _impact: Node3D
 var _body: MeshInstance3D
 var _foot: MeshInstance3D
 var _foot_mat: ShaderMaterial
@@ -48,6 +51,12 @@ func _ready() -> void:
 	var blue := _paint(Color("#319ed3"))
 	for i in range(34):
 		_drops.append(_new_mesh(droplet, winter if i % 5 != 1 else blue))
+	if impact_layers:
+		_impact = Node3D.new()
+		_impact.name = "ImpactLayers"
+		_impact.set_script(IMPACT)
+		add_child(_impact)
+		_bind_drop_contacts()
 	sample(0.0)
 	set_process(autoplay)
 
@@ -63,6 +72,8 @@ func sample(seconds: float) -> void:
 	_time = seconds
 	if not is_instance_valid(_body):
 		return
+	if is_instance_valid(_impact):
+		_impact.call("sample", seconds)
 	_body.visible = seconds > 0.0 and seconds < 1.02
 	_body_mat.set_shader_parameter("phase", seconds)
 	var runoff := (seconds - 0.73) / 0.82
@@ -75,16 +86,15 @@ func sample(seconds: float) -> void:
 
 	for i in range(_drops.size()):
 		var drop := _drops[i]
+		var arc := _trajectory(i)
+		var age := seconds - arc[0]
+		var life := arc[1]
+		var start_y := arc[2]
+		var dx := arc[3]
+		var dy := arc[4]
+		var dz := arc[5]
+		var span := arc[6]
 		var early := i < 12
-		var born := (0.425 if early else 0.685) + float((i * 11) % 13) * (0.009 if early else 0.012)
-		var age := seconds - born
-		var life := (0.43 if early else 0.44) + float((i * 5) % 9) * 0.023
-		var v := float((i * 17) % 31) / 30.0
-		var span := v * 2.0 - 1.0
-		var start_y := (1.05 if early else 0.13) * (1.0-0.6*absf(span*span*span))
-		var dx := (0.65 if early else 1.48) + float((i * 23) % 19) * 0.064
-		var dy := (0.84 if early else 1.85) + float((i * 13) % 17) * 0.087
-		var dz := span * (0.47 if early else 1.32)
 		var y := start_y + dy * age - (3.9 if early else 4.7) * age * age
 		drop.visible = age > 0 and age < life and y > 0.025
 		if not drop.visible:
@@ -96,6 +106,37 @@ func sample(seconds: float) -> void:
 		var thickness := (0.028 + float(i % 7) * 0.008) * (1.0-smoothstep(0.57,1.0,l))
 		var elongation := (1.2+1.5*smoothstep(0.02,0.19,l))*(1.0 - .3*smoothstep(.42,.94,l))
 		drop.scale = Vector3(thickness, thickness*elongation, thickness)
+
+func _trajectory(i: int) -> Array[float]:
+	var early := i < 12
+	var born := (0.425 if early else 0.685) + float((i * 11) % 13) * (0.009 if early else 0.012)
+	var life := (0.43 if early else 0.44) + float((i * 5) % 9) * 0.023
+	var v := float((i * 17) % 31) / 30.0
+	var span := v * 2.0 - 1.0
+	var start_y := (1.05 if early else 0.13) * (1.0-0.6*absf(span*span*span))
+	var dx := (0.65 if early else 1.48) + float((i * 23) % 19) * 0.064
+	var dy := (0.84 if early else 1.85) + float((i * 13) % 17) * 0.087
+	var dz := span * (0.47 if early else 1.32)
+	return [born,life,start_y,dx,dy,dz,span]
+
+func _bind_drop_contacts() -> void:
+	var hits: Array[Vector3] = []
+	var hits_at: Array[float] = []
+	var previous := Vector3(0,0,8)
+	for i in range(12,_drops.size()):
+		var a := _trajectory(i)
+		var root := (a[4] + sqrt(a[4]*a[4]+18.8*(a[2]-.025)))/9.4
+		if root >= a[1]:
+			continue
+		var p := Vector3(1.15 + a[3]*root, 0, a[6]*.69 + a[5]*root)
+		if p.distance_to(previous) < .23:
+			continue
+		hits.append(p)
+		hits_at.append(a[0]+root)
+		previous = p
+		if hits.size() >= 6:
+			break
+	_impact.call("bind_contacts",hits,hits_at)
 
 func _new_mesh(shape: Mesh, paint: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
