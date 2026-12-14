@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- New attacks: rising slash (inherited scene), thrust (twisted cone mesh), ground slam (rings, cracks, dust, debris); `demo/combo_showcase.tscn`; `docs/attack_breakdown.md`
+- Card shader split into a shared include with additive and alpha-blended versions; two-tone puff shading and life erosion
 - **Slash rebuilt the way shipped games do it** (from analysing Chop Chop, Godot TPS Demo, REEBOO files): UV arc mesh generated in code, hand-painted-style channel-packed mask, echo arc, velocity-stretched spark cards, embers, flash card, light flash, one AnimationPlayer timeline
 - `VfxEffect` timeline root, `vfx_card` and `vfx_slash_mask` shaders, `demo/slash_showcase.tscn`, `docs/slash_breakdown.md`
 - Removed `vfx_toon_slash`
