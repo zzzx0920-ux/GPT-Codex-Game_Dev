@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- `ground_blast`: MOBA-style telegraph → impact, hit radius matches visuals, team colours; `vfx_toon_telegraph` shader
+- `VfxSpawner` supports script-driven effects with `play()` + `finished`
+- `docs/moba_vfx_principles.md`: principles from Riot Games' public VFX style guide, applied to original effects
+- Demo: ground plane, ground blast in the rotation
 - **Stylized 3D rewrite**: effects are now real meshes with toon shading instead of flat billboards
   - `vfx_toon_mesh` shader (light bands, rim, noise dissolve with burn edge, wobble) and `vfx_toon_slash` shader
   - Fire (sphere blobs), hit impact (flash sphere, shockwave torus, aligned cone spikes, debris cubes), new sword slash

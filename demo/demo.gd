@@ -1,10 +1,12 @@
-## Demo: a looping 3D toon fire; every second a hit impact or a sword slash is
+## Demo: a looping 3D toon fire; every second a hit impact, a sword slash or a
+## MOBA-style ground blast (enemy red / ally blue) is
 ## spawned from code with VfxSpawner (one-shot, self-freeing). The camera orbits
 ## so you can see the effects are real 3D meshes, not flat sprites.
 extends Node3D
 
 const HIT_IMPACT := preload("res://vfx/hit_impact/hit_impact.tscn")
 const SLASH := preload("res://vfx/slash/slash.tscn")
+const GROUND_BLAST := preload("res://vfx/ground_blast/ground_blast.tscn")
 
 @export var spawn_interval: float = 1.0
 @export var orbit_speed: float = 0.35
@@ -29,4 +31,15 @@ func _process(delta: float) -> void:
 		_timer = 0.0
 		_count += 1
 		var spot := Vector3(1.3, 0.7, 0.0)
-		VfxSpawner.spawn(SLASH if _count % 2 == 0 else HIT_IMPACT, self, spot)
+		match _count % 3:
+			0:
+				VfxSpawner.spawn(SLASH, self, spot)
+			1:
+				VfxSpawner.spawn(HIT_IMPACT, self, spot)
+			2:
+				var blast := GROUND_BLAST.instantiate()
+				blast.radius = 0.9
+				# Alternate enemy red / ally blue to show team colours.
+				blast.team_color = Color(1.0, 0.28, 0.2) if (_count / 3) % 2 == 0 else Color(0.25, 0.6, 1.0)
+				add_child(blast)
+				blast.position = Vector3(1.1, 0.0, -0.4)

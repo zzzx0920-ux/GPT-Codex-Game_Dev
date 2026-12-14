@@ -14,6 +14,11 @@ static func spawn(scene: PackedScene, parent: Node, position: Vector3) -> Node3D
 	if effect == null:
 		push_error("VfxSpawner: scene root must be a Node3D")
 		return null
+	if effect.has_method("play") and effect.has_signal("finished"):
+		# Script-driven effects (e.g. GroundBlast) time and free themselves.
+		parent.add_child(effect)
+		effect.global_position = position
+		return effect
 	parent.add_child(effect)
 	effect.global_position = position
 	var emitters: Array = []  # untyped: one_shot/restart/finished are on the particle classes
