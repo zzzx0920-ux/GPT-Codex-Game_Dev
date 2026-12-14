@@ -1,12 +1,14 @@
 # Changelog
 
 ## Unreleased
-- Source unpacked into the repository; CI builds from the root
-- Godot 4 receiver `godot/beuri_face_receiver.gd` (blend shapes + wrinkle weights)
-- Godot 4 3D VFX & texture management guide (`docs/`)
-- README, MIT license, CONTRIBUTING, SECURITY
+- Repository refocused on Godot 4 VFX; the iPhone face-capture app was removed (still in git history)
+- `vfx_dissolve` and `vfx_additive` shaders; fire and hit-spark effects; demo scene
+- Procedural shared textures (noise, soft circle, spark, fire ramp, channel-packed fire mask)
+- `tools/check_assets.py` + CI workflow enforcing naming, suffix and power-of-two rules
+- Godot 4 texture management guide updated to match the repo
+
+## 2026-12-14
+- README, MIT license, CONTRIBUTING, SECURITY, issue templates
 
 ## 2026-11-16
-- iPhone app: ARKit face capture → Live Link ARKit UDP v6 (31 channels)
-- USB-only transport (loopback, pulled by PC) with Wi‑Fi option kept
-- GitHub Actions workflow for an unsigned iOS build
+- Initial commits

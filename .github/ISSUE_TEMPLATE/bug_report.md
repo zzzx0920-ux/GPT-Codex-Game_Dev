@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something does not work
+about: An effect or the checker does not work
 labels: bug
 ---
 
@@ -9,7 +9,6 @@ labels: bug
 **Expected**
 
 **Setup**
-- iPhone model / iOS:
-- Engine: Godot 4.x / Unreal 5.x
-- Transport: USB / Wi‑Fi
-- fps and frame age shown in the app:
+- Godot version and renderer (Forward+ / Mobile / Compatibility):
+- OS and GPU:
+- Effect or file:
