@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Slash rebuilt the way shipped games do it** (from analysing Chop Chop, Godot TPS Demo, REEBOO files): UV arc mesh generated in code, hand-painted-style channel-packed mask, echo arc, velocity-stretched spark cards, embers, flash card, light flash, one AnimationPlayer timeline
+- `VfxEffect` timeline root, `vfx_card` and `vfx_slash_mask` shaders, `demo/slash_showcase.tscn`, `docs/slash_breakdown.md`
+- Removed `vfx_toon_slash`
 - `demo/gallery.tscn`: shows each effect alone with its name; README gallery GIF and stage-by-stage overview image
 - `ground_blast`: MOBA-style telegraph → impact, hit radius matches visuals, team colours; `vfx_toon_telegraph` shader
 - `VfxSpawner` supports script-driven effects with `play()` + `finished`

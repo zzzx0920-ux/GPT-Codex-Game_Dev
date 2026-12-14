@@ -6,6 +6,12 @@
 
 *Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
 
+## Sword slash
+
+![Slash attached to a character, forward and reverse swings](docs/images/slash.gif)
+
+Built the way the analysed games build theirs — breakdown: [docs/slash_breakdown.md](docs/slash_breakdown.md). Demo: `demo/slash_showcase.tscn`.
+
 ## Effects at a glance
 
 ![Every effect, stage by stage](docs/images/effects_overview.png)
@@ -27,14 +33,17 @@ Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.t
 | Path | What it is |
 |---|---|
 | `vfx/shared/shaders/vfx_toon_mesh.gdshader` | Toon shader for VFX meshes: 3 flat light bands, hard rim, noise dissolve with a burn edge over particle age, optional vertex wobble |
-| `vfx/shared/shaders/vfx_toon_slash.gdshader` | Sword‑slash sweep on an open cylinder band: bright head, banded tail that thins out, outline |
+| `vfx/shared/shaders/vfx_slash_mask.gdshader` | Slash: slides a hand-painted-style mask (R shape, G core, B noise) along an arc mesh with VFX UVs; fast-start sweep, eroding tail |
+| `vfx/shared/shaders/vfx_card.gdshader` | Cards for small layers: camera-facing or velocity-stretched, hard-cut mask, hot core |
+| `vfx/vfx_effect.gd` | Timeline-driven effect root (AnimationPlayer): per-layer start times, light curves, `finished`, auto-free or replay |
 | `vfx/shared/textures/perlin_noise.png` | Tileable noise shared by every effect (dissolve, wobble) |
 | `vfx/fire/fire.tscn` | Looping toon fire: rising low‑poly spheres that swell, shrink and burn away |
 | `vfx/hit_impact/hit_impact.tscn` | Hit: flash sphere, expanding shockwave torus, velocity‑aligned cone spikes, tumbling debris cubes |
-| `vfx/slash/slash.tscn` | Sword slash: a tilted arc band swept by the slash shader |
+| `vfx/slash/` | **Sword slash built like shipped games**: UV arc mesh (`slash_arc_mesh.gd`), slash mask, echo arc, spark/ember/flash cards, light flash, one AnimationPlayer timeline — see [breakdown](docs/slash_breakdown.md) |
 | `vfx/ground_blast/` | MOBA‑style area ability: ground telegraph (exact hit radius, fill = time to impact, team colour) → flash column, shockwave, spikes |
 | `vfx/shared/shaders/vfx_toon_telegraph.gdshader` | Ground telegraph shader: crisp radius ring, growing fill with bright leading edge, dark secondary area |
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
+| `demo/slash_showcase.tscn` | Slash attached to a stand-in character, replayed every swing, forward/reverse |
 | `demo/gallery.tscn` | Gallery: each effect alone, centred, with its name (F6) |
 | `demo/demo.tscn` | Main scene: looping fire; hit, slash and ground blast (enemy red / ally blue) spawned every second; orbiting camera |
 | `docs/moba_vfx_principles.md` | MOBA VFX principles from Riot Games' public style guide and dev blogs, and how this repo applies them (Korean) |
@@ -82,6 +91,7 @@ Ground blast — telegraph fills up, then the impact lands exactly on the ring:
 ![Ground blast](docs/images/ground_blast_preview.png)
 
 Full details:
+- [Slash breakdown](docs/slash_breakdown.md)
 - [MOBA VFX principles](docs/moba_vfx_principles.md)
 - [VFX guidelines](docs/vfx_guidelines.md)
 - [2D → 3D VFX tips](docs/2d_to_3d_vfx_tips.md)
