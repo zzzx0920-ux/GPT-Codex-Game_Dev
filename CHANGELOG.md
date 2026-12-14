@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `demo/gallery.tscn`: shows each effect alone with its name; README gallery GIF and stage-by-stage overview image
 - `ground_blast`: MOBA-style telegraph → impact, hit radius matches visuals, team colours; `vfx_toon_telegraph` shader
 - `VfxSpawner` supports script-driven effects with `play()` + `finished`
 - `docs/moba_vfx_principles.md`: principles from Riot Games' public VFX style guide, applied to original effects

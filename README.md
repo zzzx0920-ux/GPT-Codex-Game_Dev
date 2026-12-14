@@ -2,9 +2,23 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-![Fire and hit sparks running in Godot 4.4.1](docs/images/demo.gif)
+![Each effect shown one at a time in the gallery scene](docs/images/gallery.gif)
 
-*Recorded from `demo/demo.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer). The camera orbits to show every effect is 3D geometry, not a flat sprite.*
+*Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
+
+## Effects at a glance
+
+![Every effect, stage by stage](docs/images/effects_overview.png)
+
+| # | Effect | Type | Built from |
+| --- | --- | --- | --- |
+| 1 | Fire | looping | rising toon spheres that swell, shrink and burn away from the top |
+| 2 | Hit impact | one‑shot, 0.7 s | flash sphere → shockwave torus → velocity‑aligned cone spikes → debris cubes |
+| 3 | Sword slash | one‑shot, 0.35 s | open cylinder band; bright head sweeps, tail thins out |
+| 4 | Ground blast | telegraph 0.8 s + impact | ground ring at the exact hit radius fills up, then flash column, shockwave and spikes land on the ring |
+| 5 | Ground blast (ally) | same as 4 | `team_color` switched to blue |
+
+Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.tscn` (F5) plays them all together with an orbiting camera.
 
 > Godot 4용 스타일라이즈드(툰) 3D 이펙트 저장소입니다. 평면 스프라이트가 아니라 구·원뿔·토러스·원통 메시에 툰 셰이딩을 입혔습니다. 기준은 [가이드](docs/godot_3d_vfx_texture_guide.md)에 정리했고, `tools/check_assets.py`가 push마다 자동으로 검사합니다.
 
@@ -21,6 +35,7 @@
 | `vfx/ground_blast/` | MOBA‑style area ability: ground telegraph (exact hit radius, fill = time to impact, team colour) → flash column, shockwave, spikes |
 | `vfx/shared/shaders/vfx_toon_telegraph.gdshader` | Ground telegraph shader: crisp radius ring, growing fill with bright leading edge, dark secondary area |
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
+| `demo/gallery.tscn` | Gallery: each effect alone, centred, with its name (F6) |
 | `demo/demo.tscn` | Main scene: looping fire; hit, slash and ground blast (enemy red / ally blue) spawned every second; orbiting camera |
 | `docs/moba_vfx_principles.md` | MOBA VFX principles from Riot Games' public style guide and dev blogs, and how this repo applies them (Korean) |
 | `docs/case_studies.md` | What we learned from other Godot VFX repos and what was adopted (Korean) |
