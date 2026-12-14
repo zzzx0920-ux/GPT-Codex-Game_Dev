@@ -1,6 +1,6 @@
 ## Spawns a VFX scene at a position and frees it when it finishes.
 ##
-##   VfxSpawner.spawn(preload("res://vfx/hit_sparks/hit_sparks.tscn"), self, global_position)
+##   VfxSpawner.spawn(preload("res://vfx/hit_impact/hit_impact.tscn"), self, global_position)
 ##
 ## Every GPUParticles3D / CPUParticles3D in the effect is switched to one-shot
 ## and restarted. When all of them have finished, the effect root is freed,

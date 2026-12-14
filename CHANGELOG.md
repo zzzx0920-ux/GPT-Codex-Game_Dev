@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Stylized 3D rewrite**: effects are now real meshes with toon shading instead of flat billboards
+  - `vfx_toon_mesh` shader (light bands, rim, noise dissolve with burn edge, wobble) and `vfx_toon_slash` shader
+  - Fire (sphere blobs), hit impact (flash sphere, shockwave torus, aligned cone spikes, debris cubes), new sword slash
+  - Removed billboard shaders, hit sparks and their textures
+  - Demo camera orbits; GIF and previews re-recorded in Godot 4.4.1
+- VFX guidelines: stylized 3D section
 - Demo GIF and stills recorded in Godot 4.4.1 (Movie Maker)
 - CI smoke test: runs the demo in Godot 4.4.1 on every push
 - Fire tuned: 64 particles, narrower quad, softer intensity, earlier dissolve; closer demo camera

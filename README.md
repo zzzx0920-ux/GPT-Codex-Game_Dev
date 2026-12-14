@@ -1,24 +1,25 @@
 # Godot VFX Toolkit
 
-Reusable 3D VFX shaders, shared textures and **texture‑management standards for Godot 4** — with an automatic checker that keeps a project on those standards.
+**Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
 ![Fire and hit sparks running in Godot 4.4.1](docs/images/demo.gif)
 
-*Recorded from `demo/demo.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer).*
+*Recorded from `demo/demo.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer). The camera orbits to show every effect is 3D geometry, not a flat sprite.*
 
-> Godot 4용 3D 이펙트 셰이더, 공용 텍스처, 그리고 텍스처 관리 기준을 모은 저장소입니다. 기준은 [가이드](docs/godot_3d_vfx_texture_guide.md)에 정리했고, `tools/check_assets.py`가 push마다 자동으로 검사합니다.
+> Godot 4용 스타일라이즈드(툰) 3D 이펙트 저장소입니다. 평면 스프라이트가 아니라 구·원뿔·토러스·원통 메시에 툰 셰이딩을 입혔습니다. 기준은 [가이드](docs/godot_3d_vfx_texture_guide.md)에 정리했고, `tools/check_assets.py`가 push마다 자동으로 검사합니다.
 
 ## What's inside
 
 | Path | What it is |
 |---|---|
-| `vfx/shared/shaders/vfx_dissolve.gdshader` | Billboard fire/smoke/magic: channel‑packed mask, two scrolling noise layers, colour ramp, dissolve over particle lifetime |
-| `vfx/shared/shaders/vfx_additive.gdshader` | Additive billboard for sparks, glows and flashes, tinted by particle colour |
-| `vfx/shared/textures/` | Tileable noise, soft circle, spark shape, fire ramp — shared by every effect |
-| `vfx/fire/fire.tscn` | Looping fire (`GPUParticles3D` + dissolve shader) |
-| `vfx/hit_sparks/hit_sparks.tscn` | Burst of sparks with gravity and colour ramp |
+| `vfx/shared/shaders/vfx_toon_mesh.gdshader` | Toon shader for VFX meshes: 3 flat light bands, hard rim, noise dissolve with a burn edge over particle age, optional vertex wobble |
+| `vfx/shared/shaders/vfx_toon_slash.gdshader` | Sword‑slash sweep on an open cylinder band: bright head, banded tail that thins out, outline |
+| `vfx/shared/textures/perlin_noise.png` | Tileable noise shared by every effect (dissolve, wobble) |
+| `vfx/fire/fire.tscn` | Looping toon fire: rising low‑poly spheres that swell, shrink and burn away |
+| `vfx/hit_impact/hit_impact.tscn` | Hit: flash sphere, expanding shockwave torus, velocity‑aligned cone spikes, tumbling debris cubes |
+| `vfx/slash/slash.tscn` | Sword slash: a tilted arc band swept by the slash shader |
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
-| `demo/demo.tscn` | Main scene: looping fire + sparks spawned from code every second |
+| `demo/demo.tscn` | Main scene: looping fire; hit and slash spawned from code every second; orbiting camera |
 | `docs/case_studies.md` | What we learned from other Godot VFX repos and what was adopted (Korean) |
 | `docs/vfx_guidelines.md` | VFX production guidelines (Korean): purpose, timing, shape, colour, layers, budgets, checklist |
 | `docs/2d_to_3d_vfx_tips.md` | Moving from 2D to 3D VFX in Godot 4 (Korean): billboards, mesh effects, soft particles, sorting, lighting |
@@ -35,10 +36,10 @@ Reusable 3D VFX shaders, shared textures and **texture‑management standards fo
 To use an effect in your own project, copy the `vfx/` folder (keep the path), then either drop an effect scene into your level or spawn it from code:
 
 ```gdscript
-VfxSpawner.spawn(preload("res://vfx/hit_sparks/hit_sparks.tscn"), get_tree().current_scene, hit_position)
+VfxSpawner.spawn(preload("res://vfx/hit_impact/hit_impact.tscn"), get_tree().current_scene, hit_position)
 ```
 
-Requirements: Godot 4.4+, **Forward+ or Mobile** renderer. Enable **Glow** in your `WorldEnvironment` for the intended look. Each effect stays under 100 particles.
+Requirements: Godot 4.4+; tested with the Compatibility renderer, also works with Forward+ and Mobile. No lights needed (shading is built into the shader). Each effect stays under 50 particles.
 
 ## Standards (short version)
 
@@ -54,9 +55,9 @@ Run the checker locally:
 python3 tools/check_assets.py
 ```
 
-Shared textures:
-
-![Shared textures](docs/images/shared_textures_preview.png)
+| Hit impact | Slash |
+| --- | --- |
+| ![Hit impact](docs/images/hit_impact_preview.png) | ![Slash](docs/images/slash_preview.png) |
 
 Full details:
 - [VFX guidelines](docs/vfx_guidelines.md)
@@ -65,7 +66,7 @@ Full details:
 
 ## Roadmap
 
-Tracked as issues: [#4](../../issues/4) flipbook smoke · [#5](../../issues/5) shockwave & shield · [#6](../../issues/6) Compatibility renderer.
+Tracked as issues: [#4](../../issues/4) smoke · [#5](../../issues/5) shield · [#6](../../issues/6) mobile/web.
 
 
 - Import‑preset checker that reads `.import` files
@@ -77,4 +78,4 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). The textures in `vfx/` are generated procedurally for this repo and are under the same license.
+[MIT](LICENSE). The noise texture is generated procedurally for this repo; meshes are Godot primitives. Everything is under the same license.

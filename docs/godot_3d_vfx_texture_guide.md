@@ -46,12 +46,12 @@ res://
 ├─ vfx/
 │  ├─ shared/                 여러 이펙트가 같이 쓰는 것
 │  │  ├─ textures/            noise, ramp, 원·링·스파크 모양
-│  │  └─ shaders/             vfx_additive.gdshader, vfx_dissolve.gdshader
-│  ├─ hit_sparks/
-│  │  └─ hit_sparks.tscn      (GPUParticles3D)
+│  │  └─ shaders/             vfx_toon_mesh.gdshader, vfx_toon_slash.gdshader
+│  ├─ hit_impact/
+│  │  └─ hit_impact.tscn      (GPUParticles3D 4개: 구, 토러스, 원뿔, 큐브)
 │  └─ fire/
 │     ├─ fire.tscn
-│     └─ fire_mask.png        이 이펙트만 쓰는 채널 패킹 마스크
+│     └─ fire_mask.png        (예시) 이 이펙트만 쓰는 채널 패킹 마스크
 ├─ addons/                    외부 플러그인은 여기만
 └─ source_art/                .psd .kra .blend 원본
    └─ .gdignore               ← 빈 파일. Godot가 이 폴더를 임포트하지 않음
@@ -124,7 +124,7 @@ uniform sampler2D ramp_tex : source_color, repeat_disable, filter_linear;
 
 흑백 마스크 여러 장을 RGBA 한 장에 넣으면 샘플 수와 메모리가 같이 줄어듭니다.
 
-[`vfx/fire/fire_mask.png`](../vfx/fire/fire_mask.png)
+`fire_mask.png` (예시)
 | 채널 | 내용 |
 |---|---|
 | R | 기본 모양 |
@@ -164,7 +164,7 @@ StandardMaterial3D로 할 때:
 
 ## 8. 텍스처를 새로 안 그리는 셰이더 기법
 
-완성본: [`vfx/shared/shaders/vfx_dissolve.gdshader`](../vfx/shared/shaders/vfx_dissolve.gdshader) (파티클 수명에 따라 디졸브), [`vfx_additive.gdshader`](../vfx/shared/shaders/vfx_additive.gdshader) (스파크·글로우). 아래는 핵심만 줄인 예입니다.
+아래는 빌보드(평면) 이펙트용 예입니다. 이 저장소의 스타일라이즈드 3D 메시 버전은 [`vfx_toon_mesh.gdshader`](../vfx/shared/shaders/vfx_toon_mesh.gdshader)에서 같은 노이즈 디졸브를 메시 표면에 씁니다.
 
 ```glsl
 shader_type spatial;

@@ -34,10 +34,12 @@
 
 - **Particle Billboard** (StandardMaterial3D → Billboard Mode): 항상 카메라를 봄. 불꽃, 연기, 스파크 기본값.
 - **Y-Billboard**: 세로축만 고정. 불기둥, 나무 같은 세로로 긴 것.
-- 셰이더로 할 때: 이 저장소의 [`vfx_dissolve.gdshader`](../vfx/shared/shaders/vfx_dissolve.gdshader) `vertex()` 참고.
+- 셰이더로 할 때: `MODELVIEW_MATRIX`를 `INV_VIEW_MATRIX`로 카메라 정면에 맞추는 코드가 Godot 기본 빌보드 셰이더와 같습니다.
 - **빌보드를 쓰면 안 되는 것**: 바닥 장판, 충격파 링, 검기(슬래시) → 아래 메시 이펙트로.
 
 ## 4. 메시 이펙트 — 3D에서 가장 큰 무기
+
+이 저장소의 이펙트는 모두 이 방식입니다: [불](../vfx/fire/fire.tscn)(구 메시 파티클), [타격](../vfx/hit_impact/hit_impact.tscn)(구·토러스·원뿔·큐브), [검기](../vfx/slash/slash.tscn)(열린 원통 띠). 셰이더는 [`vfx_toon_mesh`](../vfx/shared/shaders/vfx_toon_mesh.gdshader), [`vfx_toon_slash`](../vfx/shared/shaders/vfx_toon_slash.gdshader).
 
 2D에서 프레임으로 그리던 것을 **간단한 메시 + 흐르는 텍스처**로 만듭니다.
 
