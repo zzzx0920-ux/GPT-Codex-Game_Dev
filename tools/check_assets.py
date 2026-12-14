@@ -16,7 +16,7 @@ from pathlib import Path
 SKIP_DIRS = {".git", ".godot", ".github", "source_art", "addons"}
 ALLOWED_NAMES = {
     "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
-    ".gitignore", ".gitattributes", ".gdignore", "project.godot",
+    ".gitignore", ".gitattributes", ".gdignore", "project.godot", "icon.svg",
 }
 SNAKE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)*$")
 TEXTURE_EXT = {".png", ".jpg", ".jpeg", ".tga", ".webp", ".exr", ".hdr"}

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- `VfxSpawner.spawn()` one-line API; one-shot effects free themselves
+- Demo spawns hit sparks from code; project icon; texture preview image in README
+- `docs/case_studies.md`: comparison with other Godot VFX repos
 - `docs/vfx_guidelines.md`: VFX production guidelines and checklist
 - `docs/2d_to_3d_vfx_tips.md`: tips for moving 2D effects to 3D in Godot 4
 - Repository refocused on Godot 4 VFX; the iPhone face-capture app was removed (still in git history)
