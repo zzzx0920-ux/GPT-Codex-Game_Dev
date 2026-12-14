@@ -49,3 +49,13 @@ References: [Alex Vlachos, Valve, SIGGRAPH 2010](https://cdn.cloudflare.steamsta
 Validation: actual side/three-quarter Game view captured on Godot 4.7.2 Compatibility; `godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_surface.gd` verifies the two versions share geometry timing, droplets, and contact effects. Windows and Godot 4.4 remain untested.
 
 Other references reviewed for the next contact study (not implemented here): [Alice Duarte's render-texture ripple trail and separate foam graph](https://liiceduarte.artstation.com/projects/b55d6m), [Ghislain Girardot's Tropical Diorama technical breakdown](https://www.youtube.com/watch?v=r3mkjFxMgoQ). Useful when testing interactive contacts on actual level geometry, not as justification for adding refraction or full-screen distortion to this effect.
+
+## Surroundings: obstacle, wet mark, and return ripples
+`demo/water_surround_comparison.tscn` uses the exact same wave and stone arrangement in both panels. On the right only, a marked obstacle contact adds:
+- A thin fan of droplets with a bias along the obstacle face and an outward component from its normal.
+- Darkness and a narrow wet sheen in a spreading patch on the flagstones and the lower struck side of the stone.
+- Short return ripples where four of the rebound droplets hit the ground.
+
+The study uses an authored contact position, normal and time. It **does not** automatically detect arbitrary world/actor collisions or change the water skill's damage. A game can feed its hit point and normal to the reusable surroundings node. No extra glow, simulation or screen distortion is used.
+
+References: [Caycee Martindale: contact foam and radiating ripples](https://caycee_martindale.artstation.com/projects/8BNKN6), [Sébastien Lagarde: physically based wet surfaces](https://seblagarde.wordpress.com/2013/03/19/water-drop-3a-physically-based-wet-surfaces/), and [Alice Duarte: separate ripple-trail and foam graphs](https://liiceduarte.artstation.com/projects/b55d6m). No reference assets imported.

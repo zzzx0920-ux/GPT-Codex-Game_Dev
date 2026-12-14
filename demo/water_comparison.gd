@@ -2,12 +2,16 @@ extends Control
 ## Synchronized A/B. Each side has the same camera, light and floor.
 const BASE := preload("res://vfx/tidal_roll/tidal_roll.tscn")
 const REBUILD := preload("res://vfx/tidal_breaker/tidal_breaker.tscn")
+const SURROUND := preload("res://vfx/tidal_breaker/tidal_surround.gd")
 const CYCLE := 2.31
 const PRE := 0.19
 
 var _cameras: Array[Camera3D] = []
 var _effects: Array[Node3D] = []
 var _status: Label
+var _surrounds: Array[Node3D] = []
+var _compare_surround := false
+var _cycle := CYCLE
 var _time := 0.0
 var _manual_view := 0
 var _capture := false
@@ -19,11 +23,16 @@ func _ready() -> void:
 	_capture = OS.get_cmdline_user_args().has("--capture")
 	_compare_impact = scene_file_path.ends_with("water_impact_comparison.tscn")
 	_compare_surface = scene_file_path.ends_with("water_surface_comparison.tscn")
+	_compare_surround = scene_file_path.ends_with("water_surround_comparison.tscn")
+	_cycle = 3.03 if _compare_surround else CYCLE
 	var layout := HBoxContainer.new()
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.add_theme_constant_override("separation",2)
-	if _compare_surface:
+	if _compare_surround:
+		_panel(layout,REBUILD,"A   WAVE ONLY",true,true,false)
+		_panel(layout,REBUILD,"B   WAVE + SURROUND",true,true,true)
+	elif _compare_surface:
 		_panel(layout,REBUILD,"A   BEFORE / FIXED FOAM",true,false)
 		_panel(layout,REBUILD,"B   FLOWING CREST",true,true)
 	elif _compare_impact:
@@ -56,7 +65,7 @@ func _input(event: InputEvent) -> void:
 			_manual_view = 0
 			_time = 0.0
 		KEY_SPACE:
-			_time = floorf(_time/CYCLE)*CYCLE
+			_time = floorf(_time/_cycle)*_cycle
 		KEY_P:
 			_paused = not _paused
 	_update()
@@ -67,17 +76,21 @@ func _process(dt: float) -> void:
 	_update()
 
 func _update() -> void:
-	var quarter := (_manual_view == 2) or (_manual_view == 0 and int(_time/CYCLE) % 2 == 1)
+	var quarter := (_manual_view == 2) or (_manual_view == 0 and ((int(_time/_cycle) % 2 == 1) != _compare_surround))
 	for camera in _cameras:
 		var p := Vector3(2.38,1.58,5.4) if quarter else Vector3(0.0,0.99,6.30)
+		if _compare_surround and quarter:
+			p = Vector3(2.52,2.45,5.15)
 		camera.look_at_from_position(p,Vector3(.15,.59,0))
-	var beat := maxf(0.0,fposmod(_time,CYCLE)-PRE)
+	var beat := maxf(0.0,fposmod(_time,_cycle)-PRE)
 	for effect in _effects:
 		effect.call("sample",beat)
+	for around in _surrounds:
+		around.call("sample",beat)
 	var moment := "SWELL" if beat < .30 else ("CURL" if beat < .63 else ("IMPACT" if beat < 1.00 else "RUNOUT"))
 	_status.text = "WATER STUDY   /   %s   /   %s" % ["3/4 VIEW" if quarter else "SIDE VIEW", moment]
 
-func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impact: bool, with_flow := false) -> void:
+func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impact: bool, with_flow := false, with_surround := false) -> void:
 	var frame := SubViewportContainer.new()
 	layout.add_child(frame)
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -109,7 +122,15 @@ func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impac
 	slate.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	slate.albedo_color = Color("#142031")
 	floor_mesh.material_override = slate
-	vp.add_child(floor_mesh)
+	if _compare_surround:
+		floor_mesh.free()
+		var surround := Node3D.new()
+		surround.set_script(SURROUND)
+		surround.set("enabled",with_surround)
+		vp.add_child(surround)
+		_surrounds.append(surround)
+	else:
+		vp.add_child(floor_mesh)
 
 	var mark := MeshInstance3D.new()
 	var bar := BoxMesh.new()
@@ -119,8 +140,11 @@ func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impac
 	blue.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	blue.albedo_color = Color("#334862")
 	mark.material_override = blue
-	vp.add_child(mark)
-	mark.position = Vector3(0.06,0.006,1.11)
+	if _compare_surround:
+		mark.free()
+	else:
+		vp.add_child(mark)
+		mark.position = Vector3(0.06,0.006,1.11)
 
 	var effect := scene.instantiate() as Node3D
 	effect.set("autoplay",false)
