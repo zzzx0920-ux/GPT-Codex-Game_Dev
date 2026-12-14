@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- `docs/vfx_guidelines.md`: VFX production guidelines and checklist
+- `docs/2d_to_3d_vfx_tips.md`: tips for moving 2D effects to 3D in Godot 4
 - Repository refocused on Godot 4 VFX; the iPhone face-capture app was removed (still in git history)
 - `vfx_dissolve` and `vfx_additive` shaders; fire and hit-spark effects; demo scene
 - Procedural shared textures (noise, soft circle, spark, fire ramp, channel-packed fire mask)
