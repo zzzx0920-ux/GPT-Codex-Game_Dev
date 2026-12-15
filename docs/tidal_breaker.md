@@ -1,7 +1,7 @@
 # Tidal Breaker · water-only rebuild
 
 `demo/water_comparison.tscn`: F6 to see the previous Tidal Roll and the rebuild at the same scale and time.
-Side and three-quarter views alternate. 1 = side, 2 = three-quarter, A = auto, Space = replay, P = pause.
+Side and three-quarter views alternate. 1 = side, 2 = three-quarter, A = auto, Space = replay, P = pause. Left/Right pauses and steps backward/forward by 1/60 s inside the current loop. While paused, switching the camera keeps the current instant, so you can inspect the crest or contact from both angles.
 This GitHub study is additive: the existing default demo and combo are unchanged.
 
 ## Visual reference

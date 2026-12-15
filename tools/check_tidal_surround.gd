@@ -40,5 +40,25 @@ func _run() -> void:
 		assert(not ring.visible)
 	b.sample(0.0)
 	assert(is_zero_approx(b._floor_material.get_shader_parameter("wet_age")))
+	# Single-stepping and camera inspection share one timeline.
+	demo._time = 1.2
+	_send_key(demo, KEY_RIGHT)
+	assert(demo._paused and is_equal_approx(demo._time, 1.2 + 1.0 / 60.0))
+	_send_key(demo, KEY_2)
+	assert(demo._manual_view == 2 and is_equal_approx(demo._time, 1.2 + 1.0 / 60.0))
+	_send_key(demo, KEY_LEFT)
+	assert(is_equal_approx(demo._time, 1.2))
+	_send_key(demo, KEY_SPACE)
+	_send_key(demo, KEY_LEFT)
+	assert(is_zero_approx(demo._time))
+	assert(is_zero_approx(b._floor_material.get_shader_parameter("wet_age")))
+	_send_key(demo, KEY_P)
+	assert(not demo._paused)
 	print("TIDAL_SURROUND_PASS shared scenery, dry before contact, wet floor and rock, deflected spray and reset")
 	quit()
+
+func _send_key(demo: Control, code: Key) -> void:
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.pressed = true
+	demo._input(key)

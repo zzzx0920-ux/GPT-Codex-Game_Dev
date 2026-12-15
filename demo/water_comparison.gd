@@ -5,6 +5,7 @@ const REBUILD := preload("res://vfx/tidal_breaker/tidal_breaker.tscn")
 const SURROUND := preload("res://vfx/tidal_breaker/tidal_surround.gd")
 const CYCLE := 2.31
 const PRE := 0.19
+const FRAME_STEP := 1.0 / 60.0
 
 var _cameras: Array[Camera3D] = []
 var _effects: Array[Node3D] = []
@@ -47,7 +48,7 @@ func _ready() -> void:
 		var tip := _label(self,Vector2(24,0),16,Color("#a0b5d1"))
 		tip.set_anchor(SIDE_TOP,1.0)
 		tip.offset_top = -32
-		tip.text = "1 SIDE   /   2 THREE-QUARTER   /   A AUTO   /   SPACE REPLAY   /   P PAUSE"
+		tip.text = "1 SIDE   /   2 THREE-QUARTER   /   A AUTO   /   SPACE REPLAY   /   P PAUSE   /   ← → STEP"
 	_update()
 
 func _input(event: InputEvent) -> void:
@@ -57,17 +58,28 @@ func _input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_1:
 			_manual_view = 1
-			_time = 0.0
+			if not _paused:
+				_time = 0.0
 		KEY_2:
 			_manual_view = 2
-			_time = 0.0
+			if not _paused:
+				_time = 0.0
 		KEY_A:
 			_manual_view = 0
-			_time = 0.0
+			if not _paused:
+				_time = 0.0
 		KEY_SPACE:
 			_time = floorf(_time/_cycle)*_cycle
 		KEY_P:
 			_paused = not _paused
+		KEY_LEFT, KEY_RIGHT:
+			_paused = true
+			var start := floorf(_time / _cycle) * _cycle
+			var local_time := _time - start
+			var delta := FRAME_STEP if k.keycode == KEY_RIGHT else -FRAME_STEP
+			_time = start + clampf(local_time + delta, 0.0, _cycle - 0.001)
+		_:
+			return
 	_update()
 
 func _process(dt: float) -> void:
@@ -88,7 +100,7 @@ func _update() -> void:
 	for around in _surrounds:
 		around.call("sample",beat)
 	var moment := "SWELL" if beat < .30 else ("CURL" if beat < .63 else ("IMPACT" if beat < 1.00 else "RUNOUT"))
-	_status.text = "WATER STUDY   /   %s   /   %s" % ["3/4 VIEW" if quarter else "SIDE VIEW", moment]
+	_status.text = "WATER STUDY   /   %s   /   %s   /   %.3f s%s" % ["3/4 VIEW" if quarter else "SIDE VIEW", moment, beat, "  PAUSED" if _paused else ""]
 
 func _panel(layout: HBoxContainer, scene: PackedScene, title: String, with_impact: bool, with_flow := false, with_surround := false) -> void:
 	var frame := SubViewportContainer.new()
