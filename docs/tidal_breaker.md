@@ -59,3 +59,15 @@ Other references reviewed for the next contact study (not implemented here): [Al
 The study uses an authored contact position, normal and time. It **does not** automatically detect arbitrary world/actor collisions or change the water skill's damage. A game can feed its hit point and normal to the reusable surroundings node. No extra glow, simulation or screen distortion is used.
 
 References: [Caycee Martindale: contact foam and radiating ripples](https://caycee_martindale.artstation.com/projects/8BNKN6), [Sébastien Lagarde: physically based wet surfaces](https://seblagarde.wordpress.com/2013/03/19/water-drop-3a-physically-based-wet-surfaces/), and [Alice Duarte: separate ripple-trail and foam graphs](https://liiceduarte.artstation.com/projects/b55d6m). No reference assets imported.
+
+## Automated regression checks
+The Godot smoke workflow runs the three water checks on Linux with the repository's pinned Godot version. It requires the pass marker from each script and fails on engine or script errors or a timeout. To reproduce locally from the repository root:
+
+```sh
+godot --headless --import
+godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_impact.gd
+godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_surface.gd
+godot --headless --rendering-method gl_compatibility --script res://tools/check_tidal_surround.gd
+```
+
+These checks cover scene state and timing. They do not replace a visual comparison in the editor or verify Windows rendering.
