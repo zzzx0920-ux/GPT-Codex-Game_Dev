@@ -13,3 +13,8 @@ Thanks for helping! / 기여해 주셔서 감사합니다.
    ```
 5. Do not commit `.godot/` (import cache). Do commit `*.import` files.
 6. Only add textures you made or that are CC0 / compatible with MIT; say where they came from in the PR.
+
+For a VFX change, include the affected scene, exact Godot version and renderer,
+the commands you ran, and a short before/after capture at the same camera
+angle where useful. Say explicitly which targets you did not test. For a bug
+report, include steps starting from a clean import and the first error line.
