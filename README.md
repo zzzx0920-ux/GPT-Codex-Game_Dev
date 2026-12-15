@@ -1,6 +1,6 @@
 # Godot VFX Toolkit
 
-**Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
+**Reusable stylized 3D effects for Godot 4 games.** Copy the scenes and shared shaders into your own project to add impacts, slashes and readable area warnings without building every effect from scratch. Each effect is editable in Godot. The repository also includes example scenes and a Python checker for asset naming and texture conventions.
 
 ![Each effect shown one at a time in the gallery scene](docs/images/gallery.gif)
 
@@ -74,17 +74,32 @@ Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.t
 
 ## Quick start
 
-1. Install **Godot 4.4 or newer**.
-2. Clone this repo, open Godot → **Import** → select `project.godot`.
-3. Press **F5** to run the demo.
+1. Install [Godot 4.4.1](https://godotengine.org/download/archive/4.4.1-stable/) to match the version pinned in CI.
+2. Clone this repository and import `project.godot` in the Godot project manager.
+3. Press **F5** for the main demo. Open `demo/gallery.tscn` and press **F6** to inspect one effect at a time.
 
-To use an effect in your own project, copy the `vfx/` folder (keep the path), then either drop an effect scene into your level or spawn it from code:
+**In your own game:** Copy the entire `vfx/` folder to `res://vfx/`, including its shared shaders and textures. Once Godot imports it, either instance a scene in the editor or play a one-shot hit effect from a Node3D script. Call it only when your own game logic confirms a hit:
 
 ```gdscript
-VfxSpawner.spawn(preload("res://vfx/hit_impact/hit_impact.tscn"), get_tree().current_scene, hit_position)
+const HIT_EFFECT := preload("res://vfx/hit_impact/hit_impact.tscn")
+
+func show_hit(world_position: Vector3) -> void:
+    VfxSpawner.spawn(HIT_EFFECT, get_tree().current_scene, world_position)
 ```
 
-Requirements: Godot 4.4+; tested with the Compatibility renderer, also works with Forward+ and Mobile. No lights needed (shading is built into the shader). Each effect stays under 50 particles.
+The toolkit supplies visuals, not hit detection or damage. Keep gameplay logic separate from the cue so visuals cannot award damage twice.
+
+### Verify changes
+
+Run the asset checker from the repository root. With Godot on your PATH, run the same import and headless demo commands used in CI (replace `godot` with your executable name if needed):
+
+```bash
+python3 tools/check_assets.py
+godot --headless --path . --import
+godot --headless --path . --quit-after 120
+```
+
+The screenshot and GIF gallery was captured in Compatibility. The headless smoke test checks startup errors, not visual correctness or renderer parity. Run the changed effect in the editor and record the renderer and Godot version when reporting differences.
 
 ## Standards (short version)
 
@@ -119,11 +134,9 @@ Full details:
 
 ## Roadmap
 
-Tracked as issues: [#4](../../issues/4) smoke · [#5](../../issues/5) shield · [#6](../../issues/6) mobile/web.
-
-
-- Import‑preset checker that reads `.import` files
-- Godot Asset Library release
+- **Open work:** follow the [issue tracker](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/issues) for smoke, shields, and mobile/web checks.
+- **In review:** [Tidal Breaker water study (#15)](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/15) is a separate draft, not part of `main`.
+- **Planned:** validate import presets and prepare the first tagged preview. No published release is required to try the demo from source.
 
 ## Contributing
 
