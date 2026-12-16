@@ -54,6 +54,17 @@ func _run() -> void:
 	assert(is_zero_approx(b._floor_material.get_shader_parameter("wet_age")))
 	_send_key(demo, KEY_P)
 	assert(not demo._paused)
+	# The impact shortcut freezes a visible rebound in the current loop.
+	demo._time = demo._cycle + 0.2
+	_send_key(demo, KEY_I)
+	assert(demo._paused)
+	assert(is_equal_approx(b._floor_material.get_shader_parameter("wet_age"), 0.12))
+	assert(demo._time > demo._cycle)
+	var impact_demo: Control = load("res://demo/water_impact_comparison.tscn").instantiate()
+	root.add_child(impact_demo)
+	_send_key(impact_demo, KEY_I)
+	assert(impact_demo._paused and is_equal_approx(impact_demo._time, 0.99))
+	assert(not impact_demo._effects[0].impact_layers and impact_demo._effects[1].impact_layers)
 	print("TIDAL_SURROUND_PASS shared scenery, dry before contact, wet floor and rock, deflected spray and reset")
 	quit()
 

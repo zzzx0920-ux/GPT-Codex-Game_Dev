@@ -48,7 +48,7 @@ func _ready() -> void:
 		var tip := _label(self,Vector2(24,0),16,Color("#a0b5d1"))
 		tip.set_anchor(SIDE_TOP,1.0)
 		tip.offset_top = -32
-		tip.text = "1 SIDE   /   2 THREE-QUARTER   /   A AUTO   /   SPACE REPLAY   /   P PAUSE   /   ← → STEP"
+		tip.text = "1 SIDE   /   2 THREE-QUARTER   /   A AUTO   /   SPACE REPLAY   /   P PAUSE   /   ← → STEP   /   I IMPACT"
 	_update()
 
 func _input(event: InputEvent) -> void:
@@ -70,6 +70,12 @@ func _input(event: InputEvent) -> void:
 				_time = 0.0
 		KEY_SPACE:
 			_time = floorf(_time/_cycle)*_cycle
+		KEY_I:
+			_paused = true
+			var marker := 0.80
+			if _compare_surround:
+				marker = float(_surrounds[1].get("contact_time")) + 0.12
+			_time = floorf(_time / _cycle) * _cycle + PRE + marker
 		KEY_P:
 			_paused = not _paused
 		KEY_LEFT, KEY_RIGHT:
