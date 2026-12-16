@@ -2,11 +2,11 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-## Latest preview: Water, Fire, and Void texture workshop
+## Latest preview: Water impact timing and Void refraction
 
 ![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](docs/images/projectile_elements_preview.gif)
 
-*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. The footage shows the new original Water splash sheet and the Void wave ribbon. Fire remains the previous textured 3D effect.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. Water flashes before the splash opens. Void uses a separate dark flare and screen refraction. Fire is unchanged.*
 
 | Style | Flight and impact |
 | --- | --- |
@@ -20,11 +20,14 @@
 | --- | --- |
 | **4 / 5 / 6** | Select Water / Fire / Void |
 | **1 / 2 / 3** | Toggle the projectile head / trail / hit |
-| **I** | Pause just after contact |
+| **J / I** | Freeze at +35 ms / +125 ms after contact |
+| **D** | Toggle Void screen refraction |
 | **T** | Compare generated masks with flat data |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** Three original projectile styles now share the same comparison scene. Water now uses a dedicated original splash texture and a separate flash. Void uses a bright scrolling wave on crossed ribbons rather than the shared tube. All three PNGs can be rebuilt from source. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md).
+**What changed:** Three original projectile styles now share the same comparison scene. Water's white flash and splash sheet now play at separate times. Void refracts opaque scene pixels around the hit behind a separate dark flare. All three PNGs can be rebuilt from source. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md).
+
+[See the matched impact frames](docs/images/projectile_impact_phase_comparison.png) to compare the early and late Water hit and switch Void refraction off/on.
 
 ## Main toolkit gallery
 

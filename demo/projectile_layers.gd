@@ -30,8 +30,63 @@ var water_sheet: MeshInstance3D
 var splash_material: ShaderMaterial
 var void_echo: MeshInstance3D
 var void_aura: MeshInstance3D
+const IMPACT_FLARE := preload("res://vfx/shared/shaders/vfx_projectile_impact_flare.gdshader")
+const VOID_LENS := preload("res://vfx/shared/shaders/vfx_projectile_void_refraction.gdshader")
+const WATER_FLASH_TIME := 0.105
+const WATER_SHEET_DELAY := 0.065
+const VOID_LENS_TIME := 0.25
+var water_glint: MeshInstance3D
+var void_dark_flare: MeshInstance3D
+var void_lens: MeshInstance3D
+var distortion_enabled := true
+
+func _camera_card(shader: Shader, priority: int, dark: bool = false) -> MeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	var card := _mesh(quad, Color.WHITE)
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.render_priority = priority
+	if dark:
+		mat.set_shader_parameter("dark_void", true)
+	card.material_override = mat
+	card.hide()
+	return card
+
+func _aim_contact_card(card: MeshInstance3D, anchor: Vector3, radius: float, front: float) -> void:
+	var camera := orbit_camera.global_position
+	card.look_at_from_position(anchor + (camera - anchor).normalized() * front, camera)
+	card.scale = Vector3(radius, radius, 1.0)
+
+func _sample_contact_post(at: float) -> void:
+	var live_hit: bool = layers[2] and at >= 0.0
+	water_glint.visible = style == 0 and live_hit and at < WATER_FLASH_TIME
+	if water_glint.visible:
+		var age := at / WATER_FLASH_TIME
+		_aim_contact_card(water_glint, hit.position, lerpf(0.78, 1.95, smoothstep(0.0, 0.40, age)), 0.62)
+		var flash_mat := water_glint.material_override as ShaderMaterial
+		flash_mat.set_shader_parameter("strength", (1.0 - smoothstep(0.15, 1.0, age)) * (0.81 + 0.19 * smoothstep(0.0, 0.13, age)))
+		flash_mat.set_shader_parameter("age", age)
+	void_dark_flare.visible = style == 2 and live_hit and at >= 0.018 and at < 0.205
+	if void_dark_flare.visible:
+		var dark_age := (at - 0.018) / 0.187
+		_aim_contact_card(void_dark_flare, hit.position + Vector3(-0.10, 0.02, 0.0), lerpf(0.58, 1.82, smoothstep(0.0, 0.70, dark_age)), 0.54)
+		var dark_mat := void_dark_flare.material_override as ShaderMaterial
+		dark_mat.set_shader_parameter("strength", smoothstep(0.0, 0.18, dark_age) * (1.0 - smoothstep(0.55, 1.0, dark_age)))
+		dark_mat.set_shader_parameter("age", dark_age)
+	void_lens.visible = style == 2 and live_hit and distortion_enabled and at >= 0.032 and at < VOID_LENS_TIME
+	if void_lens.visible:
+		var lens_age := (at - 0.032) / (VOID_LENS_TIME - 0.032)
+		_aim_contact_card(void_lens, hit.position + Vector3(0.09, 0.0, 0.0), lerpf(1.35, 2.95, smoothstep(0.0, 1.0, lens_age)), 0.78)
+		var mat := void_lens.material_override as ShaderMaterial
+		mat.set_shader_parameter("age", lens_age)
+		mat.set_shader_parameter("strength", smoothstep(0.0, 0.19, lens_age) * (1.0 - smoothstep(0.44, 1.0, lens_age)))
 
 func _make_extra_layers() -> void:
+	water_glint = _camera_card(IMPACT_FLARE, 4)
+	void_dark_flare = _camera_card(IMPACT_FLARE, 3, true)
+	void_lens = _camera_card(VOID_LENS, -5)
 	var card := QuadMesh.new()
 	card.size = Vector2(2.65, 2.50)
 	water_sheet = _mesh(card, Color.WHITE)
@@ -55,10 +110,12 @@ func _make_extra_layers() -> void:
 	_toon(void_aura, Color("#a251ed"), Color("#e2b4ff"), Color("#3e1d65"))
 
 func _sample_extra_layers(t: float, at: float) -> void:
-	water_sheet.visible = style == 0 and layers[2] and at >= 0.0 and at < HIT_LIFE
-	var h := clampf(at / HIT_LIFE, 0.0, 1.0)
-	var open := smoothstep(0.0, 0.115, maxf(0.0, at))
+	water_sheet.visible = style == 0 and layers[2] and at >= WATER_SHEET_DELAY and at < HIT_LIFE
+	var splash_elapsed := maxf(0.0, at - WATER_SHEET_DELAY)
+	var h := clampf(splash_elapsed / (HIT_LIFE - WATER_SHEET_DELAY), 0.0, 1.0)
+	var open := smoothstep(0.0, 0.115, splash_elapsed)
 	var settle := smoothstep(0.50, 1.0, h)
+	_sample_contact_post(at)
 	water_sheet.scale = Vector3(0.22 + 0.91 * open, 0.14 + 0.89 * open - 0.23 * settle, 1.0)
 	water_sheet.position = hit.position + Vector3(-0.45 - 0.23 * h, 0.15 + 0.59 * open - 0.16 * settle, 0.39)
 	splash_material.set_shader_parameter("age", h)
@@ -67,9 +124,10 @@ func _sample_extra_layers(t: float, at: float) -> void:
 	void_aura.position = head.position + Vector3(-0.095, 0.0, 0.0)
 	void_aura.rotation = Vector3(t * 7.4, 0.16 + t * 2.4, PI * 0.5 + cos(t * 8.0) * 0.38)
 	void_echo.visible = style == 2 and layers[2] and at >= 0.045 and at < HIT_LIFE
-	void_echo.position = hit.position + Vector3(-0.28 - 0.25 * h, 0.045, 0.09)
-	void_echo.scale = Vector3.ONE * (0.40 + 1.17 * h)
-	void_echo.rotation = Vector3(PI * 0.41 + h * 0.45, 0.45 + t * 0.21, -0.22 - h * 0.38)
+	var void_u := clampf(at / HIT_LIFE, 0.0, 1.0)
+	void_echo.position = hit.position + Vector3(-0.28 - 0.25 * void_u, 0.045, 0.09)
+	void_echo.scale = Vector3.ONE * (0.40 + 1.17 * void_u)
+	void_echo.rotation = Vector3(PI * 0.41 + void_u * 0.45, 0.45 + t * 0.21, -0.22 - void_u * 0.38)
 
 func _void_vertex(t: float, d: float, u: float, axis: Vector3, normal: Vector3, side: float) -> void:
 	var s := lerpf(tail_start(d), d, u)
@@ -295,7 +353,7 @@ func _sample_detail(t: float, d: float) -> void:
 		lobe.position = head.position + Vector3(-0.28 - 0.10 * k, cos(a) * 0.18 + (0.07 if style == 1 else 0.0), sin(a) * 0.19)
 		lobe.rotation.z = cos(a) * (0.60 if style == 1 else 0.32)
 		lobe.scale = Vector3(1.3 + 0.24 * k, 0.88 - 0.09 * k, 0.93 - 0.10 * k)
-	pulse.visible = layers[2] and at >= 0.0 and at < 0.13
+	pulse.visible = style == 1 and layers[2] and at >= 0.0 and at < 0.13
 	pulse.scale = Vector3.ONE * (0.15 + sin(clampf(at / 0.13, 0.0, 1.0) * PI) * 1.5)
 	contact_glow.light_energy = maxf(0.0, 1.7 * (1.0 - at / 0.20)) if layers[2] and at >= 0.0 and at < 0.20 else 0.0
 	if style == 2:
@@ -332,7 +390,7 @@ func _sample_detail(t: float, d: float) -> void:
 			var spread := sin(phi) * 0.5
 			f.position = hit.position + Vector3((-1.6 + spread) * q, (0.35 + 1.9 * sin(PI * q)) * (0.27 + 0.07 * k), cos(phi) * q * 1.85)
 			f.rotation.z = -0.55 - 1.0 * q
-			f.visible = f.visible and i < 7
+			f.visible = f.visible and at >= WATER_SHEET_DELAY and i < 7
 			f.scale = Vector3(0.56, 1.18 - 0.45 * q, 0.56) * (1.0 - q * 0.65)
 		elif style == 1:
 			f.position = hit.position + Vector3(cos(phi) * q * 1.20, 0.13 + q * (0.45 + 0.13 * k), sin(phi) * q * 1.42)
@@ -435,7 +493,7 @@ func sample(t: float) -> void:
 	_sample_detail(t, d)
 	_sample_extra_layers(t, t - FLIGHT)
 	_sample_atlases(t)
-	hud.text = "%s | %.2f s%s\n1 Head [%s]  2 Trail [%s]  3 Hit [%s]\n4 Water | 5 Fire | 6 Void | T Masks [%s]\nSpace replay | P pause | I inspect contact" % [
+	hud.text = "%s | %.2f s%s\n1 Head [%s]  2 Trail [%s]  3 Hit [%s]\n4 Water | 5 Fire | 6 Void | T Masks [%s]\nJ first hit | I late hit | D refraction | P pause | Space replay" % [
 		NAMES[style], t, " PAUSED" if paused else "", "on" if layers[0] else "off",
 		"on" if layers[1] else "off", "on" if layers[2] else "off", "on" if atlas_enabled else "off"]
 
@@ -458,9 +516,14 @@ func _input(event: InputEvent) -> void:
 			atlas_enabled = not atlas_enabled
 		KEY_P:
 			paused = not paused
+		KEY_D:
+			distortion_enabled = not distortion_enabled
+		KEY_J:
+			paused = true
+			clock = FLIGHT + 0.035
 		KEY_I:
 			paused = true
-			clock = FLIGHT + 0.09
+			clock = FLIGHT + 0.125
 		KEY_SPACE:
 			clock = 0.0
 		_:

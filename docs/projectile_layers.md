@@ -1,6 +1,6 @@
 # Projectile layer study
 
-Open `demo/projectile_layers.tscn` in Godot and press F6. Press **1 / 2 / 3** to isolate the faceted 3D head, volumetric trail, or timed impact ring. **4 / 5 / 6** switch Water, Fire, and Void. **Space** replays, **T** switches between the generated masks and flat data, **P** pauses and **I** pauses immediately after contact.
+Open `demo/projectile_layers.tscn` in Godot and press F6. Press **1 / 2 / 3** to isolate the faceted 3D head, volumetric trail, or timed impact ring. **4 / 5 / 6** switch Water, Fire, and Void. **Space** replays, **T** switches between the generated masks and flat data, **P** pauses and **J** freezes the first flash and **I** the later hit layers. **D** toggles Void refraction.
 
 The original demo slows the projectile during flight but retains the same world-length ribbon once it has traveled far enough. The trail uses two genuinely 3D tapered tube surfaces. Their longitudinal UVs and stripe accents are computed from traveled distance, not frame history. The main shapes use the same banded toon shader as the gallery, with perspective framing, a matte stage, a shadow-casting light, and a short light at contact. At 0.82 s, the head and ribbon disappear, and separate impact geometry appears at the sampled endpoint for up to 0.34 s. The target is a timing reference, not a physics collider. No game scene, imported effect asset or third-party shader is used.
 
@@ -13,6 +13,20 @@ The original demo slows the projectile during flight but retains the same world-
 | Void | Dark faceted core and a bright moving crest on two crossed ribbons | Two offset rings, a dark flash and restrained radial spikes |
 
 The lab uses deterministic motion and a marker at a fixed endpoint, not gameplay collision. The three effects share flight timing and camera so their shapes can be compared. No vendor textures or meshes are needed.
+
+## Impact timing and screen refraction
+
+The DragonFly comparison exposed a compositing difference, not just a mask difference. The demo now separates the Water cue into a brief white flash at contact and a directional splash that starts **65 ms later**. The two are independently animated: the flash shrinks out while the splash grows and erodes. The timing values are this study's own choices.
+
+Void adds a low-luminance center with a violet edge, separate from the two 3D rings. A second camera-facing quad distorts pixels behind the hit, starting 32 ms after contact. It reads the **opaque scene copy**, does not tint it, and does not affect HUD or other transparent effects. The shader uses a local radial/tangential offset measured in viewport pixels, with a fade at the edge. This is an original screen-space implementation, not the vendor's shader. Fire is unchanged.
+
+- **J** freezes the initial impact at +35 ms; **I** freezes the later impact at +125 ms.
+- **D** toggles Void's refraction without changing the dark flare or hit rings. Compare at the same frame against the target's straight opaque edge.
+- **T** still toggles packed texture data; the two new impact shaders are independent of that control.
+
+![Matched Godot renders: early water flash versus later splash, Void refraction off versus on, and unchanged Fire](images/projectile_impact_phase_comparison.png)
+
+The matched Void frames freeze all other layers and change only the refraction quad. In this 640 × 360 capture, 4,555 pixels exceeded four RGB levels of difference and all changes were bounded to the impact region, including the straight target edge. Fire was pixel-identical at three matched frames.
 
 ## Reference-driven correction
 
