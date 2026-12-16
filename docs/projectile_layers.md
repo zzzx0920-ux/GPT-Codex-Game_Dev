@@ -10,9 +10,17 @@ The original demo slows the projectile during flight but retains the same world-
 | --- | --- | --- |
 | Water | Rounded teal core, rippling ribbon, trailing droplets | Directional splash with arcing droplets and a flattened ripple |
 | Fire | Elongated hot core, flickering ribbon, ascending embers | Brief expanding shock ring and rising flame fragments |
-| Void | Dark faceted core against a purple shell and orbiting flecks | Rotating ring and radially oriented spikes |
+| Void | Dark faceted core and a bright moving crest on two crossed ribbons | Two offset rings, a dark flash and restrained radial spikes |
 
 The lab uses deterministic motion and a marker at a fixed endpoint, not gameplay collision. The three effects share flight timing and camera so their shapes can be compared. No vendor textures or meshes are needed.
+
+## Reference-driven correction
+
+The first Godot pass had visible diamonds or droplets, but it omitted the area-filling silhouette of the source water hit. On rereading the package, the directional splash material was confirmed on a plane mesh, separate from the glow, chromatic flare and distortion layers. The replacement uses a dedicated original splash sheet with a connected trough, seven asymmetrically tapering strokes, and detached drops. It opens backward toward the caster in this lab. The compact flash and floor ripple remain separate. Its third PNG is a full 256 × 256 texture rather than a tile atlas and uses a dedicated shader for the age-dependent contour. This implementation does not reproduce the vendor's screen distortion.
+
+The Void reference had a continuous wavy glow texture on a ribbon independent of the dark core, not a fully shaded luminous tube. The Void profile now uses two intersecting ribbon strips with a concentrated scrolling wave crest, a dark core, and a brief second offset ring on contact. Water and Fire continue using the tapered 3D tube geometry. Fire's behavior and its texture tile are unchanged in this pass.
+
+For review, freeze on flight and near contact. Hide the head or trail independently, or toggle **T** to see how the new splash shape and wave crest depend on the masks. Compare both the visible outline and the order in which it erodes. All source textures, shaders and physics behavior remain original to the study; no vendor asset files are included.
 
 ## Texture workshop: from asset observation to original masks
 
@@ -31,8 +39,8 @@ Each PNG is a **256 × 256** atlas. Its **128 × 128** tiles are Water (top-left
 
 | File | Study use |
 | --- | --- |
-| [Generator](../tools/generate_projectile_masks.py) | Rebuild both PNGs; inspect the three `flight` and `contact` shape functions. |
-| [Flight mask](../vfx/shared/textures/projectile_flight_mask.png) · [Contact mask](../vfx/shared/textures/projectile_contact_mask.png) | Inspect RGBA channels separately in any image editor. |
+| [Generator](../tools/generate_projectile_masks.py) | Rebuild the three PNGs; inspect the three `flight` and `contact` shape functions. |
+| [Flight mask](../vfx/shared/textures/projectile_flight_mask.png) · [Contact mask](../vfx/shared/textures/projectile_contact_mask.png) · [Directional splash mask](../vfx/shared/textures/projectile_water_splash_mask.png) | Inspect RGBA channels separately in any image editor. |
 | [Godot shader](../vfx/shared/shaders/vfx_projectile_atlas.gdshader) | Read atlas tiles, scroll longitudinal UVs on flight, and erode the contact layer based on age. |
 | [Demo controller](../demo/projectile_layers.gd) | Owns the sampled playback clock and connects the two materials to separate phase layers. |
 

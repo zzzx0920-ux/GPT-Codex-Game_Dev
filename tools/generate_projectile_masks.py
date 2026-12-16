@@ -60,12 +60,15 @@ def flight(style, u, v, coarse, fine):
         g = smooth(0.62, 0.97, tongue) * (0.54 + fine * 0.44)
         alpha = 0.37 + 0.60 * tongue
     else:
-        # Oblique, segmented energy facets rather than a softer recolor.
-        slash = 0.5 + 0.5 * math.cos(4 * b + 3 * a)
-        notch = smooth(0.25, 0.67, 0.5 + 0.5 * math.sin(2 * a - b))
-        r = 0.21 + 0.74 * smooth(0.23, 0.70, slash) * notch
-        g = smooth(0.83, 0.98, slash) * notch
-        alpha = 0.40 + 0.58 * slash * notch
+        # A single bright, migrating wave in a broad dark sleeve. The
+        # thinner shoulder is deliberately offset from the main crest.
+        center = 0.5 + 0.15 * math.sin(a) + 0.067 * math.sin(3 * a + 0.6)
+        delta = abs(v - center)
+        r = 0.12 + 0.84 * math.exp(-((delta / 0.128) ** 1.8))
+        crest = math.exp(-((delta / 0.073) ** 1.8))
+        shoulder = math.exp(-(((v - center + 0.105) / 0.057) ** 2.0))
+        g = clamp(crest * (0.76 + 0.24 * fine) + shoulder * 0.25)
+        alpha = clamp(0.06 + 0.90 * math.exp(-((delta / 0.183) ** 2.0)))
     return r, g, 0.17 + 0.83 * (coarse * 0.72 + fine * 0.28), alpha
 
 
@@ -144,6 +147,51 @@ def payload(png):
     return header, zlib.decompress(compressed)
 
 
+# Each stroke is (root x, root y, tip x, tip y, half width). These original
+# strokes are biased backward, towards the caster, instead of mirrored.
+SPLASH_STROKES = (
+    (-0.64, -0.52, -0.94, 0.00, 0.19),
+    (-0.51, -0.55, -0.76, 0.52, 0.20),
+    (-0.34, -0.57, -0.55, 0.83, 0.22),
+    (-0.19, -0.56, -0.19, 0.44, 0.21),
+    (0.03, -0.54, 0.14, 0.60, 0.18),
+    (0.26, -0.55, 0.54, 0.24, 0.17),
+    (0.44, -0.58, 0.76, -0.05, 0.14),
+)
+SPLASH_DROPS = (
+    (-0.75, 0.75, 0.040, 0.092), (-0.28, 0.82, 0.047, 0.106),
+    (-0.89, 0.36, 0.042, 0.075), (0.02, 0.70, 0.031, 0.073),
+    (0.40, 0.44, 0.045, 0.075), (0.65, 0.11, 0.035, 0.063),
+)
+
+
+def splash_sheet():
+    raw = bytearray(SIZE * SIZE * 4)
+    for iy in range(SIZE):
+        y = 1.0 - 2.0 * iy / (SIZE - 1)
+        for ix in range(SIZE):
+            x = 2.0 * ix / (SIZE - 1) - 1.0
+            # Curved trough keeps all seven spikes connected at the root.
+            field = (1.0 - math.hypot((x + 0.08) / 0.79, (y + 0.56) / 0.21)) * 0.20
+            for hx, hy, tx, ty, width in SPLASH_STROKES:
+                dx, dy = tx - hx, ty - hy
+                q = clamp(((x - hx) * dx + (y - hy) * dy) / (dx * dx + dy * dy))
+                bow = -0.075 * math.sin(math.pi * q)
+                profile = width * (1.0 - q) ** 0.64 + 0.009
+                field = max(field, profile - math.hypot(x - (hx + dx * q + bow), y - (hy + dy * q)))
+            for cx, cy, rx, ry in SPLASH_DROPS:
+                field = max(field, (1.0 - math.hypot((x - cx + (y - cy) * 0.28) / rx, (y - cy) / ry)) * rx)
+            u, v = (x + 1) * 0.5, (y + 1) * 0.5
+            n = noise(u, v, 19, 17)
+            body = smooth(-0.014, 0.11, field)
+            rim = (1.0 - smooth(0.019, 0.080, abs(field - 0.021))) * (0.62 + 0.38 * n)
+            breakup = clamp(0.28 + 0.38 * n + 0.43 * body - 0.17 * smooth(0.10, 0.92, y))
+            alpha = smooth(-0.014, 0.018, field)
+            at = (iy * SIZE + ix) * 4
+            raw[at:at+4] = bytes(int(clamp(v) * 255 + 0.5) for v in (body, rim, breakup, alpha))
+    return png_bytes(raw)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -152,14 +200,14 @@ def main():
     out = args.root / DEST
     if not args.check:
         out.mkdir(parents=True, exist_ok=True)
-    for phase in PHASES:
+    for phase in (*PHASES, "water_splash"):
         path = out / f"projectile_{phase}_mask.png"
-        data = make(phase)
+        data = splash_sheet() if phase == "water_splash" else make(phase)
         if args.check and (not path.is_file() or payload(path.read_bytes()) != payload(data)):
             raise SystemExit(f"Out of date: {path}")
         if not args.check:
             path.write_bytes(data)
-        print(f"{phase}: 256x256 RGBA, 3 usable tiles")
+        print(f"{phase}: 256x256 RGBA, " + ("full directional sheet" if phase == "water_splash" else "3 usable tiles"))
 
 
 if __name__ == "__main__":

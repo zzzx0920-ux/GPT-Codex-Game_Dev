@@ -46,6 +46,10 @@ void fragment() {
 	}
 	vec3 shade = mix(cold.rgb, tint.rgb, (light * 0.52 + 0.48) * packed_data.r);
 	vec3 sheen = hot.rgb * (packed_data.g * 0.49 + rim * 0.12);
+	if (element_index == 2 && !contact_layer) {
+		shade = mix(cold.rgb * 0.60, tint.rgb, packed_data.r * 0.84);
+		sheen = hot.rgb * (packed_data.g * 1.30 + rim * 0.11);
+	}
 	ALBEDO = shade + sheen;
 	ALPHA = clamp(COLOR.a * packed_data.a * erosion * (0.62 + 0.38 * packed_data.r), 0.0, 1.0);
 }

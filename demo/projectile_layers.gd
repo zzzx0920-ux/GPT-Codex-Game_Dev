@@ -24,6 +24,80 @@ const CONTACT_MASK := preload("res://vfx/shared/textures/projectile_contact_mask
 var atlas_enabled := true
 var trail_atlas: ShaderMaterial
 var contact_atlas: ShaderMaterial
+const SPLASH_SHADER := preload("res://vfx/shared/shaders/vfx_projectile_water_splash.gdshader")
+const SPLASH_MASK := preload("res://vfx/shared/textures/projectile_water_splash_mask.png")
+var water_sheet: MeshInstance3D
+var splash_material: ShaderMaterial
+var void_echo: MeshInstance3D
+var void_aura: MeshInstance3D
+
+func _make_extra_layers() -> void:
+	var card := QuadMesh.new()
+	card.size = Vector2(2.65, 2.50)
+	water_sheet = _mesh(card, Color.WHITE)
+	splash_material = ShaderMaterial.new()
+	splash_material.shader = SPLASH_SHADER
+	splash_material.set_shader_parameter("water_splash", SPLASH_MASK)
+	water_sheet.material_override = splash_material
+	water_sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water_sheet.rotation = Vector3(-0.21, 0.37, 0.21)
+	var eye := TorusMesh.new()
+	eye.inner_radius = 0.49
+	eye.outer_radius = 0.53
+	void_echo = _mesh(eye, EDGE[2])
+	_toon(void_echo, Color("#8655bd"), Color("#e7c1ff"), Color("#402268"))
+	void_echo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rim := TorusMesh.new()
+	rim.inner_radius = 0.189
+	rim.outer_radius = 0.214
+	void_aura = _mesh(rim, EDGE[2])
+	void_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_toon(void_aura, Color("#a251ed"), Color("#e2b4ff"), Color("#3e1d65"))
+
+func _sample_extra_layers(t: float, at: float) -> void:
+	water_sheet.visible = style == 0 and layers[2] and at >= 0.0 and at < HIT_LIFE
+	var h := clampf(at / HIT_LIFE, 0.0, 1.0)
+	var open := smoothstep(0.0, 0.115, maxf(0.0, at))
+	var settle := smoothstep(0.50, 1.0, h)
+	water_sheet.scale = Vector3(0.22 + 0.91 * open, 0.14 + 0.89 * open - 0.23 * settle, 1.0)
+	water_sheet.position = hit.position + Vector3(-0.45 - 0.23 * h, 0.15 + 0.59 * open - 0.16 * settle, 0.39)
+	splash_material.set_shader_parameter("age", h)
+	splash_material.set_shader_parameter("show_mask", atlas_enabled)
+	void_aura.visible = style == 2 and head.visible
+	void_aura.position = head.position + Vector3(-0.095, 0.0, 0.0)
+	void_aura.rotation = Vector3(t * 7.4, 0.16 + t * 2.4, PI * 0.5 + cos(t * 8.0) * 0.38)
+	void_echo.visible = style == 2 and layers[2] and at >= 0.045 and at < HIT_LIFE
+	void_echo.position = hit.position + Vector3(-0.28 - 0.25 * h, 0.045, 0.09)
+	void_echo.scale = Vector3.ONE * (0.40 + 1.17 * h)
+	void_echo.rotation = Vector3(PI * 0.41 + h * 0.45, 0.45 + t * 0.21, -0.22 - h * 0.38)
+
+func _void_vertex(t: float, d: float, u: float, axis: Vector3, normal: Vector3, side: float) -> void:
+	var s := lerpf(tail_start(d), d, u)
+	var drift := sin(s * 5.5 - t * 13.5) * (1.0 - u) * 0.18
+	var center := Vector3(s - 3.0, 1.0 + drift, drift * 0.56)
+	var width := 0.041 + 0.35 * pow(u, 0.43)
+	ribbon.surface_set_uv(Vector2((d - s) / (TRAIL * 1.65), 0.5 + side * 0.5))
+	ribbon.surface_set_normal(normal)
+	ribbon.surface_set_color(Color(1, 1, 1, pow(u, 0.40) * 0.98))
+	ribbon.surface_add_vertex(center + axis * width * side)
+
+func _void_ribbon(d: float, t: float, axis: Vector3) -> void:
+	var normal := Vector3.RIGHT.cross(axis).normalized()
+	ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(22):
+		var a := float(i) / 22.0
+		var b := float(i + 1) / 22.0
+		_void_triangles(t, d, a, b, axis, normal, 1.0)
+		_void_triangles(t, d, a, b, axis, -normal, -1.0)
+	ribbon.surface_end()
+
+func _void_triangles(t: float, d: float, a: float, b: float, axis: Vector3, normal: Vector3, flip: float) -> void:
+	_void_vertex(t, d, a, axis, normal, -flip)
+	_void_vertex(t, d, b, axis, normal, -flip)
+	_void_vertex(t, d, b, axis, normal, flip)
+	_void_vertex(t, d, a, axis, normal, -flip)
+	_void_vertex(t, d, b, axis, normal, flip)
+	_void_vertex(t, d, a, axis, normal, flip)
 
 func _new_atlas(mask: Texture2D, is_contact: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
@@ -38,8 +112,8 @@ func _configure_atlases() -> void:
 		mat.set_shader_parameter("cold", BODY[style].darkened(0.23))
 		mat.set_shader_parameter("tint", EDGE[style])
 		mat.set_shader_parameter("hot", CORES[style])
-	trail_atlas.set_shader_parameter("uv_cycles", [2.0, 1.65, 2.35][style])
-	trail_atlas.set_shader_parameter("phase_speed", [1.55, 2.25, 0.72][style])
+	trail_atlas.set_shader_parameter("uv_cycles", [2.0, 1.65, 1.55][style])
+	trail_atlas.set_shader_parameter("phase_speed", [1.55, 2.25, 1.58][style])
 
 func _sample_atlases(t: float) -> void:
 	trail_atlas.set_shader_parameter("playback_seconds", t)
@@ -180,7 +254,11 @@ func set_style(index: int) -> void:
 	head.mesh = _shape(0.19, 0.38, 6 if style == 2 else 12)
 	head.scale = [Vector3(1.9, 1.12, 0.85), Vector3(2.35, 0.70, 0.78), Vector3(0.88, 0.88, 0.88)][style]
 	_toon(head, EDGE[style] if style != 2 else BODY[style], CORES[style] if style != 2 else EDGE[style], BODY[style].darkened(0.44))
-	_toon(shell, BODY[style], EDGE[style], BODY[style].darkened(0.50))
+	if style == 2:
+		_toon(head, Color("#2b173c"), Color("#6a389a"), Color("#110b20"))
+		_toon(shell, Color("#241431"), Color("#502573"), Color("#10091a"))
+	else:
+		_toon(shell, BODY[style], EDGE[style], BODY[style].darkened(0.50))
 	_configure_atlases()
 	contact_glow.light_color = EDGE[style]
 	for i in range(lobes.size()):
@@ -254,7 +332,8 @@ func _sample_detail(t: float, d: float) -> void:
 			var spread := sin(phi) * 0.5
 			f.position = hit.position + Vector3((-1.6 + spread) * q, (0.35 + 1.9 * sin(PI * q)) * (0.27 + 0.07 * k), cos(phi) * q * 1.85)
 			f.rotation.z = -0.55 - 1.0 * q
-			f.scale = Vector3(0.60, 1.75 - 0.60 * q, 0.60) * (1.0 - q * 0.80)
+			f.visible = f.visible and i < 7
+			f.scale = Vector3(0.56, 1.18 - 0.45 * q, 0.56) * (1.0 - q * 0.65)
 		elif style == 1:
 			f.position = hit.position + Vector3(cos(phi) * q * 1.20, 0.13 + q * (0.45 + 0.13 * k), sin(phi) * q * 1.42)
 			f.rotation.z = cos(phi) * 0.62
@@ -265,7 +344,8 @@ func _sample_detail(t: float, d: float) -> void:
 			var side := axis.cross(Vector3.FORWARD).normalized()
 			f.basis = Basis(side, axis, side.cross(axis)).orthonormalized()
 			f.rotate_object_local(Vector3.UP, q * 0.8)
-			f.scale = Vector3(1.0 - q * 0.85, 0.55 + sin(q * PI) * 0.9, 1.0 - q * 0.85)
+			f.visible = f.visible and i < 7
+			f.scale = Vector3(0.64 - q * 0.51, 0.38 + sin(q * PI) * 0.60, 0.64 - q * 0.51)
 
 func _ready() -> void:
 	_make_stage()
@@ -294,6 +374,7 @@ func _ready() -> void:
 	contact_atlas = _new_atlas(CONTACT_MASK, true)
 	hit.material_override = contact_atlas
 	pulse.material_override = contact_atlas
+	_make_extra_layers()
 	contact_glow = OmniLight3D.new()
 	contact_glow.position = hit.position
 	contact_glow.omni_range = 3.2
@@ -334,7 +415,7 @@ func distance_at(t: float) -> float:
 	return 6.0 * (1.0 - pow(1.0 - u, 1.7))
 
 func tail_start(d: float) -> float:
-	return maxf(0.0, d - TRAIL)
+	return maxf(0.0, d - TRAIL * (1.65 if style == 2 else 1.0))
 
 func sample(t: float) -> void:
 	var d := distance_at(t)
@@ -345,9 +426,14 @@ func sample(t: float) -> void:
 	hit.scale = Vector3.ONE * lerpf(0.20, 1.65, clampf((t - FLIGHT) / HIT_LIFE, 0.0, 1.0))
 	ribbon.clear_surfaces()
 	if trail.visible:
-		_volume(d, t, false)
-		_volume(d, t, true)
+		if style == 2:
+			_void_ribbon(d, t, Vector3.UP)
+			_void_ribbon(d, t, Vector3.BACK)
+		else:
+			_volume(d, t, false)
+			_volume(d, t, true)
 	_sample_detail(t, d)
+	_sample_extra_layers(t, t - FLIGHT)
 	_sample_atlases(t)
 	hud.text = "%s | %.2f s%s\n1 Head [%s]  2 Trail [%s]  3 Hit [%s]\n4 Water | 5 Fire | 6 Void | T Masks [%s]\nSpace replay | P pause | I inspect contact" % [
 		NAMES[style], t, " PAUSED" if paused else "", "on" if layers[0] else "off",

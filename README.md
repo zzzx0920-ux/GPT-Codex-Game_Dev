@@ -6,13 +6,13 @@
 
 ![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](docs/images/projectile_elements_preview.gif)
 
-*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. The footage uses the two original packed mask atlases, on 3D projectile trails and contact geometry.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. The footage shows the new original Water splash sheet and the Void wave ribbon. Fire remains the previous textured 3D effect.*
 
 | Style | Flight and impact |
 | --- | --- |
-| **Water** | A rippling ribbon and droplets; a directional splash and low ripple on contact. |
+| **Water** | A single broad directional sheet on contact, with a separate flare and droplets. |
 | **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
-| **Void** | A dark, faceted core and orbiting accents; a rotating ring and spikes on contact. |
+| **Void** | A dark, faceted core with a scrolling bright wave on crossed ribbons; offset rings at contact. |
 
 **Run the preview:** Open this checkout's `project.godot`, open [`demo/projectile_layers.tscn`](demo/projectile_layers.tscn), and press **F6**. This preview is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18).
 
@@ -24,7 +24,7 @@
 | **T** | Compare generated masks with flat data |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** Three original projectile styles now share the same comparison scene. Tapered 3D tubes now read an original flight mask; a second atlas controls highlight and erosion on impact. Both PNGs can be rebuilt from source. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md).
+**What changed:** Three original projectile styles now share the same comparison scene. Water now uses a dedicated original splash texture and a separate flash. Void uses a bright scrolling wave on crossed ribbons rather than the shared tube. All three PNGs can be rebuilt from source. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md).
 
 ## Main toolkit gallery
 
