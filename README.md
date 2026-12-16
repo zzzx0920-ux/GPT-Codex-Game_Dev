@@ -6,6 +6,16 @@
 
 *Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
 
+## VFX study: Tidal Breaker
+
+A water-only rebuild from overlapping wave sheets to a single curling 3D surface, with a separate foam mask, spray and ground runout. Open `demo/water_comparison.tscn` and press **F6** for a synchronized A/B.
+
+![Tidal Breaker A/B from Godot: original on the left, rebuild on the right](docs/images/tidal_breaker_ab.webp)
+
+Follow-up scenes isolate individual changes: `demo/water_impact_comparison.tscn` toggles splash, runoff, and landing arcs; `demo/water_surface_comparison.tscn` compares the new flow-map-driven foam and highlights without changing the shape or impact; `demo/water_surround_comparison.tscn` toggles only the stone and floor response.
+
+[Water study and sources](docs/tidal_breaker.md) · [3D layer workflow / 한국어](docs/vfx_layer_workflow.md)
+
 ## Textures
 
 Textures carry gradients (distance fields, erosion order, normals) and colour comes from ramps — see [docs/texture_production.md](docs/texture_production.md) and `tools/texture_lab.py`.
