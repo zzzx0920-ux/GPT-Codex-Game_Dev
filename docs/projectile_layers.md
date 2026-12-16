@@ -1,8 +1,8 @@
 # Projectile layer study
 
-Open `demo/projectile_layers.tscn` in Godot and press F6. Press **1 / 2 / 3** to isolate the faceted 3D head, crossed ribbon, or timed impact ring. **4 / 5 / 6** switch Water, Fire, and Void. **Space** replays, **P** pauses and **I** pauses immediately after contact.
+Open `demo/projectile_layers.tscn` in Godot and press F6. Press **1 / 2 / 3** to isolate the faceted 3D head, volumetric trail, or timed impact ring. **4 / 5 / 6** switch Water, Fire, and Void. **Space** replays, **P** pauses and **I** pauses immediately after contact.
 
-The original demo slows the projectile during flight but retains the same world-length ribbon once it has traveled far enough. Ribbon UVs are computed from traveled distance, and the visible stripe accents use distance rather than frame history. At 0.82 s, the head and ribbon disappear, and separate impact geometry appears at the sampled endpoint for up to 0.34 s. The target is a timing reference, not a physics collider. No game scene, imported effect asset or third-party shader is used.
+The original demo slows the projectile during flight but retains the same world-length ribbon once it has traveled far enough. The trail uses two genuinely 3D tapered tube surfaces. Their longitudinal UVs and stripe accents are computed from traveled distance, not frame history. The main shapes use the same banded toon shader as the gallery, with perspective framing, a matte stage, a shadow-casting light, and a short light at contact. At 0.82 s, the head and ribbon disappear, and separate impact geometry appears at the sampled endpoint for up to 0.34 s. The target is a timing reference, not a physics collider. No game scene, imported effect asset or third-party shader is used.
 
 ## Three effect styles
 
@@ -22,4 +22,4 @@ The lab uses deterministic motion and a marker at a fixed endpoint, not gameplay
 
 [Godot particles reference](https://docs.godotengine.org/en/4.4/classes/class_gpuparticles3d.html) · [Epic Niagara render modules, including ribbon UV distance options](https://dev.epicgames.com/documentation/unreal-engine/render-module-reference-for-niagara-effects-in-unreal-engine)
 
-Run the automated scene check from the project root with `godot --headless --script res://tools/check_projectile_layers.gd`. This checks scene state, not visual parity or rendered output.
+Run the automated scene check from the project root with `godot --headless --script res://tools/check_projectile_layers.gd`. This checks scene state, depth of the trail bounds, and impact cleanup. The README GIF was captured separately from a running Godot Compatibility viewport, not synthesized from the state checks.

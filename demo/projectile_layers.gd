@@ -12,6 +12,118 @@ var hit: MeshInstance3D
 var ribbon := ImmediateMesh.new()
 var hud: Label
 
+const TOON := preload("res://vfx/shared/shaders/vfx_toon_mesh.gdshader")
+var orbit_camera: Camera3D
+var contact_glow: OmniLight3D
+var pulse: MeshInstance3D
+var target_core: MeshInstance3D
+var lobes: Array[MeshInstance3D] = []
+
+func preview_angle(yaw: float) -> void:
+	var arm := Vector3(0.0, 4.2, 9.2).rotated(Vector3.UP, yaw)
+	orbit_camera.look_at_from_position(arm, Vector3(0.05, 0.88, 0.0))
+
+func _toon(instance: MeshInstance3D, mid: Color, light: Color, dark: Color) -> void:
+	var mat := instance.material_override as ShaderMaterial
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = TOON
+		mat.set_shader_parameter("use_particle_life", false)
+		mat.set_shader_parameter("tint_with_particle_color", false)
+		mat.set_shader_parameter("rim_threshold", 0.81)
+		instance.material_override = mat
+	mat.set_shader_parameter("color_mid", mid)
+	mat.set_shader_parameter("color_light", light)
+	mat.set_shader_parameter("color_dark", dark)
+	mat.set_shader_parameter("rim_color", light.lerp(Color.WHITE, 0.27))
+
+func _stage_box(extents: Vector3, at: Vector3, color: Color) -> MeshInstance3D:
+	var shape := BoxMesh.new()
+	shape.size = extents
+	var box := _mesh(shape, color)
+	box.position = at
+	var mat := box.material_override as StandardMaterial3D
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	mat.roughness = 0.90
+	return box
+
+func _make_stage() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#151a25")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#b4c8ee")
+	env.ambient_light_energy = 0.54
+	var world_light := WorldEnvironment.new()
+	world_light.environment = env
+	add_child(world_light)
+	var key := DirectionalLight3D.new()
+	key.light_color = Color("#fff1df")
+	key.light_energy = 0.87
+	key.rotation_degrees = Vector3(-53.0, -30.0, 0.0)
+	key.shadow_enabled = true
+	add_child(key)
+	_stage_box(Vector3(12.0, 0.16, 6.6), Vector3(0, -0.09, 0), Color("#303949"))
+	_stage_box(Vector3(9.5, 0.035, 2.45), Vector3(0, 0.004, 0), Color("#232d3e"))
+	for i in range(7):
+		_stage_box(Vector3(0.34, 0.008, 0.026), Vector3(-3.0 + float(i), 0.035, 0.83), Color("#526177"))
+	var base := CylinderMesh.new()
+	base.top_radius = 0.45
+	base.bottom_radius = 0.58
+	base.height = 0.26
+	base.radial_segments = 8
+	var pedestal := _mesh(base, Color("#4d5b71"))
+	pedestal.position = Vector3(3.23, 0.13, 0)
+	(pedestal.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	var pillar := CylinderMesh.new()
+	pillar.top_radius = 0.28
+	pillar.bottom_radius = 0.34
+	pillar.height = 1.10
+	pillar.radial_segments = 6
+	target_core = _mesh(pillar, Color("#516179"))
+	target_core.position = Vector3(3.28, 0.78, 0)
+	(target_core.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+
+func _tube_vertex(shift: float, d: float, u: float, angle: float, lumen: bool) -> void:
+	var s := lerpf(tail_start(d), d, u)
+	var ripple := sin(s * (9.0 if style == 1 else 5.0) + shift * 12.0)
+	var taper := (0.011 + pow(u, 0.72) * (0.245 if style == 1 else 0.215)) * (1.0 + ripple * 0.12)
+	if lumen:
+		taper *= 0.62
+	var curled := sin(u * TAU + shift * 9.0) * (1.0 - u)
+	var center := Vector3(s - 3.0, 1.0 + curled * (0.21 if style == 1 else 0.16), curled * (0.25 if style == 2 else -0.20))
+	var normal := Vector3(0.0, cos(angle), sin(angle))
+	var bright_side := clampf(normal.dot(Vector3(0.0, 0.82, 0.57)), -1.0, 1.0)
+	var stripe := 0.78 + 0.22 * cos((s / TRAIL) * TAU * 2.2 + angle * 2.0 - shift * 15.0)
+	var tint: Color = BODY[style].darkened(0.34).lerp(EDGE[style], smoothstep(-0.55, 0.74, bright_side))
+	if lumen:
+		tint = EDGE[style].lerp(CORES[style], stripe * 0.71)
+	else:
+		tint = tint.lerp(CORES[style], maxf(bright_side, 0.0) * 0.28 * stripe)
+	tint.a = pow(u, 0.61) * stripe * (0.38 if lumen else 0.73)
+	ribbon.surface_set_color(tint)
+	ribbon.surface_set_normal(normal)
+	ribbon.surface_set_uv(Vector2((d - s) / TRAIL, angle / TAU))
+	ribbon.surface_add_vertex(center + normal * taper)
+
+func _volume(d: float, t: float, lumen: bool) -> void:
+	const SEGMENTS := 14
+	const SIDES := 10
+	ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(SEGMENTS):
+		var u0 := float(i) / SEGMENTS
+		var u1 := float(i + 1) / SEGMENTS
+		for j in range(SIDES):
+			var a0 := TAU * float(j) / SIDES
+			var a1 := TAU * float(j + 1) / SIDES
+			_tube_vertex(t, d, u0, a0, lumen)
+			_tube_vertex(t, d, u1, a0, lumen)
+			_tube_vertex(t, d, u1, a1, lumen)
+			_tube_vertex(t, d, u0, a0, lumen)
+			_tube_vertex(t, d, u1, a1, lumen)
+			_tube_vertex(t, d, u0, a1, lumen)
+	ribbon.surface_end()
+
 const NAMES := ["Water", "Fire", "Void"]
 const CORES := [Color("#a9fff6"), Color("#fff3bb"), Color("#f1d9ff")]
 const BODY := [Color("#16899b"), Color("#e84924"), Color("#32154e")]
@@ -37,10 +149,14 @@ func _tint(instance: MeshInstance3D, color: Color) -> void:
 
 func set_style(index: int) -> void:
 	style = clampi(index, 0, NAMES.size() - 1)
-	head.mesh = _shape(0.135, 0.27, 6 if style == 2 else 12)
+	head.mesh = _shape(0.19, 0.38, 6 if style == 2 else 12)
 	head.scale = [Vector3(1.9, 1.12, 0.85), Vector3(2.35, 0.70, 0.78), Vector3(0.88, 0.88, 0.88)][style]
-	_tint(head, CORES[style] if style != 2 else BODY[style])
-	_tint(shell, BODY[style] if style != 2 else EDGE[style])
+	_toon(head, EDGE[style] if style != 2 else BODY[style], CORES[style] if style != 2 else EDGE[style], BODY[style].darkened(0.44))
+	_toon(shell, BODY[style], EDGE[style], BODY[style].darkened(0.50))
+	_toon(pulse, EDGE[style], CORES[style], BODY[style])
+	contact_glow.light_color = EDGE[style]
+	for i in range(lobes.size()):
+		_toon(lobes[i], EDGE[style] if i == 0 else BODY[style], CORES[style] if i == 0 else EDGE[style], BODY[style].darkened(0.43))
 	_tint(cast, EDGE[style])
 	_tint(hit, EDGE[style])
 	for i in range(fragments.size()):
@@ -53,8 +169,8 @@ func set_style(index: int) -> void:
 			fragments[i].mesh = spike
 		else:
 			fragments[i].mesh = _shape(0.11 if style == 0 else 0.078, 0.22 if style == 0 else 0.156, 7 if style == 0 else 5)
-		_tint(fragments[i], CORES[style] if i % 3 == 0 else EDGE[style])
-		_tint(accents[i], CORES[style] if i % 2 == 0 else EDGE[style])
+		_toon(fragments[i], EDGE[style], CORES[style], BODY[style])
+		_toon(accents[i], EDGE[style], CORES[style], BODY[style])
 
 func _sample_detail(t: float, d: float) -> void:
 	var live := t < FLIGHT
@@ -64,7 +180,19 @@ func _sample_detail(t: float, d: float) -> void:
 	cast.scale = Vector3.ONE * (0.21 + t * 3.0)
 	shell.visible = head.visible
 	shell.position = head.position + Vector3(-0.14, 0, 0)
-	shell.scale = [Vector3(1.65, 1.05, 0.95), Vector3(2.2, 0.99, 0.91), Vector3(0.95, 0.95, 0.95)][style]
+	shell.scale = [Vector3(1.65, 1.05, 0.95), Vector3(2.2, 0.99, 0.91), Vector3(0.95, 0.95, 0.95)][style] * 1.22
+	head.rotation.x = t * (3.1 if style == 0 else 5.0)
+	for i in range(lobes.size()):
+		var lobe := lobes[i]
+		var k := float(i)
+		var a := k * 2.39996 + t * 5.1
+		lobe.visible = head.visible and (style == 1 or (style == 0 and i < 2))
+		lobe.position = head.position + Vector3(-0.28 - 0.10 * k, cos(a) * 0.18 + (0.07 if style == 1 else 0.0), sin(a) * 0.19)
+		lobe.rotation.z = cos(a) * (0.60 if style == 1 else 0.32)
+		lobe.scale = Vector3(1.3 + 0.24 * k, 0.88 - 0.09 * k, 0.93 - 0.10 * k)
+	pulse.visible = layers[2] and at >= 0.0 and at < 0.13
+	pulse.scale = Vector3.ONE * (0.15 + sin(clampf(at / 0.13, 0.0, 1.0) * PI) * 1.5)
+	contact_glow.light_energy = maxf(0.0, 1.7 * (1.0 - at / 0.20)) if layers[2] and at >= 0.0 and at < 0.20 else 0.0
 	if style == 2:
 		shell.position += Vector3(-0.08, 0, -0.04)
 		shell.rotation = Vector3(t * 5.0, 0.0, t * 5.5)
@@ -92,31 +220,33 @@ func _sample_detail(t: float, d: float) -> void:
 		var f := fragments[i]
 		var k := float(i)
 		var phi := k * TAU / float(fragments.size())
-		var life := HIT_LIFE - 0.06 * float(i % 3)
+		var life := HIT_LIFE - 0.04 * float(i % 3)
 		f.visible = layers[2] and at >= 0.0 and at < life
 		var q := clampf(at / life, 0.0, 1.0)
 		if style == 0:
 			var spread := sin(phi) * 0.5
-			f.position = hit.position + Vector3((-1.6 + spread) * q, (0.35 + 1.9 * sin(PI * q)) * (0.27 + 0.07 * k), cos(phi) * q * 1.15)
+			f.position = hit.position + Vector3((-1.6 + spread) * q, (0.35 + 1.9 * sin(PI * q)) * (0.27 + 0.07 * k), cos(phi) * q * 1.85)
 			f.rotation.z = -0.55 - 1.0 * q
 			f.scale = Vector3(0.60, 1.75 - 0.60 * q, 0.60) * (1.0 - q * 0.80)
 		elif style == 1:
-			f.position = hit.position + Vector3(cos(phi) * q * 1.20, 0.13 + q * (0.45 + 0.13 * k), sin(phi) * q * 0.75)
+			f.position = hit.position + Vector3(cos(phi) * q * 1.20, 0.13 + q * (0.45 + 0.13 * k), sin(phi) * q * 1.42)
 			f.rotation.z = cos(phi) * 0.62
 			f.scale = Vector3(0.73, 1.52, 0.73) * (1.65 - q * 1.45)
 		else:
-			var axis := Vector3(cos(phi), sin(phi), 0.0)
+			var axis := Vector3(cos(phi), sin(phi), sin(phi * 2.0 + k * 0.62) * 0.85).normalized()
 			f.position = hit.position + axis * (0.14 + q * 0.98)
-			f.rotation.z = phi - PI * 0.5 + q * 0.35
+			var side := axis.cross(Vector3.FORWARD).normalized()
+			f.basis = Basis(side, axis, side.cross(axis)).orthonormalized()
+			f.rotate_object_local(Vector3.UP, q * 0.8)
 			f.scale = Vector3(1.0 - q * 0.85, 0.55 + sin(q * PI) * 0.9, 1.0 - q * 0.85)
 
 func _ready() -> void:
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 8.0
-	add_child(camera)
-	camera.look_at_from_position(Vector3(0, 2.2, 8), Vector3(0, 0.95, 0))
-	camera.make_current()
+	_make_stage()
+	orbit_camera = Camera3D.new()
+	orbit_camera.fov = 36.0
+	add_child(orbit_camera)
+	preview_angle(0.36)
+	orbit_camera.make_current()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.17
 	sphere.height = 0.34
@@ -128,14 +258,22 @@ func _ready() -> void:
 	var mat: StandardMaterial3D = trail.material_override
 	mat.vertex_color_use_as_albedo = true
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_BACK
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.40
 	torus.outer_radius = 0.47
 	hit = _mesh(torus, Color("#ffd184"))
 	hit.position = Vector3(3.0, 1.0, 0.0)
+	pulse = _mesh(_shape(0.31, 0.62, 8), CORES[0])
+	pulse.position = hit.position
+	contact_glow = OmniLight3D.new()
+	contact_glow.position = hit.position
+	contact_glow.omni_range = 3.2
+	add_child(contact_glow)
 	hit.rotation.x = PI / 2.0
 	shell = _mesh(_shape(0.21, 0.42, 10), BODY[0])
+	for i in range(4):
+		lobes.append(_mesh(_shape(0.16, 0.32, 9), EDGE[0]))
 	var sigil := TorusMesh.new()
 	sigil.inner_radius = 0.29
 	sigil.outer_radius = 0.32
@@ -145,13 +283,6 @@ func _ready() -> void:
 	for i in range(10):
 		accents.append(_mesh(_shape(0.047, 0.094, 6), EDGE[0]))
 		fragments.append(_mesh(_shape(0.10, 0.20, 6), EDGE[0]))
-	var ground_mesh := BoxMesh.new()
-	ground_mesh.size = Vector3(12.0, 0.12, 6.0)
-	var ground := _mesh(ground_mesh, Color("#131d2c"))
-	ground.position.y = -0.07
-	var target := _mesh(BoxMesh.new(), Color("#454d65"))
-	target.position = hit.position + Vector3(0.18, 0, -0.35)
-	target.scale = Vector3(0.26, 1.0, 0.3)
 	var field := CanvasLayer.new()
 	add_child(field)
 	hud = Label.new()
@@ -186,31 +317,12 @@ func sample(t: float) -> void:
 	hit.scale = Vector3.ONE * lerpf(0.20, 1.65, clampf((t - FLIGHT) / HIT_LIFE, 0.0, 1.0))
 	ribbon.clear_surfaces()
 	if trail.visible:
-		_strip(d, Vector3.UP)
-		_strip(d, Vector3.BACK)
+		_volume(d, t, false)
+		_volume(d, t, true)
 	_sample_detail(t, d)
 	hud.text = "%s | %.2f s%s\n1 Head [%s]  2 Trail [%s]  3 Hit [%s]\n4 Water | 5 Fire | 6 Void\nSpace replay | P pause | I inspect contact" % [
 		NAMES[style], t, " PAUSED" if paused else "", "on" if layers[0] else "off",
 		"on" if layers[1] else "off", "on" if layers[2] else "off"]
-
-func _strip(d: float, axis: Vector3) -> void:
-	ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in range(15):
-		var u := float(i) / 14.0
-		var s := lerpf(tail_start(d), d, u)
-		for side: float in [-1.0, 1.0]:
-			var distance_uv := (d - s) / TRAIL
-			# Stripe accents are procedural and keyed to traveled distance.
-			var stripe := 0.76 + 0.24 * cos((d / TRAIL - distance_uv) * TAU * 3.0)
-			var ripple := sin(s * (9.0 if style == 1 else 5.0) + clock * 11.0)
-			var width: float = [0.13 + 0.045 * ripple, 0.16 + 0.07 * ripple, 0.12 + 0.055 * ripple][style]
-			var wave: float = [0.09, 0.16, 0.06][style] * ripple * (1.0 - u)
-			var color: Color = EDGE[style].lerp(CORES[style], pow(u, 3.0) * 0.47)
-			color.a = u * stripe * (0.80 if style != 2 else 0.64)
-			ribbon.surface_set_color(color)
-			ribbon.surface_set_uv(Vector2(distance_uv, side * 0.5 + 0.5))
-			ribbon.surface_add_vertex(Vector3(s - 3.0, 1.0 + wave, 0.0) + axis * u * side * width)
-	ribbon.surface_end()
 
 func _process(dt: float) -> void:
 	if not paused:

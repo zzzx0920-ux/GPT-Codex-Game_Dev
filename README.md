@@ -6,7 +6,7 @@
 
 ![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](docs/images/projectile_elements_preview.gif)
 
-*Captured from the Godot 4.8 Compatibility renderer using the same camera and timing for all three effects. Playback is slowed for comparison.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. A three-quarter camera, toon shading and cast shadows show the depth of the projectile, trail and impact.*
 
 | Style | Flight and impact |
 | --- | --- |
@@ -23,7 +23,7 @@
 | **I** | Pause just after contact |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** Three original projectile styles now share the same comparison scene. Their ribbon keeps a fixed maximum world length as speed changes, and the hit effect is timed separately from the projectile. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md) · [Godot 4.4.1 smoke and regression checks](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/runs/49787100165)
+**What changed:** Three original projectile styles now share the same comparison scene. The former flat ribbons are now tapered 3D tubes with separate outer and inner surfaces. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md) · [Godot 4.4.1 smoke and regression checks](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/runs/49787100165)
 
 ## Main toolkit gallery
 
