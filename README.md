@@ -4,9 +4,9 @@
 
 ## Latest update: Water, Fire, and Void projectiles (Dec 16, 2026)
 
-![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/48014bebb7813602b7d03c028d090dcce7238fb9/docs/images/projectile_elements_preview.gif)
+![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/e38f9dea2abb323f18d2d36a241ee191b444c2ff/docs/images/projectile_elements_preview.gif)
 
-*Captured from the Godot 4.8 Compatibility renderer using the same camera and timing for all three effects. Playback is slowed for comparison.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. A three-quarter camera, toon shading and cast shadows show the depth of the projectile, trail and impact.*
 
 | Style | Flight and impact |
 | --- | --- |
@@ -14,7 +14,7 @@
 | **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
 | **Void** | A dark, faceted core and orbiting accents; a rotating ring and spikes on contact. |
 
-**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/48014bebb7813602b7d03c028d090dcce7238fb9/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
+**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/e38f9dea2abb323f18d2d36a241ee191b444c2ff/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
 
 | Keys | Action |
 | --- | --- |
@@ -23,7 +23,7 @@
 | **I** | Pause just after contact |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** Three original projectile styles now share the same comparison scene. Their ribbon keeps a fixed maximum world length as speed changes, and the hit effect is timed separately from the projectile. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/48014bebb7813602b7d03c028d090dcce7238fb9/docs/projectile_layers.md) · [Godot 4.4.1 smoke and regression checks](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/runs/49787100165)
+**What changed:** Three original projectile styles now share the same comparison scene. The former flat ribbons are now tapered 3D tubes with separate outer and inner surfaces. The mesh lighting, light at contact, and forward/backward spread of the hit particles make the depth visible. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/e38f9dea2abb323f18d2d36a241ee191b444c2ff/docs/projectile_layers.md) · [Earlier Godot 4.4.1 baseline checks](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/runs/49787100165)
 
 ## Main toolkit gallery
 
