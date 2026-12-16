@@ -2,29 +2,32 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-## Latest update: Water splash and Void ribbon rebuild (Dec 16, 2026)
+## Latest update: Water contact timing and Void refraction (Dec 16, 2026)
 
-![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/3e1390a6da7886ce87ec12d033f38f3e6c159de5/docs/images/projectile_elements_preview.gif)
+![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/images/projectile_elements_preview.gif)
 
-*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. Water uses a new original splash sheet, and Void uses a bright wave ribbon around a dark core. Fire is unchanged.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. Water's white flash is followed by a directional splash. Void uses a dark flare and refracts opaque pixels behind the hit. Fire is unchanged.*
 
 | Style | Flight and impact |
 | --- | --- |
-| **Water** | One directional water sheet that opens on contact, with independent glare, droplets, and ripple. |
+| **Water** | A white contact flash first; the original directional sheet starts 65 ms later. |
 | **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
-| **Void** | A dark core with a scrolling wave on crossed ribbons, then two offset impact rings. |
+| **Void** | A dark core with a bright wave ribbon; on hit, a dark flare and local refraction. |
 
-**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
+**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
 
 | Keys | Action |
 | --- | --- |
 | **4 / 5 / 6** | Select Water / Fire / Void |
 | **1 / 2 / 3** | Toggle the projectile head / trail / hit |
-| **I** | Pause just after contact |
+| **J / I** | Freeze at +35 ms / +125 ms after contact |
+| **D** | Toggle Void refraction |
 | **T** | Compare the generated masks with flat data |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** The new [directional splash mask](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/vfx/shared/textures/projectile_water_splash_mask.png) controls the silhouette and breakup of the sheet. Void's ribbon uses independently scrolling detail; it no longer uses the shared tube shape. Start with the [texture generator](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/tools/generate_projectile_masks.py) and the [Godot shader](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/vfx/shared/shaders/vfx_projectile_atlas.gdshader). No vendor texture files are distributed. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/docs/projectile_layers.md)
+**What changed:** The new [directional splash mask](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/vfx/shared/textures/projectile_water_splash_mask.png) controls the silhouette and breakup of the sheet. Void's ribbon uses independently scrolling detail; it no longer uses the shared tube shape. Start with the [texture generator](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/tools/generate_projectile_masks.py) and the [Godot shader](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/vfx/shared/shaders/vfx_projectile_atlas.gdshader). No vendor texture files are distributed. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/projectile_layers.md)
+
+[Compare the matched impact frames](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/images/projectile_impact_phase_comparison.png): initial vs. later Water impact, and Void refraction off vs. on.
 
 ## Main toolkit gallery
 
