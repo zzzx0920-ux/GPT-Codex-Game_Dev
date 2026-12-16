@@ -29,5 +29,26 @@ func _run() -> void:
 	key.keycode = KEY_SPACE
 	demo._input(key)
 	assert(is_zero_approx(demo.clock) and demo.ribbon.get_surface_count() == 0)
+	demo.layers = [true, true, true]
+	assert(demo.fragments.size() == 10 and demo.accents.size() == 10)
+	for index in range(3):
+		key.keycode = KEY_4 + index
+		demo._input(key)
+		assert(demo.style == index)
+		demo.sample(0.35)
+		assert(demo.head.visible and demo.shell.visible and demo.accents[0].visible)
+		assert(not demo.hit.visible and not demo.fragments[0].visible)
+		demo.sample(demo.FLIGHT + 0.08)
+		assert(not demo.shell.visible and not demo.accents[0].visible)
+		assert(demo.fragments[0].visible and demo.hit.visible)
+		assert((demo.fragments[0].mesh is CylinderMesh) == (index == 2))
+		key.keycode = KEY_I
+		demo._input(key)
+		key.keycode = KEY_3
+		demo._input(key)
+		assert(not demo.fragments[0].visible)
+		demo._input(key)
+		demo.sample(demo.FLIGHT + demo.HIT_LIFE + 0.01)
+		assert(not demo.fragments[0].visible and not demo.hit.visible)
 	print("PROJECTILE_LAYERS_PASS")
 	quit()
