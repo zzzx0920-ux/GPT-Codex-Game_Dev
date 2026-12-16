@@ -1,6 +1,6 @@
 # Projectile layer study
 
-Open `demo/projectile_layers.tscn` in Godot and press F6. Press **1 / 2 / 3** to isolate the faceted 3D head, volumetric trail, or timed impact ring. **4 / 5 / 6** switch Water, Fire, and Void. **Space** replays, **P** pauses and **I** pauses immediately after contact.
+Open `demo/projectile_layers.tscn` in Godot and press F6. Press **1 / 2 / 3** to isolate the faceted 3D head, volumetric trail, or timed impact ring. **4 / 5 / 6** switch Water, Fire, and Void. **Space** replays, **T** switches between the generated masks and flat data, **P** pauses and **I** pauses immediately after contact.
 
 The original demo slows the projectile during flight but retains the same world-length ribbon once it has traveled far enough. The trail uses two genuinely 3D tapered tube surfaces. Their longitudinal UVs and stripe accents are computed from traveled distance, not frame history. The main shapes use the same banded toon shader as the gallery, with perspective framing, a matte stage, a shadow-casting light, and a short light at contact. At 0.82 s, the head and ribbon disappear, and separate impact geometry appears at the sampled endpoint for up to 0.34 s. The target is a timing reference, not a physics collider. No game scene, imported effect asset or third-party shader is used.
 
@@ -13,6 +13,39 @@ The original demo slows the projectile during flight but retains the same world-
 | Void | Dark faceted core against a purple shell and orbiting flecks | Rotating ring and radially oriented spikes |
 
 The lab uses deterministic motion and a marker at a fixed endpoint, not gameplay collision. The three effects share flight timing and camera so their shapes can be compared. No vendor textures or meshes are needed.
+
+## Texture workshop: from asset observation to original masks
+
+The inspected Unity shader has separate horizontal tiling and time scrolling: its U coordinate is tiled by `TrailScale` and offset using time multiplied by `TrailSpeed`. Texture detail from the R and G channels contributes to emission, modulated by material intensity and particle tint/alpha. Water's hit keeps directional splash, droplets and flare separate; Void separates the ring, spikes and dark accents. Those observations do not establish how the vendor's renderer generated its UVs. The Unreal archive only confirmed asset separation by phase; its binary node graphs were not inspected.
+
+This study incorporates those **techniques**, not any vendor files. Both masks below are independently authored using analytic curved bands and periodic value noise. The channel assignments are original and are not compatible with the vendor shader.
+
+| Channel | What it controls in the Godot shader |
+| --- | --- |
+| R | Main body density and contour |
+| G | Thin bright detail: foam ridge, hot filament or facet edge |
+| B | Local erosion order when contact breaks up |
+| A | Coverage, combined with a geometry fade along the trail |
+
+Each PNG is a **256 × 256** atlas. Its **128 × 128** tiles are Water (top-left), Fire (top-right), Void (bottom-left), and an empty bottom-right pad. Two duplicate edge pixels protect the tile during bilinear sampling. The shader samples between texel centers with linear filtering and does not apply `source_color` to mask data. For this atlas study do not add mipmapping or switch to lossy compression without checking the tile borders. Color comes from material parameters, not from the PNG RGB.
+
+| File | Study use |
+| --- | --- |
+| [Generator](../tools/generate_projectile_masks.py) | Rebuild both PNGs; inspect the three `flight` and `contact` shape functions. |
+| [Flight mask](../vfx/shared/textures/projectile_flight_mask.png) · [Contact mask](../vfx/shared/textures/projectile_contact_mask.png) | Inspect RGBA channels separately in any image editor. |
+| [Godot shader](../vfx/shared/shaders/vfx_projectile_atlas.gdshader) | Read atlas tiles, scroll longitudinal UVs on flight, and erode the contact layer based on age. |
+| [Demo controller](../demo/projectile_layers.gd) | Owns the sampled playback clock and connects the two materials to separate phase layers. |
+
+### Reproduce and compare
+
+```sh
+python3 tools/generate_projectile_masks.py
+python3 tools/generate_projectile_masks.py --check
+godot --headless --path . --import
+godot --headless --path . --script res://tools/check_projectile_layers.gd
+```
+
+Open the scene with **F6**, use **4–6** to choose an element and **T** to compare packed masks against flat data without replacing any mesh or camera. Use **P** to freeze the trail, **I** for contact, and **1–3** to isolate the layers. To experiment, change one shape function, rebuild, and compare at the same time and angle. The trail's distance UVs and the independent time offset are separate controls; an application can pass a different flight time without scaling a given ribbon segment's UVs. The hit timing uses a scripted contact point, not a collision object.
 
 ## Source study and limits
 

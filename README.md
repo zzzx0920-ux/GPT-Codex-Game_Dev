@@ -2,11 +2,11 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-## Latest preview: Water, Fire, and Void projectiles
+## Latest preview: Water, Fire, and Void texture workshop
 
 ![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](docs/images/projectile_elements_preview.gif)
 
-*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. A three-quarter camera, toon shading and cast shadows show the depth of the projectile, trail and impact.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. The footage uses the two original packed mask atlases, on 3D projectile trails and contact geometry.*
 
 | Style | Flight and impact |
 | --- | --- |
@@ -21,9 +21,10 @@
 | **4 / 5 / 6** | Select Water / Fire / Void |
 | **1 / 2 / 3** | Toggle the projectile head / trail / hit |
 | **I** | Pause just after contact |
+| **T** | Compare generated masks with flat data |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** Three original projectile styles now share the same comparison scene. The former flat ribbons are now tapered 3D tubes with separate outer and inner surfaces. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md) · [Godot 4.4.1 smoke and regression checks](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/runs/49787100165)
+**What changed:** Three original projectile styles now share the same comparison scene. Tapered 3D tubes now read an original flight mask; a second atlas controls highlight and erosion on impact. Both PNGs can be rebuilt from source. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md).
 
 ## Main toolkit gallery
 

@@ -34,17 +34,33 @@ func _run() -> void:
 	assert(is_zero_approx(demo.clock) and demo.ribbon.get_surface_count() == 0)
 	demo.layers = [true, true, true]
 	assert(demo.fragments.size() == 10 and demo.accents.size() == 10)
+	for material in [demo.trail_atlas, demo.contact_atlas]:
+		var mask: Texture2D = material.get_shader_parameter("mask_atlas")
+		assert(mask.get_width() == 256 and mask.get_height() == 256)
+		var image: Image = mask.get_image()
+		assert(image.get_pixel(191, 191).a == 0.0)
+		var r0: Color = image.get_pixel(31, 47)
+		var r1: Color = image.get_pixel(159, 47)
+		assert(not r0.is_equal_approx(r1))
+	key.keycode = KEY_T
+	demo._input(key)
+	assert(not demo.trail_atlas.get_shader_parameter("texture_enabled"))
+	demo._input(key)
+	assert(demo.contact_atlas.get_shader_parameter("texture_enabled"))
 	for index in range(3):
 		key.keycode = KEY_4 + index
 		demo._input(key)
 		assert(demo.style == index)
+		assert(demo.trail_atlas.get_shader_parameter("element_index") == index)
 		demo.sample(0.35)
+		assert(is_equal_approx(demo.trail_atlas.get_shader_parameter("playback_seconds"), 0.35))
 		assert(demo.head.visible and demo.shell.visible and demo.accents[0].visible)
 		assert(not demo.hit.visible and not demo.fragments[0].visible)
 		demo.sample(demo.FLIGHT + 0.08)
 		assert(not demo.shell.visible and not demo.accents[0].visible)
 		assert(demo.fragments[0].visible and demo.hit.visible and demo.pulse.visible)
 		assert(demo.contact_glow.light_energy > 0.0)
+		assert(demo.contact_atlas.get_shader_parameter("impact_age") > 0.0)
 		assert((demo.fragments[0].mesh is CylinderMesh) == (index == 2))
 		key.keycode = KEY_I
 		demo._input(key)

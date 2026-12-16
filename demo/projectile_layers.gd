@@ -18,6 +18,34 @@ var contact_glow: OmniLight3D
 var pulse: MeshInstance3D
 var target_core: MeshInstance3D
 var lobes: Array[MeshInstance3D] = []
+const ATLAS_SHADER := preload("res://vfx/shared/shaders/vfx_projectile_atlas.gdshader")
+const FLIGHT_MASK := preload("res://vfx/shared/textures/projectile_flight_mask.png")
+const CONTACT_MASK := preload("res://vfx/shared/textures/projectile_contact_mask.png")
+var atlas_enabled := true
+var trail_atlas: ShaderMaterial
+var contact_atlas: ShaderMaterial
+
+func _new_atlas(mask: Texture2D, is_contact: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = ATLAS_SHADER
+	mat.set_shader_parameter("mask_atlas", mask)
+	mat.set_shader_parameter("contact_layer", is_contact)
+	return mat
+
+func _configure_atlases() -> void:
+	for mat in [trail_atlas, contact_atlas]:
+		mat.set_shader_parameter("element_index", style)
+		mat.set_shader_parameter("cold", BODY[style].darkened(0.23))
+		mat.set_shader_parameter("tint", EDGE[style])
+		mat.set_shader_parameter("hot", CORES[style])
+	trail_atlas.set_shader_parameter("uv_cycles", [2.0, 1.65, 2.35][style])
+	trail_atlas.set_shader_parameter("phase_speed", [1.55, 2.25, 0.72][style])
+
+func _sample_atlases(t: float) -> void:
+	trail_atlas.set_shader_parameter("playback_seconds", t)
+	trail_atlas.set_shader_parameter("texture_enabled", atlas_enabled)
+	contact_atlas.set_shader_parameter("impact_age", clampf((t - FLIGHT) / HIT_LIFE, 0.0, 1.0))
+	contact_atlas.set_shader_parameter("texture_enabled", atlas_enabled)
 
 func preview_angle(yaw: float) -> void:
 	var arm := Vector3(0.0, 4.2, 9.2).rotated(Vector3.UP, yaw)
@@ -153,12 +181,11 @@ func set_style(index: int) -> void:
 	head.scale = [Vector3(1.9, 1.12, 0.85), Vector3(2.35, 0.70, 0.78), Vector3(0.88, 0.88, 0.88)][style]
 	_toon(head, EDGE[style] if style != 2 else BODY[style], CORES[style] if style != 2 else EDGE[style], BODY[style].darkened(0.44))
 	_toon(shell, BODY[style], EDGE[style], BODY[style].darkened(0.50))
-	_toon(pulse, EDGE[style], CORES[style], BODY[style])
+	_configure_atlases()
 	contact_glow.light_color = EDGE[style]
 	for i in range(lobes.size()):
 		_toon(lobes[i], EDGE[style] if i == 0 else BODY[style], CORES[style] if i == 0 else EDGE[style], BODY[style].darkened(0.43))
 	_tint(cast, EDGE[style])
-	_tint(hit, EDGE[style])
 	for i in range(fragments.size()):
 		if style == 2:
 			var spike := CylinderMesh.new()
@@ -255,10 +282,8 @@ func _ready() -> void:
 	head = _mesh(sphere, Color("#a4fff0"))
 	head.scale.x = 1.7
 	trail = _mesh(ribbon, Color.WHITE)
-	var mat: StandardMaterial3D = trail.material_override
-	mat.vertex_color_use_as_albedo = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_BACK
+	trail_atlas = _new_atlas(FLIGHT_MASK, false)
+	trail.material_override = trail_atlas
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.40
 	torus.outer_radius = 0.47
@@ -266,6 +291,9 @@ func _ready() -> void:
 	hit.position = Vector3(3.0, 1.0, 0.0)
 	pulse = _mesh(_shape(0.31, 0.62, 8), CORES[0])
 	pulse.position = hit.position
+	contact_atlas = _new_atlas(CONTACT_MASK, true)
+	hit.material_override = contact_atlas
+	pulse.material_override = contact_atlas
 	contact_glow = OmniLight3D.new()
 	contact_glow.position = hit.position
 	contact_glow.omni_range = 3.2
@@ -320,9 +348,10 @@ func sample(t: float) -> void:
 		_volume(d, t, false)
 		_volume(d, t, true)
 	_sample_detail(t, d)
-	hud.text = "%s | %.2f s%s\n1 Head [%s]  2 Trail [%s]  3 Hit [%s]\n4 Water | 5 Fire | 6 Void\nSpace replay | P pause | I inspect contact" % [
+	_sample_atlases(t)
+	hud.text = "%s | %.2f s%s\n1 Head [%s]  2 Trail [%s]  3 Hit [%s]\n4 Water | 5 Fire | 6 Void | T Masks [%s]\nSpace replay | P pause | I inspect contact" % [
 		NAMES[style], t, " PAUSED" if paused else "", "on" if layers[0] else "off",
-		"on" if layers[1] else "off", "on" if layers[2] else "off"]
+		"on" if layers[1] else "off", "on" if layers[2] else "off", "on" if atlas_enabled else "off"]
 
 func _process(dt: float) -> void:
 	if not paused:
@@ -339,6 +368,8 @@ func _input(event: InputEvent) -> void:
 			layers[index] = not layers[index]
 		KEY_4, KEY_5, KEY_6:
 			set_style(key.keycode - KEY_4)
+		KEY_T:
+			atlas_enabled = not atlas_enabled
 		KEY_P:
 			paused = not paused
 		KEY_I:
