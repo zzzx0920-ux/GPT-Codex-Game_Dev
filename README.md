@@ -6,6 +6,16 @@
 
 *Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
 
+## Try the projectile layer study
+
+For a small 3D example you can run without downloading an asset pack:
+
+1. Open this repository's `project.godot` in Godot 4.
+2. Open [`demo/projectile_layer_quickstart.tscn`](demo/projectile_layer_quickstart.tscn) and press **F6** to run that scene.
+3. Press **1**, **2**, or **3** to toggle the projectile head, trail, or hit effect. Press **I** to pause just after impact, **Space** to pause or resume, and **R** to restart.
+
+The example isolates three layers with original primitive meshes and a scripted contact point. It is not a port of an Unreal or Unity asset, and it does not use a physics collision. Scene startup and the controls were checked headlessly with Godot 4.8. Read the [projectile asset study](docs/projectile_asset_study.md) for the source observations and what was not verified.
+
 ## Textures
 
 Textures carry gradients (distance fields, erosion order, normals) and colour comes from ramps — see [docs/texture_production.md](docs/texture_production.md) and `tools/texture_lab.py`.
@@ -38,7 +48,7 @@ Built the way the analysed games build theirs — breakdown: [docs/slash_breakdo
 
 Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.tscn` (F5) plays them all together with an orbiting camera.
 
-> Godot 4용 스타일라이즈드(툰) 3D 이펙트 저장소입니다. 평면 스프라이트가 아니라 구·원뿔·토러스·원통 메시에 툰 셰이딩을 입혔습니다. 기준은 [가이드](docs/godot_3d_vfx_texture_guide.md)에 정리했고, `tools/check_assets.py`가 push마다 자동으로 검사합니다.
+The effects use shaded meshes such as spheres, cones, toruses, and cylinders. See the [texture management guide](docs/godot_3d_vfx_texture_guide.md) for asset conventions; `tools/check_assets.py` validates them on pushes.
 
 ## What's inside
 
@@ -62,6 +72,7 @@ Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.t
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
 | `demo/combo_showcase.tscn` | One character plays a 5-hit combo; slam shakes the camera |
 | `demo/slash_showcase.tscn` | Slash attached to a stand-in character, replayed every swing, forward/reverse |
+| `demo/projectile_layer_quickstart.tscn` | Inspect the projectile head, trail, and contact effect independently (F6) |
 | `demo/gallery.tscn` | Gallery: each effect alone, centred, with its name (F6) |
 | `demo/demo.tscn` | Main scene: looping fire; hit, slash and ground blast (enemy red / ally blue) spawned every second; orbiting camera |
 | `docs/moba_vfx_principles.md` | MOBA VFX principles from Riot Games' public style guide and dev blogs, and how this repo applies them (Korean) |
