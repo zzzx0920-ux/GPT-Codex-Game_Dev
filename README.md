@@ -2,19 +2,19 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-## Latest update: Water, Fire, and Void texture workshop (Dec 16, 2026)
+## Latest update: Water splash and Void ribbon rebuild (Dec 16, 2026)
 
-![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/465a4fc336b49acfdc29a6922a150d283a2c7d09/docs/images/projectile_elements_preview.gif)
+![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/3e1390a6da7886ce87ec12d033f38f3e6c159de5/docs/images/projectile_elements_preview.gif)
 
-*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. The preview uses two original packed textures on 3D trails and impacts.*
+*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. Water uses a new original splash sheet, and Void uses a bright wave ribbon around a dark core. Fire is unchanged.*
 
 | Style | Flight and impact |
 | --- | --- |
-| **Water** | A rippling ribbon and droplets; a directional splash and low ripple on contact. |
+| **Water** | One directional water sheet that opens on contact, with independent glare, droplets, and ripple. |
 | **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
-| **Void** | A dark, faceted core and orbiting accents; a rotating ring and spikes on contact. |
+| **Void** | A dark core with a scrolling wave on crossed ribbons, then two offset impact rings. |
 
-**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/465a4fc336b49acfdc29a6922a150d283a2c7d09/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
+**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
 
 | Keys | Action |
 | --- | --- |
@@ -24,7 +24,7 @@
 | **T** | Compare the generated masks with flat data |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** The original flight and impact masks separate density, highlight, breakup, and opacity. Start with the [texture generator](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/465a4fc336b49acfdc29a6922a150d283a2c7d09/tools/generate_projectile_masks.py) and the [Godot shader](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/465a4fc336b49acfdc29a6922a150d283a2c7d09/vfx/shared/shaders/vfx_projectile_atlas.gdshader). No vendor texture files are distributed. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/465a4fc336b49acfdc29a6922a150d283a2c7d09/docs/projectile_layers.md)
+**What changed:** The new [directional splash mask](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/vfx/shared/textures/projectile_water_splash_mask.png) controls the silhouette and breakup of the sheet. Void's ribbon uses independently scrolling detail; it no longer uses the shared tube shape. Start with the [texture generator](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/tools/generate_projectile_masks.py) and the [Godot shader](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/vfx/shared/shaders/vfx_projectile_atlas.gdshader). No vendor texture files are distributed. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/3e1390a6da7886ce87ec12d033f38f3e6c159de5/docs/projectile_layers.md)
 
 ## Main toolkit gallery
 
