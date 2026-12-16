@@ -2,6 +2,31 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
+## Latest preview: Water, Fire, and Void projectiles
+
+![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](docs/images/projectile_elements_preview.gif)
+
+*Captured from the Godot 4.8 Compatibility renderer using the same camera and timing for all three effects. Playback is slowed for comparison.*
+
+| Style | Flight and impact |
+| --- | --- |
+| **Water** | A rippling ribbon and droplets; a directional splash and low ripple on contact. |
+| **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
+| **Void** | A dark, faceted core and orbiting accents; a rotating ring and spikes on contact. |
+
+**Run the preview:** Open this checkout's `project.godot`, open [`demo/projectile_layers.tscn`](demo/projectile_layers.tscn), and press **F6**. This preview is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18).
+
+| Keys | Action |
+| --- | --- |
+| **4 / 5 / 6** | Select Water / Fire / Void |
+| **1 / 2 / 3** | Toggle the projectile head / trail / hit |
+| **I** | Pause just after contact |
+| **P / Space** | Toggle pause / rewind to the start |
+
+**What changed:** Three original projectile styles now share the same comparison scene. Their ribbon keeps a fixed maximum world length as speed changes, and the hit effect is timed separately from the projectile. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md) · [Godot 4.4.1 smoke and regression checks](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/runs/49787100165)
+
+## Main toolkit gallery
+
 ![Each effect shown one at a time in the gallery scene](docs/images/gallery.gif)
 
 *Recorded from `demo/gallery.tscn` with Godot 4.4.1 Movie Maker (Compatibility renderer): one effect at a time, with its name.*
@@ -38,7 +63,7 @@ Built the way the analysed games build theirs — breakdown: [docs/slash_breakdo
 
 Open `demo/gallery.tscn` and press **F6** to watch them one by one; `demo/demo.tscn` (F5) plays them all together with an orbiting camera.
 
-> Godot 4용 스타일라이즈드(툰) 3D 이펙트 저장소입니다. 평면 스프라이트가 아니라 구·원뿔·토러스·원통 메시에 툰 셰이딩을 입혔습니다. 기준은 [가이드](docs/godot_3d_vfx_texture_guide.md)에 정리했고, `tools/check_assets.py`가 push마다 자동으로 검사합니다.
+The samples use stylized geometry and shaders rather than relying only on flat sprites. See the [texture management guide](docs/godot_3d_vfx_texture_guide.md) for asset conventions; `tools/check_assets.py` validates them on pushes.
 
 ## What's inside
 
