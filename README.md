@@ -2,7 +2,15 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-## Latest preview: Water impact timing and Void refraction
+## Latest preview: Ice projectile in 3D
+
+![Godot viewport: an orbit around a frozen blue projectile, then a slow flight and a delayed ice shatter](docs/images/projectile_ice_preview.gif)
+
+Open [the projectile scene](demo/projectile_layers.tscn) in Godot and press **F6 → 7 → F**. Tap **← / →** to orbit the frozen shot. Two luminous strands cross behind the soft core. The sharp shapes only appear **after** contact. Press **J**, then **I**, to see the flash give way to ten shards.
+
+*Captured in Godot 4.8 Compatibility. First shot: a close-up orbit at 0.32 s. Second shot: flight and impact in slow motion. No vendor assets are required.*
+
+## Compare all four styles
 
 ![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](docs/images/projectile_elements_preview.gif)
 
@@ -10,22 +18,25 @@
 
 | Style | Flight and impact |
 | --- | --- |
+| **Ice** | Two spiral trails meet at a blue core. A white flash precedes the shatter by 100 ms. |
 | **Water** | A single broad directional sheet on contact, with a separate flare and droplets. |
 | **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
 | **Void** | A dark, faceted core with a scrolling bright wave on crossed ribbons; offset rings at contact. |
 
-**Run the preview:** Open this checkout's `project.godot`, open [`demo/projectile_layers.tscn`](demo/projectile_layers.tscn), and press **F6**. This preview is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18).
+**From a fresh checkout:** Use the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/tree/vfx/projectile-layer-study), import `project.godot`, then run `demo/projectile_layers.tscn` with **F6**. The main gallery is a different scene.
 
 | Keys | Action |
 | --- | --- |
-| **4 / 5 / 6** | Select Water / Fire / Void |
+| **4 / 5 / 6 / 7** | Select Water / Fire / Void / Ice |
+| **F** | Pause at 0.32 s in flight |
+| **← / → / R** | Orbit in 15° steps / restore the starting view |
 | **1 / 2 / 3** | Toggle the projectile head / trail / hit |
 | **J / I** | Freeze at +35 ms / +125 ms after contact |
 | **D** | Toggle Void screen refraction |
 | **T** | Compare generated masks with flat data |
 | **P / Space** | Toggle pause / rewind to the start |
 
-**What changed:** Three original projectile styles now share the same comparison scene. Water's white flash and splash sheet now play at separate times. Void refracts opaque scene pixels around the hit behind a separate dark flare. All three PNGs can be rebuilt from source. Fire uses overlapping lobes, water splashes sideways and backward in depth, and the void spikes fan out in 3D. The target is a demonstration marker, not a physics collider. [Implementation notes](docs/projectile_layers.md).
+**Try it:** Press **1** to leave the Ice trail on its own, then **T** to compare its geometry with and without the texture. **Space** rewinds without changing pause; press **P** to resume. The target is a timing marker, not a physics collider. [How the shaders, timing and generated masks work](docs/projectile_layers.md).
 
 [See the matched impact frames](docs/images/projectile_impact_phase_comparison.png) to compare the early and late Water hit and switch Void refraction off/on.
 

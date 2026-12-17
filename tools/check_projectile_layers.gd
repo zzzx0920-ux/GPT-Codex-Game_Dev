@@ -38,7 +38,7 @@ func _run() -> void:
 		var mask: Texture2D = material.get_shader_parameter("mask_atlas")
 		assert(mask.get_width() == 256 and mask.get_height() == 256)
 		var image: Image = mask.get_image()
-		assert(image.get_pixel(191, 191).a == 0.0)
+		assert(image.get_pixel(159, 175).a > 0.0)
 		var r0: Color = image.get_pixel(31, 47)
 		var r1: Color = image.get_pixel(159, 47)
 		assert(not r0.is_equal_approx(r1))
@@ -96,5 +96,76 @@ func _run() -> void:
 		assert(is_zero_approx(demo.contact_glow.light_energy))
 		assert(not demo.water_sheet.visible and not demo.void_echo.visible)
 		assert(not demo.water_glint.visible and not demo.void_dark_flare.visible and not demo.void_lens.visible)
+	_check_ice(demo, key)
 	print("PROJECTILE_LAYERS_PASS")
 	quit()
+
+func _check_ice(demo, key: InputEventKey) -> void:
+	key.keycode = KEY_7
+	demo._input(key)
+	key.keycode = KEY_F
+	demo._input(key)
+	assert(demo.paused and is_equal_approx(demo.clock, 0.32))
+	assert(demo.style == demo.ICE and demo.head.visible and demo.ice_halo.visible)
+	assert(not demo.shell.visible and not demo.void_aura.visible)
+	for lobe in demo.lobes:
+		assert(not lobe.visible)
+	assert(demo.head.material_override.shader == demo.ICE_SURFACE)
+	assert(demo.trail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	assert(demo.ribbon.get_surface_count() == 2)
+	var bounds: AABB = demo.ribbon.get_aabb()
+	assert(bounds.size.y > 0.20 and bounds.size.z > 0.20)
+	var eye: Vector3 = demo.orbit_camera.position
+	var origin: Vector3 = demo.head.position
+	key.keycode = KEY_RIGHT
+	demo._input(key)
+	assert(not demo.orbit_camera.position.is_equal_approx(eye))
+	assert(demo.head.position.is_equal_approx(origin))
+	assert(is_equal_approx(demo.ice_core.get_shader_parameter("playback_seconds"), 0.32))
+	key.keycode = KEY_LEFT
+	demo._input(key)
+	assert(demo.orbit_camera.position.is_equal_approx(eye))
+	demo._input(key)
+	key.keycode = KEY_R
+	demo._input(key)
+	assert(demo.orbit_camera.position.is_equal_approx(eye))
+	key.keycode = KEY_T
+	demo._input(key)
+	assert(not demo.ice_core.get_shader_parameter("texture_enabled"))
+	demo._input(key)
+	key.keycode = KEY_1
+	demo._input(key)
+	assert(not demo.ice_halo.visible and demo.trail.visible)
+	demo._input(key)
+	key.keycode = KEY_2
+	demo._input(key)
+	assert(not demo.trail.visible and not demo.accents[0].visible and demo.ice_halo.visible)
+	demo._input(key)
+	key.keycode = KEY_J
+	demo._input(key)
+	assert(not demo.head.visible and not demo.trail.visible and not demo.ice_halo.visible)
+	assert(demo.ice_flash.visible and not demo.ice_mist.visible)
+	assert(not demo.fragments[0].visible)
+	key.keycode = KEY_I
+	demo._input(key)
+	assert(not demo.ice_flash.visible and demo.ice_mist.visible)
+	var front := false
+	var back := false
+	for shard in demo.fragments:
+		assert(shard.visible and shard.mesh is CylinderMesh)
+		front = front or shard.position.z > 0.1
+		back = back or shard.position.z < -0.1
+	assert(front and back)
+	key.keycode = KEY_3
+	demo._input(key)
+	assert(not demo.hit.visible and not demo.ice_mist.visible and not demo.fragments[0].visible)
+	demo._input(key)
+	demo.sample(demo.FLIGHT + demo.HIT_LIFE + 0.01)
+	assert(not demo.hit.visible and not demo.ice_mist.visible and not demo.fragments[0].visible)
+	key.keycode = KEY_4
+	demo._input(key)
+	key.keycode = KEY_F
+	demo._input(key)
+	assert(demo.shell.visible and not demo.ice_halo.visible and not demo.ice_mist.visible)
+	assert(demo.head.material_override.shader == demo.TOON)
+	assert(demo.trail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON)

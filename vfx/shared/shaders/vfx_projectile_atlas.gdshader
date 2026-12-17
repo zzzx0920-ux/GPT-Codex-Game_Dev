@@ -3,7 +3,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_back, depth_prepass_alpha;
 
 uniform sampler2D mask_atlas : filter_linear, repeat_disable;
-uniform int element_index : hint_range(0, 2) = 0;
+uniform int element_index : hint_range(0, 3) = 0;
 uniform bool texture_enabled = true;
 uniform bool contact_layer = false;
 uniform float playback_seconds = 0.0;
@@ -49,6 +49,13 @@ void fragment() {
 	if (element_index == 2 && !contact_layer) {
 		shade = mix(cold.rgb * 0.60, tint.rgb, packed_data.r * 0.84);
 		sheen = hot.rgb * (packed_data.g * 1.30 + rim * 0.11);
+	}
+	if (element_index == 3) {
+		shade = mix(cold.rgb, tint.rgb, packed_data.r * 0.82);
+		sheen = hot.rgb * (packed_data.g * 0.87 + rim * 0.08);
+		if (!contact_layer) {
+			packed_data.a = min(1.0, 0.32 + 1.2 * packed_data.a);
+		}
 	}
 	ALBEDO = shade + sheen;
 	ALPHA = clamp(COLOR.a * packed_data.a * erosion * (0.62 + 0.38 * packed_data.r), 0.0, 1.0);

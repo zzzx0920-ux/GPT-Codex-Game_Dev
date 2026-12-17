@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the original two 2x2 projectile mask atlases without dependencies.
 
-Atlas row order is Water/Fire above Void/unused. Each tile has a two-pixel
+Atlas row order is Water/Fire above Void/Ice. Each tile has a two-pixel
 gutter. Encode linear data, not hue: R body, G highlight, B breakup, A coverage.
 """
 import argparse
@@ -59,7 +59,7 @@ def flight(style, u, v, coarse, fine):
         r = 0.27 + 0.67 * smooth(0.19, 0.92, tongue)
         g = smooth(0.62, 0.97, tongue) * (0.54 + fine * 0.44)
         alpha = 0.37 + 0.60 * tongue
-    else:
+    elif style == 2:
         # A single bright, migrating wave in a broad dark sleeve. The
         # thinner shoulder is deliberately offset from the main crest.
         center = 0.5 + 0.15 * math.sin(a) + 0.067 * math.sin(3 * a + 0.6)
@@ -69,6 +69,14 @@ def flight(style, u, v, coarse, fine):
         shoulder = math.exp(-(((v - center + 0.105) / 0.057) ** 2.0))
         g = clamp(crest * (0.76 + 0.24 * fine) + shoulder * 0.25)
         alpha = clamp(0.06 + 0.90 * math.exp(-((delta / 0.183) ** 2.0)))
+    else:
+        # Two counter-wound filaments on a tapered tube. Both axes wrap.
+        phase = b * 3 - a + 0.48 * math.sin(2 * a + b)
+        ribbon = 0.5 + 0.5 * math.cos(phase + (coarse - 0.5) * 1.85)
+        lace = 0.5 + 0.5 * math.cos(4 * b + 2 * a - 0.60 * math.cos(phase))
+        r = 0.12 + 0.85 * smooth(0.19, 0.95, ribbon)
+        g = max(ribbon ** 8, lace ** 12 * 0.72) * (0.72 + 0.28 * fine)
+        alpha = clamp(0.10 + 0.68 * ribbon + 0.27 * g)
     return r, g, 0.17 + 0.83 * (coarse * 0.72 + fine * 0.28), alpha
 
 
@@ -88,11 +96,19 @@ def contact(style, u, v, coarse, fine):
         star = (1.0 - smooth(0.17, 0.93, radius)) * tongues
         r = max(band * 0.52, star)
         g = max(band ** 2.6 * 0.56, star ** 1.7)
-    else:
+    elif style == 2:
         spokes = smooth(0.67, 0.92, 0.5 + 0.5 * math.cos(8 * angle + radius))
         segments = smooth(0.16, 0.52, 0.5 + 0.5 * math.cos(5 * angle))
         r = max(band * segments, spokes * (1.0 - smooth(0.40, 1.0, radius)))
         g = band ** 2.4 * segments
+    else:
+        # Six blades with a fork at each tip, fractured by the erosion channel.
+        crystal = abs(math.cos(3 * angle))
+        fork = abs(math.cos(6 * angle + 0.35))
+        ribs = smooth(0.78, 0.98, crystal) * (1 - smooth(0.45, 0.94, radius))
+        frost = band * smooth(0.15, 0.95, fork)
+        r = max(ribs, frost * 0.89)
+        g = max(ribs ** 3, frost * 0.76)
     b = clamp(0.23 + 0.56 * coarse + 0.21 * fine + r * 0.22)
     return r, g, b, clamp(r * 0.75 + g * 0.20)
 
@@ -116,8 +132,6 @@ def make(phase):
     for y in range(SIZE):
         for x in range(SIZE):
             style = x // TILE + 2 * (y // TILE)
-            if style == 3:
-                continue
             u = clamp((x % TILE - PAD) / (TILE - 1 - 2 * PAD))
             v = clamp((y % TILE - PAD) / (TILE - 1 - 2 * PAD))
             coarse = noise(u, v, 8, style + 29)
@@ -207,7 +221,7 @@ def main():
             raise SystemExit(f"Out of date: {path}")
         if not args.check:
             path.write_bytes(data)
-        print(f"{phase}: 256x256 RGBA, " + ("full directional sheet" if phase == "water_splash" else "3 usable tiles"))
+        print(f"{phase}: 256x256 RGBA, " + ("full directional sheet" if phase == "water_splash" else "4 usable tiles"))
 
 
 if __name__ == "__main__":
