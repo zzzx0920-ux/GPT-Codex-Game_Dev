@@ -2,7 +2,18 @@
 
 **Stylized (toon) 3D VFX for Godot 4**, built from real meshes — plus texture‑management standards — with an automatic checker that keeps a project on those standards.
 
-## Latest update: Water contact timing and Void refraction (Dec 16, 2026)
+## Porting Unity effects into Godot
+
+[Scan a package and build a Godot cue scene](docs/unity_vfx_conversion.md) with Python 3.10+ and Godot 4. Inspect mesh shapes, particle modules and unresolved dependencies **before** recreating the effect. Generated scenes contain placement and start-delay markers, not finished particles or copied materials.
+
+```sh
+python3 -B tools/test_unity_vfx.py -v
+python3 tools/scan_unity_vfx.py ../effects.unitypackage --list-prefabs --out ../refs.json
+```
+
+The [projectile study in PR #18](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18) also includes **Ice** (key **7**). It is a separate stylized example, not an automatic conversion.
+
+## Demo: Water contact timing and Void refraction (Dec 16, 2026)
 
 ![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/images/projectile_elements_preview.gif)
 
