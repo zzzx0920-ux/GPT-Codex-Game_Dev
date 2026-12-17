@@ -160,6 +160,14 @@ func probe() -> void:
     if not cue.visible:
         quit(2)
         return
+    player.seek(0.124, true)
+    if cue.visible:
+        quit(3)
+        return
+    player.seek(0.126, true)
+    if not cue.visible:
+        quit(4)
+        return
     print("VFX_TEST_PASS")
     quit(0)
 """ % PREFAB)

@@ -104,7 +104,10 @@ func _build(source: Dictionary, base: Node3D, path: String) -> String:
 			continue
 		var track := clip.add_track(Animation.TYPE_VALUE)
 		clip.track_set_path(track, NodePath(str(base.get_path_to(anchor)) + ":visible"))
-		clip.value_track_set_update_mode(track, Animation.UPDATE_DISCRETE)
+		# Sample the previous key on every evaluation. Discrete events alone can leave
+		# stale visibility when seeking backward across several simultaneous cues.
+		clip.value_track_set_update_mode(track, Animation.UPDATE_CONTINUOUS)
+		clip.track_set_interpolation_type(track, Animation.INTERPOLATION_NEAREST)
 		if delay[0] > 0:
 			clip.track_insert_key(track, 0.0, false)
 		clip.track_insert_key(track, delay[0], true)
