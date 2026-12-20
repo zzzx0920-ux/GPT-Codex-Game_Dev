@@ -1,6 +1,6 @@
 # Open-source references
 
-Godot projects worth studying next to this toolkit. We link to them; no code, texture or scene from them is copied here. Check each project's own LICENSE before reusing anything: code and art are often licensed differently.
+Godot projects worth studying next to this toolkit. We link to them; no code or scene from them is copied here. The only files we ship from another project are seven CC0 textures from Kenney's Particle Pack, credited in `vfx/shared/textures/cc0_kenney/README.md`. Check each project's own LICENSE before reusing anything: code and art are often licensed differently.
 
 | Project | License (as published) | What to study | Where it maps here |
 | --- | --- | --- | --- |
@@ -11,6 +11,8 @@ Godot projects worth studying next to this toolkit. We link to them; no code, te
 | [atzuk4451/FlexibleToonShaderGD-4.0](https://github.com/atzuk4451/FlexibleToonShaderGD-4.0) | See repo | Band count, steepness, wrap and colour ramps as parameters | Ramp-driven colour in `vfx_card` |
 | [alexnikop/vfez-godot](https://github.com/alexnikop/vfez-godot) | MIT | Generating effects from parameters | Our spec table + generator approach |
 | [metanoia83/Godot-4.0-Motion-Trail](https://github.com/metanoia83/Godot-4.0-Motion-Trail) | See repo | Mesh-based motion trails | A ribbon trail for `*_projectile.tscn` (roadmap) |
+| [Calinou/kenney-particle-pack](https://github.com/Calinou/kenney-particle-pack) (Kenney Particle Pack) | CC0 | 80 painted particle sprites: flares, stars, smoke, twirls, scorches | **Used:** 7 textures in `vfx/shared/textures/cc0_kenney` (soft glow layer) |
+| [RPicster/Godot-particle-and-vfx-textures](https://github.com/RPicster/Godot-particle-and-vfx-textures) | CC0 | Lens-flare, light and particle textures with careful gradients, plus Blender sources | Candidate for more soft layers |
 | [REEBOO Stylized VFX Free Sample](https://godotengine.org/asset-library/asset/5561) | MIT | Inspector-tunable colour, size and timing; under 100 particles per effect | Particle budgets in `docs/vfx_guidelines.md` |
 
 ## What we took from them (ideas, not files)

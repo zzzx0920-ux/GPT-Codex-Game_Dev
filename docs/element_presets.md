@@ -74,3 +74,14 @@ Ideas behind these changes, with links: [references.md](references.md).
 - Ice shards use a higher rim threshold so they keep three blue bands instead of reading white.
 
 Same techniques as the references: distance fields plus gradient maps, and noise erosion (see [references.md](references.md) and [texture_production.md](texture_production.md)).
+
+## Soft glow layer (CC0 textures from Kenney)
+
+Toon shapes now sit on a soft painted glow, the usual "hard core + soft bloom" pairing:
+
+- Hits and casts: a soft halo (`kenney_circle_05_mask.png`) and a long soft star (`kenney_star_07_mask.png`) behind the toon flash and burst glint.
+- Fire hits and the explosion: a hot scorch core (`kenney_scorch_02_mask.png`) through the fire ramp.
+- Void hits: three spinning arcs (`kenney_twirl_01_mask.png`) that shrink inward with the implosion.
+- Projectiles: a soft aura around the core.
+
+These seven textures come from Kenney's **Particle Pack** (CC0), via [Calinou/kenney-particle-pack](https://github.com/Calinou/kenney-particle-pack); see `vfx/shared/textures/cc0_kenney/README.md`. The card shader gained a `soft` mode for them: the mask drives alpha and brightness instead of a hard cut, faded by `erode` over the particle's life.
