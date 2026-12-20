@@ -14,9 +14,9 @@
 - Research pass (sources cited in the docs): staggered hit layers with a second spark wave, flickering five-burst lightning with a strobe light curve, Fresnel-edged ice
 - Fix: `crystal_shard_mesh.gd` generated inward normals, so crystals rendered as solid rim colour
 - **Texture-first guideline** (`docs/vfx_guidelines.md` §8): shape from channel-packed textures on cards, motion from panning noise in the UVs, colour from a banded ramp; no visible primitive blobs
-- Looping fire rebuilt without spheres: `vfx_flame.gdshader` + `flame_shape_mask.png` (R shape, G distortion weight, B erosion) on three upright cards, plus flickering embers and a soft glow; burning from the first frame
+- Looping fire replaced by **GDQuest's finished "Stylized fire"** (shader unchanged in `vfx/shared/shaders/third_party/`, MIT); its NC-licensed textures swapped for Kenney's CC0 `circle_05` and GDQuest's `CloudNoise` resource
 - Hit flashes use a flare SDF card instead of a toon sphere
-- **Textures start from finished CC0 art** (`source_art/`, `tools/cc0_textures.py`): fire body and tongue atlas from Kenney `flame_05`/`flame_06` with a three-tone toon ramp, lightning atlas from Kenney sparks, radial impact streaks from Raffaele Picca's `effect_2`, projectile orb disc and ring from Kenney circles (projectile cores are no longer spheres)
+- **Textures start from finished CC0 art** (`source_art/`, `tools/cc0_textures.py`): lightning atlas from Kenney sparks, radial impact streaks from Raffaele Picca's `effect_2`, projectile orb disc and ring from Kenney circles (projectile cores are no longer spheres)
 - `docs/references.md`: open-source Godot VFX and toon-shading projects to study (linked, nothing copied)
 - Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)
 

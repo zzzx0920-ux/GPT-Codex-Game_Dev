@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8ub1d0rbmdb0"
-path="res://.godot/imported/flame_tongue_atlas.png-bf31e6e89980318bc80ab874ab104f00.ctex"
+uid="uid://dc4ecncnkjkwq"
+path="res://.godot/imported/kenney_circle_05_crop_mask.png-2f89d8caf75981595fcf835c670ac161.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://vfx/shared/textures/flame_tongue_atlas.png"
-dest_files=["res://.godot/imported/flame_tongue_atlas.png-bf31e6e89980318bc80ab874ab104f00.ctex"]
+source_file="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_crop_mask.png"
+dest_files=["res://.godot/imported/kenney_circle_05_crop_mask.png-2f89d8caf75981595fcf835c670ac161.ctex"]
 
 [params]
 

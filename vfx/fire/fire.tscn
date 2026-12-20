@@ -1,240 +1,71 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_flame.gdshader" id="1_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flame_shape_mask.png" id="2_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="3_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/fire_toon_ramp.png" id="4_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card_mix.gdshader" id="5_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flame_tongue_atlas.png" id="6_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="7_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_sdf.png" id="8_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="9_r"]
+; Looping stylized fire: GDQuest's finished "Stylized fire" demo (MinionsArt-style), used as
+; published: same shader, particle settings, colour gradient and light. MIT code, see
+; vfx/shared/shaders/third_party/. GDQuest's own mask and noise textures are CC-BY-NC-SA, so
+; they are swapped for Kenney's CC0 circle_05 (round mask) and Godot's built-in seamless noise.
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_flame1"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/third_party/gdquest_stylized_fire.gdshader" id="1_fire"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_crop_mask.png" id="2_mask"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_cloud"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cloud"]
+noise = SubResource("FastNoiseLite_cloud")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fire"]
 render_priority = 0
-shader = ExtResource("1_r")
-shader_parameter/shape_tex = ExtResource("2_r")
-shader_parameter/noise_tex = ExtResource("3_r")
-shader_parameter/ramp_tex = ExtResource("4_r")
-shader_parameter/seed = 3.1
-shader_parameter/cut = 0.5
-shader_parameter/ramp_scale = 0.9
-shader_parameter/energy = 1.15
-shader_parameter/distort = 0.14
-shader_parameter/erosion = 0.25
-shader_parameter/bands = 0
+shader = ExtResource("1_fire")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_cloud")
+shader_parameter/texture_mask = ExtResource("2_mask")
+shader_parameter/emission_intensity = 2.0
+shader_parameter/time_scale = 3.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/edge_softness = 0.1
 
-[sub_resource type="QuadMesh" id="QuadMesh_flamequad2"]
-size = Vector2(0.75, 1.05)
-center_offset = Vector3(0, 0.525, -0.02)
+[sub_resource type="Gradient" id="Gradient_fire"]
+colors = PackedColorArray(1, 0.890625, 0, 1, 1, 0, 0.447059, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_flame3"]
-render_priority = 2
-shader = ExtResource("1_r")
-shader_parameter/shape_tex = ExtResource("2_r")
-shader_parameter/noise_tex = ExtResource("3_r")
-shader_parameter/ramp_tex = ExtResource("4_r")
-shader_parameter/seed = 7.3
-shader_parameter/cut = 0.64
-shader_parameter/ramp_scale = 1.4
-shader_parameter/energy = 1.25
-shader_parameter/distort = 0.1
-shader_parameter/erosion = 0.15
-shader_parameter/bands = 0
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fire"]
+gradient = SubResource("Gradient_fire")
+width = 128
 
-[sub_resource type="QuadMesh" id="QuadMesh_flamequad4"]
-size = Vector2(0.5, 0.7)
-center_offset = Vector3(0, 0.35, 0.02)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_card5"]
-render_priority = 1
-shader = ExtResource("5_r")
-shader_parameter/mask_tex = ExtResource("6_r")
-shader_parameter/facing = 1
-shader_parameter/energy = 1.0
-shader_parameter/cut = 0.5
-shader_parameter/core_cut = 1.1
-shader_parameter/core_color = Color(1, 1, 0.95, 1)
-shader_parameter/stretch = 1.0
-shader_parameter/erode = 0.55
-shader_parameter/frames_h = 2
-shader_parameter/frames_v = 2
-shader_parameter/outline_width = 0.0
-shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
-shader_parameter/breakup = 0.15
-shader_parameter/breakup_scale = 0.7
-shader_parameter/breakup_tex = ExtResource("3_r")
-shader_parameter/use_ramp = true
-shader_parameter/ramp_scale = 0.72
-shader_parameter/ramp_tex = ExtResource("4_r")
-
-[sub_resource type="Curve" id="Curve_curve6"]
-_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="CurveTexture_curvetex7"]
-curve = SubResource("Curve_curve6")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm8"]
-gravity = Vector3(0, 0.4, 0)
-particle_flag_align_y = true
-emission_shape = 6
-emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.0
-emission_ring_radius = 0.2
-emission_ring_inner_radius = 0.0
-direction = Vector3(0, 1, 0)
-spread = 8.0
-initial_velocity_min = 0.35
-initial_velocity_max = 0.7
-anim_offset_max = 1.0
-scale_min = 0.6
-scale_max = 1.25
-scale_curve = SubResource("CurveTexture_curvetex7")
-color = Color(1, 1, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_quad9"]
-size = Vector2(0.32, 0.62)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_card10"]
-render_priority = 3
-shader = ExtResource("7_r")
-shader_parameter/mask_tex = ExtResource("8_r")
-shader_parameter/facing = 1
-shader_parameter/energy = 2.2
-shader_parameter/cut = 0.5
-shader_parameter/core_cut = 0.8
-shader_parameter/core_color = Color(1, 1, 0.95, 1)
-shader_parameter/stretch = 1.0
-shader_parameter/erode = 0.0
-shader_parameter/frames_h = 1
-shader_parameter/frames_v = 1
-shader_parameter/outline_width = 0.0
-shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
-
-[sub_resource type="Curve" id="Curve_curve11"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 0), 0.0, 3.65289, 0, 0, Vector2(0.556561, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_curvetex12"]
-curve = SubResource("Curve_curve11")
+[sub_resource type="CurveTexture" id="CurveTexture_scale"]
+width = 128
+curve = SubResource("Curve_scale")
 
-[sub_resource type="Gradient" id="Gradient_grad13"]
-offsets = PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.8, 1)
-colors = PackedColorArray(1, 0.95, 0.6, 1, 1, 0.6, 0.2, 1, 1, 0.9, 0.5, 1, 0.9, 0.35, 0.1, 1, 1, 0.75, 0.3, 1, 0.7, 0.2, 0.08, 1, 0.4, 0.08, 0.05, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_gradtex14"]
-gradient = SubResource("Gradient_grad13")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm15"]
-gravity = Vector3(0, 0.6, 0)
-particle_flag_align_y = true
-emission_shape = 1
-emission_sphere_radius = 0.2
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fire"]
+lifetime_randomness = 0.81
 direction = Vector3(0, 1, 0)
-spread = 25.0
-initial_velocity_min = 0.8
-initial_velocity_max = 1.8
-damping_min = 0.3
-damping_max = 0.6
-turbulence_enabled = true
-turbulence_noise_strength = 0.6
-turbulence_noise_scale = 2.0
-scale_min = 0.5
-scale_max = 1.0
-scale_curve = SubResource("CurveTexture_curvetex12")
-color_ramp = SubResource("GradientTexture1D_gradtex14")
-
-[sub_resource type="QuadMesh" id="QuadMesh_quad16"]
-size = Vector2(0.03, 0.1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_card17"]
-render_priority = 0
-shader = ExtResource("7_r")
-shader_parameter/mask_tex = ExtResource("9_r")
-shader_parameter/facing = 0
-shader_parameter/energy = 0.4
-shader_parameter/cut = 0.02
-shader_parameter/core_cut = 1.0
-shader_parameter/core_color = Color(1, 1, 0.95, 1)
-shader_parameter/stretch = 1.0
-shader_parameter/erode = 0.0
-shader_parameter/frames_h = 1
-shader_parameter/frames_v = 1
-shader_parameter/outline_width = 0.0
-shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
-shader_parameter/soft = true
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm18"]
+spread = 0.0
+initial_velocity_min = 0.5
+initial_velocity_max = 0.5
 gravity = Vector3(0, 0, 0)
-scale_min = 0.9
-scale_max = 1.1
-color = Color(1, 0.45, 0.15, 1)
+linear_accel_min = 4.0
+linear_accel_max = 4.0
+scale_max = 2.0
+scale_curve = SubResource("CurveTexture_scale")
+color_ramp = SubResource("GradientTexture1D_fire")
 
-[sub_resource type="QuadMesh" id="QuadMesh_quad19"]
-size = Vector2(1.9, 1.9)
+[sub_resource type="QuadMesh" id="QuadMesh_fire"]
+size = Vector2(0.5, 0.5)
 
-[node name="Fire" type="Node3D"]
-
-[node name="FlameBack" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0, 0)
+[node name="Fire" type="GPUParticles3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = SubResource("ShaderMaterial_fire")
 cast_shadow = 0
-mesh = SubResource("QuadMesh_flamequad2")
-material_override = SubResource("ShaderMaterial_flame1")
-custom_aabb = AABB(-0.75, 0, -0.75, 1.5, 1.365, 1.5)
-
-[node name="Core" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_flamequad4")
-material_override = SubResource("ShaderMaterial_flame3")
-custom_aabb = AABB(-0.5, 0, -0.5, 1, 0.91, 1)
-
-[node name="Tongues" type="GPUParticles3D" parent="."]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.28, 0)
-material_override = SubResource("ShaderMaterial_card5")
-cast_shadow = 0
-emitting = true
-amount = 9
-lifetime = 0.6
-one_shot = false
-explosiveness = 0.0
-preprocess = 0.6
-visibility_aabb = AABB(-1, -0.5, -1, 2, 3, 2)
-process_material = SubResource("ParticleProcessMaterial_ppm8")
-draw_pass_1 = SubResource("QuadMesh_quad9")
-
-[node name="Embers" type="GPUParticles3D" parent="."]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.4, 0)
-material_override = SubResource("ShaderMaterial_card10")
-cast_shadow = 0
-emitting = true
-amount = 14
-lifetime = 1.4
-one_shot = false
-explosiveness = 0.0
-preprocess = 1.4
+amount = 50
+preprocess = 1.0
+randomness = 0.74
+draw_order = 1
 visibility_aabb = AABB(-1.5, -0.5, -1.5, 3, 4, 3)
-process_material = SubResource("ParticleProcessMaterial_ppm15")
-draw_pass_1 = SubResource("QuadMesh_quad16")
+process_material = SubResource("ParticleProcessMaterial_fire")
+draw_pass_1 = SubResource("QuadMesh_fire")
 
-[node name="Glow" type="GPUParticles3D" parent="."]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.35, 0)
-material_override = SubResource("ShaderMaterial_card17")
-cast_shadow = 0
-emitting = true
-amount = 2
-lifetime = 0.5
-one_shot = false
-explosiveness = 0.0
-local_coords = true
-preprocess = 0.5
-visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
-process_material = SubResource("ParticleProcessMaterial_ppm18")
-draw_pass_1 = SubResource("QuadMesh_quad19")
-
-[node name="Light" type="OmniLight3D" parent="."]
-transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.5, 0)
-light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 1.2
-omni_range = 3.0
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.901961, 0.560784, 1)

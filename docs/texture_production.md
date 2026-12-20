@@ -33,23 +33,9 @@
 
 다시 만들기: `python3 tools/texture_lab.py vfx/shared/textures vfx/slash`
 
-## 2026-12-21: 불을 텍스처로 다시 만든 방법 (이후 스타일라이즈 기준으로 한 번 더 수정: 불혀 여러 개 + 3톤 램프, 위 표 참고)
-
-![flame_shape_mask 채널: R 모양, G 왜곡 가중치, B 침식](images/flame_shape_mask_channels.png)
-
-구 덩어리 불을 버리고 RiME 방식으로 바꿨습니다. `flame_shape_mask.png`(256×512, RGB) 한 장과 `vfx_flame.gdshader` 하나로 불 전체를 그립니다.
-
-1. **R 모양**: 둥근 바닥 + 가늘어지는 혀 + 양옆 작은 혀 두 개. 내부 그라디언트는 아래·가운데가 뜨겁다(값이 높다).
-2. **G 왜곡 가중치**: 바닥 0 → 끝 1. 노이즈가 바닥은 건드리지 않고 끝만 흔든다.
-3. **B 침식**: 타일 노이즈. 끝부분부터 구멍이 난다.
-4. 셰이더: 노이즈 두 장을 다른 속도로 위로 흘려 UV를 밀고 → R을 임계값으로 자르고 → 남은 값을 `bands` 단계로 끊어 `fire_ramp`로 칠한다. 카드는 Y축으로만 카메라를 향한다.
-5. 같은 텍스처로 카드 3장(뒤: 크고 차갑게, 가운데, 앞: 임계값을 높여 뜨거운 심만).
-
-다시 만들기: `python3 tools/element_textures.py vfx/shared/textures` 후 `python3 tools/build_element_presets.py`.
-
 ## 2026-12-21: 출발점은 완성 텍스처
 
-모든 작업은 **이미 완성된 텍스처를 찾아서 수정하는 것**으로 시작합니다. 처음부터 코드로 그리지 않고, 잘 그려진 실루엣·붓질을 가져와 우리 셰이더에 맞게 값을 다시 만듭니다.
+모든 작업은 **이미 완성된 텍스처·이펙트를 찾아서 쓰는 것**으로 시작합니다. 완성 이펙트가 있으면 직접 만들지 않고 그대로 가져오고, 라이선스가 맞지 않는 부분만 바꿉니다. 처음부터 코드로 그리지 않고, 잘 그려진 실루엣·붓질을 가져와 우리 셰이더에 맞게 값을 다시 만듭니다.
 
 1. **찾기**: 재배포·수정이 허용된 라이선스(CC0 우선)만. 지금 쓰는 곳은 Kenney Particle Pack(CC0), Raffaele Picca의 Godot 파티클 텍스처(CC0). 상업 팩이나 출처가 불분명한 파일은 쓰지 않습니다.
 2. **원본 보관**: `source_art/cc0_*/`에 원본과 라이선스 파일을 그대로 둡니다(`source_art/README.md`에 출처 표).
@@ -58,9 +44,7 @@
 
 | 결과 텍스처 | 원본 (CC0) | 수정 내용 |
 |---|---|---|
-| `flame_shape_mask.png` | Kenney `flame_05` | 넓힌 혀 실루엣, 잘린 바닥을 둥글게 → 내부 그라디언트·아래가 뜨겁게 + G 왜곡 가중치 + B 침식 |
-| `flame_tongue_atlas.png` | Kenney `flame_05`, `flame_06` | 2×2(좌우 반전 포함) 불혀 아틀라스, 바닥 둥글게 + 내부 그라디언트 |
-| `fire_toon_ramp.png` | (직접) | 빨강 → 주황 → 노랑 3단 경계 + 끝 흰빛 |
+| 불 전체 (`vfx/fire/fire.tscn`) | GDQuest 완성 이펙트 "Stylized fire" (셰이더·설정 MIT) | 그대로 사용. NC 라이선스 텍스처 2장만 Kenney `circle_05`(CC0)와 GDQuest `CloudNoise`(MIT)로 교체 |
 | `bolt_atlas.png` | Kenney `spark_05`, `spark_06`, `spark_01`, `spark_02` | 2×2 아틀라스, 번개선을 거리장으로 |
 | `impact_rays_mask.png` | Picca `effect_2` | 방사형 줄기, 대비만 올려 그라디언트 유지 |
 | `orb_disc_sdf.png`, `orb_ring_sdf.png` | Kenney `circle_05`, `circle_02` | 투사체 중심을 구 메시 대신 원판 + 고리 카드로 |
