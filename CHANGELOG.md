@@ -10,6 +10,7 @@
 - `demo/element_showcase.tscn`, `docs/element_presets.md`, README landing GIF
 - Polish: round toon flash + 45° glint on hits, ground-plane shock rings, flame colour kept via `ramp_scale`, larger projectile cores and denser trails
 - Texture pass: interior-gradient shape masks (flame, swirl, droplet, bolt, flare, spark), new `burst_sdf.png`, noise `breakup` on cards (off by default)
+- Soft glow layer: 7 CC0 textures from Kenney's Particle Pack (`vfx/shared/textures/cc0_kenney`, credited) and a `soft` mode on cards
 - `docs/references.md`: open-source Godot VFX and toon-shading projects to study (linked, nothing copied)
 - Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)
 

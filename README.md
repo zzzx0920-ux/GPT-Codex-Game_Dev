@@ -162,4 +162,4 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). The noise texture is generated procedurally for this repo; meshes are Godot primitives. Everything is under the same license.
+[MIT](LICENSE). Textures are generated procedurally for this repo and meshes are Godot primitives, all under the same license. Exception: seven soft glow textures in `vfx/shared/textures/cc0_kenney` are from Kenney's Particle Pack under CC0 (see the README there).
