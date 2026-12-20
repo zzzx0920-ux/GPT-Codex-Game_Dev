@@ -26,14 +26,14 @@ ELEMENTS = {
                  ring=((1, 0.95, 0.7), (1, 0.5, 0.15)), wobble=0.05, tint=(1.0, 0.6, 0.25), puff_ramp="smoke_ramp.png", burst="flame", hit_ring="expand"),
     "void": dict(ramp="void_ramp.png", light=(0.7, 0.3, 1.0), core=((0.55, 0.25, 0.85), (0.2, 0.06, 0.4), (0.05, 0.02, 0.1), (1, 0.55, 1), (0.9, 0.4, 1)),
                  ring=((1, 0.6, 1), (0.5, 0.15, 0.85)), wobble=0.04, tint=(0.75, 0.4, 1.0), puff_ramp="void_ramp.png", burst="swirl", hit_ring="implode"),
-    "ice": dict(ramp="ice_ramp.png", light=(0.6, 0.85, 1.0), core=((0.78, 0.93, 1), (0.42, 0.7, 0.96), (0.18, 0.38, 0.75), (0.95, 1, 1), (0.1, 0.2, 0.5)),
+    "ice": dict(ramp="ice_ramp.png", light=(0.6, 0.85, 1.0), core=((0.7, 0.9, 1), (0.36, 0.64, 0.94), (0.14, 0.32, 0.7), (0.95, 1, 1), (0.1, 0.2, 0.5)),
                 ring=((0.95, 1, 1), (0.5, 0.8, 1)), wobble=0.0, tint=(0.75, 0.9, 1.0), puff_ramp="ice_ramp.png", burst="shard", hit_ring="expand"),
 }
 
 
 # ------------------------------------------------------------------ building blocks
 def card_mat(s, tex, blend="add", facing=0, energy=2.0, energy_override=None, cut=0.5, core=0.75, ramp=None, frames=(1, 1), erode=0.0,
-             outline=0.0, outline_color=(0.1, 0.05, 0.1), prio=1, stretch=1.0):
+             outline=0.0, outline_color=(0.1, 0.05, 0.1), prio=1, stretch=1.0, ramp_scale=0.9):
     energy = energy_override if energy_override is not None else energy
     shader = s.ext_res("Shader", SH + ("vfx_card.gdshader" if blend == "add" else "vfx_card_mix.gdshader"))
     props = {"render_priority": prio, "shader": shader, "shader_parameter/mask_tex": s.ext_res("Texture2D", T + tex),
@@ -43,6 +43,7 @@ def card_mat(s, tex, blend="add", facing=0, energy=2.0, energy_override=None, cu
              "shader_parameter/outline_width": outline, "shader_parameter/outline_color": col(outline_color)}
     if ramp:
         props["shader_parameter/use_ramp"] = "true"
+        props["shader_parameter/ramp_scale"] = ramp_scale
         props["shader_parameter/ramp_tex"] = s.ext_res("Texture2D", T + ramp)
     return s.sub("ShaderMaterial", props, "card")
 
@@ -141,9 +142,16 @@ def light(s, name, parent, color, rng=3.0, energy=0.0, origin=(0, 0, 0)):
 
 
 def flash_layer(s, parent, e, size=0.9, life=0.16, energy=2.6, origin=(0, 0, 0)):
-    m = card_mat(s, "flare_sdf.png", energy=energy, cut=0.5, core=0.68, prio=4)
-    pm = ppm(s, angle_min=-30.0, angle_max=30.0, scale_curve=curve(s, [(0, 0.3), (0.25, 1.0), (1, 0.0)]), color=col(e["tint"]))
-    particles(s, "Flash", parent, m, quad(s, size), pm, 1, life, origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
+    # Round first frame: a bright toon sphere that pops and shrinks...
+    base = e.get("core", (e["tint"], e["tint"]))
+    core = dict(e, core=((1, 1, 1), (1, 1, 0.95), base[0], (1, 1, 1), base[1]))
+    pm = ppm(s, scale_curve=curve(s, [(0, 0.5), (0.2, 1.0), (1, 0.0)]))
+    particles(s, "Flash", parent, toon_mat(s, core, dissolve_start=0.5, tint=False, rim=0.9), sphere(s, 0.2 * size, segs=16), pm, 1, life * 0.8,
+              origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
+    # ...with a smaller star glint turned 45 degrees so it does not read as a cross.
+    m = card_mat(s, "flare_sdf.png", energy=energy * 0.8, cut=0.5, core=0.7, prio=4)
+    pm = ppm(s, angle_min=35.0, angle_max=55.0, scale_curve=curve(s, [(0, 0.2), (0.3, 1.0), (1, 0.0)]), color=col(e["tint"]))
+    particles(s, "Glint", parent, m, quad(s, size * 0.6), pm, 1, life, origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
 
 
 def element_cards(s, e, kind):
@@ -151,7 +159,8 @@ def element_cards(s, e, kind):
     if kind == "droplet":
         return card_mat(s, "droplet_sdf.png", facing=1, energy=1.6, cut=0.5, core=0.85, ramp=e["ramp"], prio=2), quad(s, 0.12, 0.2)
     if kind == "flame":
-        return card_mat(s, "flame_atlas.png", energy=1.5, cut=0.5, core=0.9, ramp=e["ramp"], frames=(2, 2), erode=0.7, prio=2, energy_override=1.1), quad(s, 0.4)
+        return card_mat(s, "flame_atlas.png", energy=1.5, cut=0.5, core=0.97, ramp=e["ramp"], frames=(2, 2), erode=0.7, prio=2, energy_override=0.8,
+                        ramp_scale=0.55), quad(s, 0.4)
     if kind == "swirl":
         return card_mat(s, "swirl_sdf.png", blend="mix", energy=1.2, cut=0.5, core=1.1, ramp=e["ramp"], erode=0.6, outline=0.05,
                         outline_color=(0.02, 0.0, 0.05), prio=2), quad(s, 0.5)
@@ -172,15 +181,15 @@ def build_cast(name, e, path):
              scale_curve=curve(s, [(0, 0.4), (0.4, 1.0), (1, 0.2)]), color=col(e["tint"]))
     particles(s, "Gather", root, m, mesh, pm, 18, 0.35, 0.4, local=True, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
     # Ring closing in on the hand.
-    pm = ppm(s, scale_curve=curve(s, [(0, 1.2), (0.7, 0.35), (1, 0.15)]))
-    particles(s, "Ring", root, ring_mat(s, e, 1.2), ring_mesh(s, 0.84), pm, 1, 0.4, local=True, basis=rot_x(75), aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
+    pm = ppm(s, scale_curve=curve(s, [(0, 0.7), (0.7, 0.25), (1, 0.1)]))
+    particles(s, "Ring", root, ring_mat(s, e, 1.2), ring_mesh(s, 0.86), pm, 1, 0.4, local=True, basis=rot_x(12), aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
     # Charged core that pops when the spell is ready.
     pm = ppm(s, scale_curve=curve(s, [(0, 0.2), (0.6, 1.0), (0.85, 1.15), (1, 0.0)]))
     particles(s, "Core", root, toon_mat(s, e, dissolve_start=0.8, wobble=e["wobble"], noise_speed=(0.3, -0.8)), sphere(s, 0.16), pm, 1, 0.42, local=True,
               aabb=(-1, -1, -1, 2, 2, 2))
     flash_layer(s, root, e, size=0.9)
     light(s, "Light", root, e["light"], 2.5)
-    for p, t in [("Pivot/Gather", 0.0), ("Pivot/Ring", 0.0), ("Pivot/Core", 0.05), ("Pivot/Flash", 0.34)]:
+    for p, t in [("Pivot/Gather", 0.0), ("Pivot/Ring", 0.0), ("Pivot/Core", 0.05), ("Pivot/Flash", 0.34), ("Pivot/Glint", 0.34)]:
         s.restart_at(p, t)
     s.value_keys("Pivot/Light:light_energy", [0, 0.34, 0.6], [0.4, 2.2, 0.0], [1, 0.5, 1])
     s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=0.7)
@@ -191,21 +200,21 @@ def build_projectile(name, e, path):
     # Core faces travel direction (-Z). Ice uses a crystal; others a wobbling toon orb.
     if e["burst"] == "shard":
         s.node("Core", "MeshInstance3D", ".", {"transform": xform(rot_x(-90)), "cast_shadow": 0,
-                                                 "mesh": crystal_mesh(s, 0.7, 0.13, seed=7),
-                                                 "material_override": toon_mat(s, e, use_life=False, tint=False, rim=0.7)})
+                                                 "mesh": crystal_mesh(s, 0.75, 0.15, seed=7),
+                                                 "material_override": toon_mat(s, e, use_life=False, tint=False, rim=0.92)})
     else:
-        s.node("Core", "MeshInstance3D", ".", {"cast_shadow": 0, "mesh": sphere(s, 0.17),
+        s.node("Core", "MeshInstance3D", ".", {"cast_shadow": 0, "mesh": sphere(s, 0.22),
                                                  "material_override": toon_mat(s, e, use_life=False, wobble=e["wobble"] or 0.03,
                                                                                noise_speed=(0.6, -1.2), tint=False)})
     # Glow: a flickering soft flare around the core.
-    gm = card_mat(s, "flare_sdf.png", energy=1.3, cut=0.48, core=0.75, prio=3)
+    gm = card_mat(s, "flare_sdf.png", energy=1.0, cut=0.5, core=0.8, prio=3)
     pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_min=0.8, scale_max=1.2, color=col(e["tint"]))
-    particles(s, "Glow", ".", gm, quad(s, 0.75), pm, 3, 0.18, 0.0, one_shot=False, local=True, emitting=True, aabb=(-1, -1, -1, 2, 2, 2))
+    particles(s, "Glow", ".", gm, quad(s, 0.95), pm, 3, 0.18, 0.0, one_shot=False, local=True, emitting=True, aabb=(-1, -1, -1, 2, 2, 2))
     # Trail: soft element-coloured dots left in world space, shrinking.
     tm = card_mat(s, "ember_mask.png", energy=1.4, cut=0.3, core=0.85, ramp=e["ramp"], erode=0.5, prio=1)
     pm = ppm(s, emission_shape=1, emission_sphere_radius=0.08, spread=180.0, initial_velocity_min=0.1, initial_velocity_max=0.4,
              scale_min=0.8, scale_max=1.3, scale_curve=curve(s, [(0, 1.0), (1, 0.0)]), color=col(e["tint"]))
-    particles(s, "Trail", ".", tm, quad(s, 0.28), pm, 48, 0.35, 0.0, one_shot=False, emitting=True, fixed_fps=None)
+    particles(s, "Trail", ".", tm, quad(s, 0.34), pm, 72, 0.42, 0.0, one_shot=False, emitting=True, fixed_fps=None)
     # Element-specific secondary trail.
     m, mesh = element_cards(s, e, e["burst"])
     if e["burst"] == "flame":
@@ -236,7 +245,9 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
     # Shock ring: water/fire/ice expand, void implodes.
     pts = [(0, 0.25), (0.35, 0.9), (1, 1.1)] if e["hit_ring"] == "expand" else [(0, 1.3), (0.6, 0.45), (1, 0.1)]
     pm = ppm(s, scale_curve=curve(s, [(x, y * k) for x, y in pts]))
-    particles(s, "Ring", ".", ring_mat(s, e), ring_mesh(s, 0.82), pm, 1, 0.4, basis=rot_x(80), aabb=(-3, -3, -3, 6, 6, 6))
+    particles(s, "Ring", ".", ring_mat(s, e), ring_mesh(s, 0.86), pm, 1, 0.4, basis=rot_x(10), aabb=(-3, -3, -3, 6, 6, 6))
+    pm = ppm(s, scale_curve=curve(s, [(x, y * k * 0.45) for x, y in pts]))
+    particles(s, "Shock", ".", ring_mat(s, e, 1.8), ring_mesh(s, 0.9), pm, 1, 0.22, basis=rot_x(80), aabb=(-2, -2, -2, 4, 4, 4))
     # Burst of the element's shape.
     m, mesh = element_cards(s, e, e["burst"])
     b = e["burst"]
@@ -275,7 +286,7 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
         pm = ppm(s, scale_curve=curve(s, [(0, 0.4), (0.3, 1.0), (1, 1.2)]))
         particles(s, "Distort", ".", dm, quad(s, 1.6 * k), pm, 1, 0.45, aabb=(-2, -2, -2, 4, 4, 4))
     light(s, "Light", ".", e["light"], 3.5 * k, 0.0)
-    for p, t in [("Flash", 0.0), ("Ring", 0.0), ("Sparks", 0.0), ("Burst", 0.02), ("Puffs", 0.05)] + ([("Distort", 0.0)] if DISTORT and b in ("swirl", "flame") else []):
+    for p, t in [("Flash", 0.0), ("Glint", 0.0), ("Shock", 0.0), ("Ring", 0.0), ("Sparks", 0.0), ("Burst", 0.02), ("Puffs", 0.05)] + ([("Distort", 0.0)] if DISTORT and b in ("swirl", "flame") else []):
         s.restart_at(p, t)
     s.value_keys("Light:light_energy", [0, 0.04, 0.5], [0.0, 3.5 * k, 0.0], [1, 0.4, 1])
     s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=1.0 + 0.5 * (extra_smoke > 0))
@@ -342,7 +353,7 @@ def build_item_pickup(path):
     particles(s, "Beams", ".", bm, quad(s, 0.06, 0.9), pm, 10, 0.45, 0.9)
     flash_layer(s, ".", e, size=0.8, life=0.2, energy=2.4, origin=(0, 0.6, 0))
     light(s, "Light", ".", e["light"], 2.5, 0.0, (0, 0.6, 0))
-    for p, t in [("Ring", 0.0), ("Beams", 0.0), ("Sparkles", 0.04), ("Flash", 0.08)]:
+    for p, t in [("Ring", 0.0), ("Beams", 0.0), ("Sparkles", 0.04), ("Flash", 0.08), ("Glint", 0.08)]:
         s.restart_at(p, t)
     s.value_keys("Light:light_energy", [0, 0.08, 0.6], [0.0, 2.5, 0.0], [1, 0.5, 1])
     s.write(path, "ItemPickup", "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=1.0)

@@ -9,6 +9,8 @@ Sixteen ready-to-use 3D effects for Godot 4, generated from one set of shared te
 
 ![Every preset at half speed](images/element_presets.gif)
 
+![Hit stages: Water, Fire, Void, Ice and the explosion at 30, 80, 150, 250 and 400 ms](images/element_hits_stages.png)
+
 ## Try it
 
 Open `demo/element_showcase.tscn` and press **F6**. A caster plays cast → flight → hit for each element against a dummy, then the four extras. Set `time_scale` on the root node to slow it down.
@@ -51,3 +53,12 @@ python3 tools/build_element_presets.py # writes every .tscn above
 Both scripts are deterministic and use only the Python standard library plus Pillow. Every texture is drawn procedurally; no third-party texture, mesh or effect file is used.
 
 `vfx_card.gdshaderinc` gained atlas frames (`frames_h/frames_v`), a gradient ramp (`use_ramp`, `ramp_tex`, `ramp_scale`) and an optional inner outline band. Defaults keep existing effects unchanged. `vfx_distort.gdshader` is included but off by default (`DISTORT = False`) so presets look the same in Compatibility, Mobile and Forward+.
+
+## 0.2.0 polish
+
+- Hits open on a round toon flash sphere plus a smaller star glint turned 45°, instead of a flat cross.
+- Hit rings lie almost flat on the ground and a small upright ring carries the silhouette; cast rings close in flat around the hand.
+- Flame cards keep their colour (`ramp_scale` 0.55, lower energy); fire hits and the explosion no longer clip to white.
+- Projectiles: core 0.17 → 0.22 m, softer glow, denser trail; the ice crystal keeps three colour bands.
+
+Ideas behind these changes, with links: [references.md](references.md).
