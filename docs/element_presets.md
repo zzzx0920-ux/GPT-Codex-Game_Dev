@@ -109,3 +109,14 @@ The original fire was a stack of toon spheres, and it read as lumps. It is now d
 ![flame_shape_mask channels](images/flame_shape_mask_channels.png)
 
 Sources: Simon Trümpler, [Stylized VFX in RiME](https://simonschreibt.de/gat/stylized-vfx-in-rime/); Raff Ribeiro, [Burning Room](https://raffribeiro.artstation.com/projects/eRWLmJ) (RGB-packed shape and distortion mask, LUT colour); embers after [Erik Forsström's campfire breakdown](https://80.lv/articles/creating-a-campfire-vfx-in-ue4). The guideline change behind this is in `docs/vfx_guidelines.md` §8: shape comes from textures, not from visible primitives.
+
+## Finished CC0 textures as the starting point
+
+From now on every texture starts from a finished texture that we are allowed to modify, not from scratch (see `docs/texture_production.md`). This pass:
+
+- **Fire**: the flame silhouette in `flame_shape_mask.png` comes from Kenney's `muzzle_05`, stretched upward and rebuilt with an interior gradient, distortion weight and erosion.
+- **Projectiles**: the sphere cores of Water, Fire and Void are now a toon disc (from Kenney `circle_05`) coloured by the element ramp, with a ring (from Kenney `circle_02`). Ice keeps its crystal mesh.
+- **Hits**: radial impact streaks from Raffaele Picca's CC0 `effect_2` under the flash.
+- **Electric slash**: `bolt_atlas.png` is rebuilt from Kenney's lightning sparks.
+
+Originals and licenses: `source_art/cc0_kenney`, `source_art/cc0_picster` (`source_art/README.md`). Derivation: `tools/cc0_textures.py`.
