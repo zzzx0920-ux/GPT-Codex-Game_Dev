@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="1_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="2_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="3_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="4_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="5_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_star_07_mask.png" id="6_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_ring_wave.gdshader" id="7_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="1_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="2_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="3_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_star_07_mask.png" id="5_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_ring_wave.gdshader" id="6_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="7_r"]
 [ext_resource type="Script" path="res://vfx/slash/slash_arc_mesh.gd" id="8_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/droplet_sdf.png" id="9_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/water_ramp.png" id="10_r"]
@@ -15,49 +15,43 @@
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/toon_smoke_atlas.png" id="13_r"]
 [ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="14_r"]
 
-[sub_resource type="Curve" id="Curve_curve1"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card1"]
+render_priority = 4
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("2_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 2.8
+shader_parameter/cut = 0.62
+shader_parameter/core_cut = 0.8
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.0
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+
+[sub_resource type="Curve" id="Curve_curve2"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_curvetex2"]
-curve = SubResource("Curve_curve1")
+[sub_resource type="CurveTexture" id="CurveTexture_curvetex3"]
+curve = SubResource("Curve_curve2")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm3"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm4"]
 gravity = Vector3(0, 0, 0)
-scale_curve = SubResource("CurveTexture_curvetex2")
+angle_min = -10.0
+angle_max = 10.0
+scale_curve = SubResource("CurveTexture_curvetex3")
+color = Color(0.6, 0.85, 1, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_toon4"]
-render_priority = 0
-shader = ExtResource("1_r")
-shader_parameter/color_light = Color(1, 1, 1, 1)
-shader_parameter/color_mid = Color(1, 1, 0.95, 1)
-shader_parameter/color_dark = Color(0.85, 0.97, 1, 1)
-shader_parameter/rim_color = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.35, 0.75, 1, 1)
-shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
-shader_parameter/band_light = 0.4
-shader_parameter/band_dark = -0.15
-shader_parameter/rim_threshold = 0.9
-shader_parameter/noise_tex = ExtResource("2_r")
-shader_parameter/noise_scale = 1.5
-shader_parameter/noise_speed = Vector2(0, -0.6)
-shader_parameter/use_particle_life = true
-shader_parameter/dissolve = 0.0
-shader_parameter/dissolve_start = 0.5
-shader_parameter/edge_width = 0.08
-shader_parameter/wobble = 0.0
-shader_parameter/tint_with_particle_color = false
-
-[sub_resource type="SphereMesh" id="SphereMesh_sphere5"]
-radius = 0.26
-height = 0.52
-radial_segments = 16
-rings = 8
+[sub_resource type="QuadMesh" id="QuadMesh_quad5"]
+size = Vector2(1.17, 1.17)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card6"]
 render_priority = 4
-shader = ExtResource("3_r")
-shader_parameter/mask_tex = ExtResource("4_r")
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("3_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 2.2399999999999998
 shader_parameter/cut = 0.5
@@ -89,8 +83,8 @@ size = Vector2(0.78, 0.78)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card11"]
 render_priority = 0
-shader = ExtResource("3_r")
-shader_parameter/mask_tex = ExtResource("5_r")
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("4_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 1.2
 shader_parameter/cut = 0.02
@@ -122,8 +116,8 @@ size = Vector2(2.34, 2.34)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card16"]
 render_priority = 0
-shader = ExtResource("3_r")
-shader_parameter/mask_tex = ExtResource("6_r")
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("5_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 1.6
 shader_parameter/cut = 0.02
@@ -168,8 +162,8 @@ scale_curve = SubResource("CurveTexture_curvetex22")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ring24"]
 render_priority = 1
-shader = ExtResource("7_r")
-shader_parameter/noise_tex = ExtResource("2_r")
+shader = ExtResource("6_r")
+shader_parameter/noise_tex = ExtResource("7_r")
 shader_parameter/edge_color = Color(0.9, 1, 1, 1)
 shader_parameter/body_color = Color(0.3, 0.7, 1, 1)
 shader_parameter/energy = 1.4
@@ -198,8 +192,8 @@ scale_curve = SubResource("CurveTexture_curvetex27")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ring29"]
 render_priority = 1
-shader = ExtResource("7_r")
-shader_parameter/noise_tex = ExtResource("2_r")
+shader = ExtResource("6_r")
+shader_parameter/noise_tex = ExtResource("7_r")
 shader_parameter/edge_color = Color(0.9, 1, 1, 1)
 shader_parameter/body_color = Color(0.3, 0.7, 1, 1)
 shader_parameter/energy = 1.8
@@ -217,7 +211,7 @@ rings = 2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card31"]
 render_priority = 2
-shader = ExtResource("3_r")
+shader = ExtResource("1_r")
 shader_parameter/mask_tex = ExtResource("9_r")
 shader_parameter/facing = 1
 shader_parameter/energy = 1.6
@@ -250,7 +244,7 @@ color = Color(1, 1, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card34"]
 render_priority = 3
-shader = ExtResource("3_r")
+shader = ExtResource("1_r")
 shader_parameter/mask_tex = ExtResource("11_r")
 shader_parameter/facing = 1
 shader_parameter/energy = 2.4
@@ -507,7 +501,7 @@ _data = {
 script = ExtResource("14_r")
 
 [node name="Flash" type="GPUParticles3D" parent="."]
-material_override = SubResource("ShaderMaterial_toon4")
+material_override = SubResource("ShaderMaterial_card1")
 cast_shadow = 0
 emitting = false
 amount = 1
@@ -515,8 +509,8 @@ lifetime = 0.128
 one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-1.5, -1.5, -1.5, 3, 3, 3)
-process_material = SubResource("ParticleProcessMaterial_ppm3")
-draw_pass_1 = SubResource("SphereMesh_sphere5")
+process_material = SubResource("ParticleProcessMaterial_ppm4")
+draw_pass_1 = SubResource("QuadMesh_quad5")
 
 [node name="Glint" type="GPUParticles3D" parent="."]
 material_override = SubResource("ShaderMaterial_card6")

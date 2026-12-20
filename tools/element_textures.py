@@ -9,6 +9,7 @@ one channel. Colour always comes from a ramp.
   droplet_sdf.png      tear drop pointing up (+Y = travel direction), for water splashes
   bolt_atlas.png       2x2 jagged lightning bolts (SDF), for the electric slash
   burst_sdf.png        uneven 12-spike comic starburst, for hit glints
+  flame_shape_mask.png RGB-packed flame for vfx_flame: R shape gradient, G distortion weight, B erosion
   frost_noise.png      tiling crystalline noise (sharp facets) for ice
   ripple_noise.png     tiling stretched wave noise for water flow
   <element>_ramp.png   water, fire, void, ice, electric, smoke, pickup
@@ -132,6 +133,28 @@ bl = np.zeros((512, 512))
 for k in range(4):
     bl[(k // 2) * 256:(k // 2 + 1) * 256, (k % 2) * 256:(k % 2 + 1) * 256] = bolt(k + 40)
 save_gray(bl, 'bolt_atlas.png')
+
+# ---- flame shape mask (256x512, channel-packed) for vfx_flame.gdshader, the RiME-style fire:
+#   R = flame silhouette with an interior gradient (hot low and centred, 0.5 = edge)
+#   G = how much the panning noise may push the UVs (0 at the base -> 1 at the tip)
+#   B = tiling erosion noise (where holes open first)
+W, H = 256, 512
+fy, fx = (np.mgrid[0:H, 0:W] + 0.5)
+u = fx / W; v = 1 - fy / H                          # v: 0 bottom, 1 top
+mask = ((u - 0.5) / 0.3) ** 2 + ((v - 0.2) / 0.17) ** 2 < 1        # round base
+body_half = 0.29 * np.clip(1 - (v - 0.2) / 0.72, 0, 1) ** 1.35      # tapering tongue
+mask |= (np.abs(u - 0.5 - 0.05 * np.sin(v * 7.0) * v) < body_half) & (v > 0.15)
+for cx, top, w in [(0.33, 0.62, 0.11), (0.67, 0.7, 0.1)]:              # two side licks
+    t = np.clip((v - 0.18) / (top - 0.18), 0, 1)
+    mask |= (np.abs(u - (cx + (0.5 - cx) * 0.35 * t ** 2)) < w * (1 - t) ** 1.2 + 0.002) & (v > 0.16) & (v < top)
+shape = shape_gradient(mask, 10, power=0.55)
+heat = np.clip(1.2 - v * 0.7 - np.abs(u - 0.5) * 0.6, 0, 1)
+shape = np.where(mask, 0.5 + (shape - 0.5) * heat, shape)
+distort_w = np.clip((v - 0.12) / 0.8, 0, 1) ** 1.4
+erosion = tiling_noise(256, 1.4, 515)
+erosion = np.tile(erosion, (2, 1))
+rgb = np.stack([shape, distort_w, erosion], -1)
+Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB').save(f'{out}/flame_shape_mask.png')
 
 # ---- impact burst: uneven comic starburst (12 spikes, alternating long/short), for hit glints
 n = 256

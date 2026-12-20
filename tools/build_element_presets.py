@@ -152,12 +152,11 @@ def light(s, name, parent, color, rng=3.0, energy=0.0, origin=(0, 0, 0)):
 
 
 def flash_layer(s, parent, e, size=0.9, life=0.16, energy=2.6, origin=(0, 0, 0)):
-    # Round first frame: a bright toon sphere that pops and shrinks...
-    base = e.get("core", (e["tint"], e["tint"]))
-    core = dict(e, core=((1, 1, 1), (1, 1, 0.95), base[0], (1, 1, 1), base[1]))
-    pm = ppm(s, scale_curve=curve(s, [(0, 0.5), (0.2, 1.0), (1, 0.0)]))
-    particles(s, "Flash", parent, toon_mat(s, core, dissolve_start=0.5, tint=False, rim=0.9), sphere(s, 0.2 * size, segs=16), pm, 1, life * 0.8,
-              origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
+    # Round first frame from a texture, not a primitive: the flare SDF (round core + rays,
+    # interior gradient) cut high so only a hot disc with short rays shows, popping and shrinking.
+    m = card_mat(s, "flare_sdf.png", energy=energy, cut=0.62, core=0.8, prio=4)
+    pm = ppm(s, angle_min=-10.0, angle_max=10.0, scale_curve=curve(s, [(0, 0.6), (0.2, 1.0), (1, 0.0)]), color=col(e["tint"]))
+    particles(s, "Flash", parent, m, quad(s, size * 0.9), pm, 1, life * 0.8, origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
     # ...with a smaller star glint turned 45 degrees so it does not read as a cross.
     m = card_mat(s, "burst_sdf.png", energy=energy * 0.8, cut=0.5, core=0.8, prio=4)
     pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_curve=curve(s, [(0, 0.2), (0.3, 1.0), (1, 0.0)]), color=col(e["tint"]))
@@ -325,32 +324,35 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
 
 
 # ------------------------------------------------------------------ looping fire (vfx/fire/fire.tscn)
+def flame_mat(s, ramp="fire_ramp.png", seed=0.0, cut=0.5, ramp_scale=1.0, energy=1.3, distort=0.16, erosion=0.35, bands=4, prio=1):
+    return s.sub("ShaderMaterial", {"render_priority": prio, "shader": s.ext_res("Shader", SH + "vfx_flame.gdshader"),
+                                    "shader_parameter/shape_tex": s.ext_res("Texture2D", T + "flame_shape_mask.png"),
+                                    "shader_parameter/noise_tex": s.ext_res("Texture2D", T + "perlin_noise.png"),
+                                    "shader_parameter/ramp_tex": s.ext_res("Texture2D", T + ramp),
+                                    "shader_parameter/seed": seed, "shader_parameter/cut": cut, "shader_parameter/ramp_scale": ramp_scale,
+                                    "shader_parameter/energy": energy, "shader_parameter/distort": distort, "shader_parameter/erosion": erosion,
+                                    "shader_parameter/bands": bands}, "flame")
+
+
+def flame_card(s, name, mat, w, h, origin=(0, 0, 0), z=0.0):
+    mesh = s.sub("QuadMesh", {"size": f"Vector2({w:g}, {h:g})", "center_offset": f"Vector3(0, {h / 2:g}, {z:g})"}, "flamequad")
+    s.node(name, "MeshInstance3D", ".", {"transform": xform(None, origin), "cast_shadow": 0, "mesh": mesh, "material_override": mat,
+                                          "custom_aabb": f"AABB({-w:g}, 0, {-w:g}, {2 * w:g}, {h * 1.3:g}, {2 * w:g})"})
+
+
 def build_fire(path):
-    """Campfire-style loop in four layers: toon blobs for mass, gradient-mapped flame
-    tongues with noise breakup, flickering embers and a soft base glow. Preprocessed so
-    it is already burning on the first frame. Layering follows Charles Boury's and
-    Erik Forsstrom's fire breakdowns (see docs/references.md)."""
+    """Texture-driven loop, no primitive blobs: three upright flame cards (back, main,
+    hot core) drawn by vfx_flame.gdshader from one channel-packed texture with panning
+    noise distortion and a banded ramp (the RiME approach), plus flickering embers, a
+    soft base glow and a light. See docs/texture_production.md."""
     s = Scene()
-    e = ELEMENTS["fire"]
-    # 1. Mass: the original rising toon spheres, a little smaller and denser.
-    # Burn edge is a hot orange instead of a dark rim, so dissolving blobs read as flame, not soot.
-    blob = toon_mat(s, dict(e, core=((1, 1, 0.92), (1, 0.82, 0.6), (0.9, 0.55, 0.45), (1, 1, 0.9), (1, 0.62, 0.22))),
-                    dissolve_start=0.55, wobble=0.12, noise_speed=(0, -0.6), noise_scale=1.2, rim=0.8)
-    pm = ppm(s, emission_shape=1, emission_sphere_radius=0.12, direction=(0, 1, 0), spread=15.0, initial_velocity_min=0.5, initial_velocity_max=0.8,
-             gravity=(0, 0.5, 0), damping_min=0.2, damping_max=0.4, scale_min=0.3, scale_max=0.46,
-             scale_curve=curve(s, [(0, 0.6), (0.25, 1.0), (1, 0.35)]),
-             color_ramp=grad(s, [(0, (1, 0.95, 0.55)), (0.35, (1, 0.6, 0.15)), (0.75, (0.95, 0.25, 0.12)), (1, (0.6, 0.1, 0.12))]))
-    particles(s, "Blobs", ".", blob, sphere(s, 0.5, segs=16), pm, 40, 1.1, 0.0, one_shot=False, emitting=True, preprocess=1.1,
-              aabb=(-1, -0.5, -1, 2, 3, 2))
-    # 2. Tongues: flame cards over the blobs, colour from the fire ramp, ragged erosion.
-    fm = card_mat(s, "flame_atlas.png", energy=1.0, cut=0.5, core=0.97, ramp=e["ramp"], frames=(2, 2), erode=0.75, prio=2, ramp_scale=0.8,
-                  breakup=0.3, breakup_scale=0.8)
-    pm = ppm(s, emission_shape=1, emission_sphere_radius=0.14, direction=(0, 1, 0), spread=10.0, initial_velocity_min=0.6, initial_velocity_max=1.0,
-             gravity=(0, 0.8, 0), anim_offset_max=1.0, angle_min=-12.0, angle_max=12.0, scale_min=0.8, scale_max=1.2,
-             scale_curve=curve(s, [(0, 0.5), (0.3, 1.0), (1, 0.4)]), color=col((1, 1, 1)))
-    particles(s, "Tongues", ".", fm, quad(s, 0.6, 0.85), pm, 12, 0.7, 0.0, one_shot=False, emitting=True, preprocess=0.7,
-              origin=(0, 0.42, 0), aabb=(-1, -0.5, -1, 2, 3, 2))
-    # 3. Embers: tiny sparks that rise, drift and flicker (alternating bright/dim ramp keys).
+    # Back flame: wider, cooler (lower ramp_scale), out of step with the main one.
+    flame_card(s, "FlameBack", flame_mat(s, seed=3.1, ramp_scale=0.7, energy=1.1, distort=0.2, erosion=0.4, prio=0), 1.0, 1.35, z=-0.02)
+    # Main flame.
+    flame_card(s, "Flame", flame_mat(s, seed=0.0, ramp_scale=1.0, energy=1.3, prio=1), 0.8, 1.15)
+    # Hot core: a higher cut leaves only the inner, brightest part of the same texture.
+    flame_card(s, "Core", flame_mat(s, seed=7.3, cut=0.66, ramp_scale=1.6, energy=1.5, distort=0.12, erosion=0.2, prio=2), 0.6, 0.75, z=0.02)
+    # Embers: tiny sparks that rise, drift and flicker (alternating bright/dim ramp keys).
     em = card_mat(s, "spark_sdf.png", facing=1, energy=2.2, cut=0.5, core=0.8, prio=3)
     pm = ppm(s, particle_flag_align_y=True, emission_shape=1, emission_sphere_radius=0.2, direction=(0, 1, 0), spread=25.0,
              initial_velocity_min=0.8, initial_velocity_max=1.8, gravity=(0, 0.6, 0), damping_min=0.3, damping_max=0.6,
@@ -359,12 +361,12 @@ def build_fire(path):
              color_ramp=grad(s, [(0, (1, 0.95, 0.6)), (0.15, (1, 0.6, 0.2)), (0.3, (1, 0.9, 0.5)), (0.45, (0.9, 0.35, 0.1)),
                                  (0.6, (1, 0.75, 0.3)), (0.8, (0.7, 0.2, 0.08)), (1, (0.4, 0.08, 0.05))]))
     particles(s, "Embers", ".", em, quad(s, 0.03, 0.1), pm, 16, 1.4, 0.0, one_shot=False, emitting=True, preprocess=1.4,
-              origin=(0, 0.25, 0), aabb=(-1.5, -0.5, -1.5, 3, 4, 3))
-    # 4. Soft base glow (CC0 Kenney circle) so the fire lights its surroundings.
-    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.9, cut=0.02, core=1.0, prio=0, soft=True)
+              origin=(0, 0.35, 0), aabb=(-1.5, -0.5, -1.5, 3, 4, 3))
+    # Soft base glow (CC0 Kenney circle) so the fire lights its surroundings.
+    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.8, cut=0.02, core=1.0, prio=0, soft=True)
     pm = ppm(s, scale_min=0.9, scale_max=1.1, color=col((1, 0.55, 0.2)))
-    particles(s, "Glow", ".", gm, quad(s, 1.6), pm, 2, 0.5, 0.0, one_shot=False, emitting=True, preprocess=0.5, local=True,
-              origin=(0, 0.35, 0), aabb=(-1, -1, -1, 2, 2, 2))
+    particles(s, "Glow", ".", gm, quad(s, 1.8), pm, 2, 0.5, 0.0, one_shot=False, emitting=True, preprocess=0.5, local=True,
+              origin=(0, 0.4, 0), aabb=(-1, -1, -1, 2, 2, 2))
     light(s, "Light", ".", (1.0, 0.6, 0.25), 3.0, 1.2, (0, 0.5, 0))
     s.write(path, "Fire", "Node3D", {})
 

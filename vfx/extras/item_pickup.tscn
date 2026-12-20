@@ -7,11 +7,10 @@
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="5_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/pickup_ramp.png" id="6_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_sdf.png" id="7_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="8_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="9_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="10_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_star_07_mask.png" id="11_r"]
-[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="12_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="8_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="9_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_star_07_mask.png" id="10_r"]
+[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="11_r"]
 
 [sub_resource type="Curve" id="Curve_curve1"]
 max_value = 1.6
@@ -131,49 +130,43 @@ color = Color(1, 1, 1, 1)
 [sub_resource type="QuadMesh" id="QuadMesh_quad13"]
 size = Vector2(0.06, 0.9)
 
-[sub_resource type="Curve" id="Curve_curve14"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card14"]
+render_priority = 4
+shader = ExtResource("4_r")
+shader_parameter/mask_tex = ExtResource("5_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 2.4
+shader_parameter/cut = 0.62
+shader_parameter/core_cut = 0.8
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.0
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+
+[sub_resource type="Curve" id="Curve_curve15"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_curvetex15"]
-curve = SubResource("Curve_curve14")
+[sub_resource type="CurveTexture" id="CurveTexture_curvetex16"]
+curve = SubResource("Curve_curve15")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm16"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm17"]
 gravity = Vector3(0, 0, 0)
-scale_curve = SubResource("CurveTexture_curvetex15")
+angle_min = -10.0
+angle_max = 10.0
+scale_curve = SubResource("CurveTexture_curvetex16")
+color = Color(1, 0.85, 0.4, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_toon17"]
-render_priority = 0
-shader = ExtResource("8_r")
-shader_parameter/color_light = Color(1, 1, 1, 1)
-shader_parameter/color_mid = Color(1, 1, 0.95, 1)
-shader_parameter/color_dark = Color(1, 0.85, 0.4, 1)
-shader_parameter/rim_color = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(1, 0.85, 0.4, 1)
-shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
-shader_parameter/band_light = 0.4
-shader_parameter/band_dark = -0.15
-shader_parameter/rim_threshold = 0.9
-shader_parameter/noise_tex = ExtResource("2_r")
-shader_parameter/noise_scale = 1.5
-shader_parameter/noise_speed = Vector2(0, -0.6)
-shader_parameter/use_particle_life = true
-shader_parameter/dissolve = 0.0
-shader_parameter/dissolve_start = 0.5
-shader_parameter/edge_width = 0.08
-shader_parameter/wobble = 0.0
-shader_parameter/tint_with_particle_color = false
-
-[sub_resource type="SphereMesh" id="SphereMesh_sphere18"]
-radius = 0.16000000000000003
-height = 0.32000000000000006
-radial_segments = 16
-rings = 8
+[sub_resource type="QuadMesh" id="QuadMesh_quad18"]
+size = Vector2(0.72, 0.72)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card19"]
 render_priority = 4
 shader = ExtResource("4_r")
-shader_parameter/mask_tex = ExtResource("9_r")
+shader_parameter/mask_tex = ExtResource("8_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 1.92
 shader_parameter/cut = 0.5
@@ -206,7 +199,7 @@ size = Vector2(0.48, 0.48)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card24"]
 render_priority = 0
 shader = ExtResource("4_r")
-shader_parameter/mask_tex = ExtResource("10_r")
+shader_parameter/mask_tex = ExtResource("9_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 1.2
 shader_parameter/cut = 0.02
@@ -239,7 +232,7 @@ size = Vector2(1.44, 1.44)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card29"]
 render_priority = 0
 shader = ExtResource("4_r")
-shader_parameter/mask_tex = ExtResource("11_r")
+shader_parameter/mask_tex = ExtResource("10_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 1.6
 shader_parameter/cut = 0.02
@@ -390,7 +383,7 @@ _data = {
 }
 
 [node name="ItemPickup" type="Node3D"]
-script = ExtResource("12_r")
+script = ExtResource("11_r")
 
 [node name="Ring" type="GPUParticles3D" parent="."]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.03, 0)
@@ -431,7 +424,7 @@ draw_pass_1 = SubResource("QuadMesh_quad13")
 
 [node name="Flash" type="GPUParticles3D" parent="."]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.6, 0)
-material_override = SubResource("ShaderMaterial_toon17")
+material_override = SubResource("ShaderMaterial_card14")
 cast_shadow = 0
 emitting = false
 amount = 1
@@ -439,8 +432,8 @@ lifetime = 0.16000000000000003
 one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-1.5, -1.5, -1.5, 3, 3, 3)
-process_material = SubResource("ParticleProcessMaterial_ppm16")
-draw_pass_1 = SubResource("SphereMesh_sphere18")
+process_material = SubResource("ParticleProcessMaterial_ppm17")
+draw_pass_1 = SubResource("QuadMesh_quad18")
 
 [node name="Glint" type="GPUParticles3D" parent="."]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.6, 0)
