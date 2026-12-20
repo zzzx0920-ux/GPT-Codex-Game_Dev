@@ -7,9 +7,7 @@ one channel. Colour always comes from a ramp.
   flame_atlas.png      2x2 hand-drawn-style flame tongues (SDF), for fire cards
   swirl_sdf.png        three-arm spiral, for void / cast swirls
   droplet_sdf.png      tear drop pointing up (+Y = travel direction), for water splashes
-  bolt_atlas.png       2x2 jagged lightning bolts (SDF), for the electric slash
   burst_sdf.png        uneven 12-spike comic starburst, for hit glints
-  flame_shape_mask.png RGB-packed flame for vfx_flame: R shape gradient, G distortion weight, B erosion
   frost_noise.png      tiling crystalline noise (sharp facets) for ice
   ripple_noise.png     tiling stretched wave noise for water flow
   <element>_ramp.png   water, fire, void, ice, electric, smoke, pickup
@@ -105,56 +103,9 @@ drop = big_mask(lambda d, N: (d.ellipse([N * 0.3, N * 0.45, N * 0.7, N * 0.85], 
                               d.polygon([(N * 0.31, N * 0.6), (N * 0.5, N * 0.08), (N * 0.69, N * 0.6)], fill=255)))
 save_gray(shape_gradient(drop, 8, power=0.6), 'droplet_sdf.png')
 
-# ---- lightning bolts: midpoint displacement polylines with branches, thick core
-def bolt(seed, n=256):
-    r = np.random.default_rng(seed)
-    def subdivide(pts, disp, depth):
-        if depth == 0:
-            return pts
-        out_pts = [pts[0]]
-        for a, b in zip(pts, pts[1:]):
-            mid = (a + b) / 2
-            d = b - a
-            perp = np.array([-d[1], d[0]]) / (np.linalg.norm(d) + 1e-9)
-            out_pts += [mid + perp * r.normal(0, disp), b]
-        return subdivide(np.array(out_pts), disp * 0.55, depth - 1)
-    img = Image.new('L', (n * 4, n * 4), 0); d = ImageDraw.Draw(img)
-    main = subdivide(np.array([[0.5, 0.02], [0.5, 0.98]]) * n * 4, n * 4 * 0.12, 6)
-    d.line([tuple(p) for p in main], fill=255, width=int(n * 4 * 0.035), joint='curve')
-    for _ in range(r.integers(2, 4)):
-        i = r.integers(10, len(main) - 15)
-        start = main[i]; dirv = np.array([r.choice([-1, 1]) * r.uniform(0.3, 0.6), r.uniform(0.2, 0.5)]) * n * 4
-        br = subdivide(np.array([start, start + dirv * 0.6]), n * 4 * 0.05, 4)
-        d.line([tuple(p) for p in br], fill=255, width=int(n * 4 * 0.018), joint='curve')
-    m = np.array(img.resize((n, n), Image.LANCZOS)) > 100
-    return shape_gradient(m, n * 0.03, power=0.5)
 
-bl = np.zeros((512, 512))
-for k in range(4):
-    bl[(k // 2) * 256:(k // 2 + 1) * 256, (k % 2) * 256:(k % 2 + 1) * 256] = bolt(k + 40)
-save_gray(bl, 'bolt_atlas.png')
 
-# ---- flame shape mask (256x512, channel-packed) for vfx_flame.gdshader, the RiME-style fire:
-#   R = flame silhouette with an interior gradient (hot low and centred, 0.5 = edge)
-#   G = how much the panning noise may push the UVs (0 at the base -> 1 at the tip)
-#   B = tiling erosion noise (where holes open first)
-W, H = 256, 512
-fy, fx = (np.mgrid[0:H, 0:W] + 0.5)
-u = fx / W; v = 1 - fy / H                          # v: 0 bottom, 1 top
-mask = ((u - 0.5) / 0.3) ** 2 + ((v - 0.2) / 0.17) ** 2 < 1        # round base
-body_half = 0.29 * np.clip(1 - (v - 0.2) / 0.72, 0, 1) ** 1.35      # tapering tongue
-mask |= (np.abs(u - 0.5 - 0.05 * np.sin(v * 7.0) * v) < body_half) & (v > 0.15)
-for cx, top, w in [(0.33, 0.62, 0.11), (0.67, 0.7, 0.1)]:              # two side licks
-    t = np.clip((v - 0.18) / (top - 0.18), 0, 1)
-    mask |= (np.abs(u - (cx + (0.5 - cx) * 0.35 * t ** 2)) < w * (1 - t) ** 1.2 + 0.002) & (v > 0.16) & (v < top)
-shape = shape_gradient(mask, 10, power=0.55)
-heat = np.clip(1.2 - v * 0.7 - np.abs(u - 0.5) * 0.6, 0, 1)
-shape = np.where(mask, 0.5 + (shape - 0.5) * heat, shape)
-distort_w = np.clip((v - 0.12) / 0.8, 0, 1) ** 1.4
-erosion = tiling_noise(256, 1.4, 515)
-erosion = np.tile(erosion, (2, 1))
-rgb = np.stack([shape, distort_w, erosion], -1)
-Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB').save(f'{out}/flame_shape_mask.png')
+# flame_shape_mask.png and bolt_atlas.png are derived from finished CC0 textures by tools/cc0_textures.py
 
 # ---- impact burst: uneven comic starburst (12 spikes, alternating long/short), for hit glints
 n = 256
