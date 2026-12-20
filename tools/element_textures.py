@@ -1,12 +1,14 @@
 """Element textures for the cast / flight / hit presets, made in code (MIT, no outside art).
 
-All shape textures are distance fields (0.5 = edge, rising inside), so the shaders cut
-shape + outline + erosion from one channel. Colour always comes from a ramp.
+All shape textures are distance fields with an interior gradient (0.5 = edge, rising to
+1.0 at the thickest point), so the shaders cut shape + outline + erosion + hot core from
+one channel. Colour always comes from a ramp.
 
   flame_atlas.png      2x2 hand-drawn-style flame tongues (SDF), for fire cards
   swirl_sdf.png        three-arm spiral, for void / cast swirls
   droplet_sdf.png      tear drop pointing up (+Y = travel direction), for water splashes
   bolt_atlas.png       2x2 jagged lightning bolts (SDF), for the electric slash
+  burst_sdf.png        uneven 12-spike comic starburst, for hit glints
   frost_noise.png      tiling crystalline noise (sharp facets) for ice
   ripple_noise.png     tiling stretched wave noise for water flow
   <element>_ramp.png   water, fire, void, ice, electric, smoke, pickup
@@ -26,6 +28,18 @@ def sdf_from_mask(mask, spread):
     inside = ndimage.distance_transform_edt(mask)
     outside = ndimage.distance_transform_edt(~mask)
     return np.clip(0.5 + (inside - outside) / (2.0 * spread), 0, 1)
+
+
+def shape_gradient(mask, spread, power=0.7, detail=None, detail_amount=0.0):
+    """0.5 at the edge like an SDF, but the inside keeps rising to 1.0 at the thickest
+    point instead of saturating after `spread` pixels. Cut = size, core_cut = hot core,
+    erosion eats from the rim inward. `detail` (0..1 noise) breaks the interior up."""
+    inside = ndimage.distance_transform_edt(mask)
+    outside = ndimage.distance_transform_edt(~mask)
+    inner = (inside / max(inside.max(), 1e-6)) ** power
+    if detail is not None:
+        inner = np.clip(inner - detail_amount * (1 - detail) * (1 - inner) * 2.0, 0, 1)
+    return np.where(mask, 0.5 + 0.5 * inner, np.clip(0.5 - outside / (2.0 * spread), 0, 0.5))
 
 
 def save_gray(a, name):
@@ -64,7 +78,11 @@ def flame(seed, n=256):
         center = cx + bend * t ** 2
         half = 0.2 * (1 - t) ** 1.1 + 0.004
         mask |= (np.abs(x - center) < half) & (y > 0.15) & (y < top)
-    return sdf_from_mask(mask, n * 0.03)
+    noise = tiling_noise(n, 1.6, seed + 300)
+    g = shape_gradient(mask, n * 0.03, power=0.6, detail=noise, detail_amount=0.35)
+    # Hotter low and in the middle, cooler at the tips: tips erode first, base stays.
+    heat = np.clip(1.15 - y * 0.55, 0, 1)
+    return np.where(mask, 0.5 + (g - 0.5) * heat, g)
 
 fl = np.zeros((512, 512))
 for k in range(4):
@@ -79,12 +97,12 @@ arms = 3
 phase = (ang * arms / (2 * np.pi) - rad * 1.4) % 1.0
 width = 0.22 * (1 - rad) + 0.02
 swirl = ((np.abs(phase - 0.5) < width) & (rad < 0.95) & (rad > 0.08)) | (rad < 0.14)
-save_gray(sdf_from_mask(swirl, n * 0.025), 'swirl_sdf.png')
+save_gray(shape_gradient(swirl, n * 0.025, power=0.8), 'swirl_sdf.png')
 
 # ---- droplet: tear drop pointing up
 drop = big_mask(lambda d, N: (d.ellipse([N * 0.3, N * 0.45, N * 0.7, N * 0.85], fill=255),
                               d.polygon([(N * 0.31, N * 0.6), (N * 0.5, N * 0.08), (N * 0.69, N * 0.6)], fill=255)))
-save_gray(sdf_from_mask(drop, 8), 'droplet_sdf.png')
+save_gray(shape_gradient(drop, 8, power=0.6), 'droplet_sdf.png')
 
 # ---- lightning bolts: midpoint displacement polylines with branches, thick core
 def bolt(seed, n=256):
@@ -108,12 +126,25 @@ def bolt(seed, n=256):
         br = subdivide(np.array([start, start + dirv * 0.6]), n * 4 * 0.05, 4)
         d.line([tuple(p) for p in br], fill=255, width=int(n * 4 * 0.018), joint='curve')
     m = np.array(img.resize((n, n), Image.LANCZOS)) > 100
-    return sdf_from_mask(m, n * 0.03)
+    return shape_gradient(m, n * 0.03, power=0.5)
 
 bl = np.zeros((512, 512))
 for k in range(4):
     bl[(k // 2) * 256:(k // 2 + 1) * 256, (k % 2) * 256:(k % 2 + 1) * 256] = bolt(k + 40)
 save_gray(bl, 'bolt_atlas.png')
+
+# ---- impact burst: uneven comic starburst (12 spikes, alternating long/short), for hit glints
+n = 256
+yy, xx = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1
+rad = np.sqrt(xx ** 2 + yy ** 2); ang = np.arctan2(yy, xx)
+spikes = 12
+lengths = np.where(np.arange(spikes) % 2 == 0, 0.95, 0.62) * np.random.default_rng(91).uniform(0.85, 1.0, spikes)
+k = (ang / (2 * np.pi) * spikes) % spikes
+i0 = np.floor(k).astype(int) % spikes; f = k - np.floor(k)
+tri = 1 - np.abs(f - 0.5) * 2                     # 0 between spikes, 1 at the spike
+reach = 0.3 + (lengths[i0] - 0.3) * tri ** 2.2
+burst = rad < reach
+save_gray(shape_gradient(burst, 6, power=0.55), 'burst_sdf.png')
 
 # ---- frost noise: faceted (sharp cellular) tiling noise
 m = 256; cells = 22

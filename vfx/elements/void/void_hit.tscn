@@ -3,16 +3,17 @@
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="1_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="2_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="3_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="4_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_ring_wave.gdshader" id="5_r"]
 [ext_resource type="Script" path="res://vfx/slash/slash_arc_mesh.gd" id="6_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card_mix.gdshader" id="7_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/swirl_sdf.png" id="8_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/void_ramp.png" id="9_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_sdf.png" id="10_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_smoke.gdshader" id="11_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/toon_smoke_atlas.png" id="12_r"]
-[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="13_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cell_noise.png" id="9_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/void_ramp.png" id="10_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_sdf.png" id="11_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_smoke.gdshader" id="12_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/toon_smoke_atlas.png" id="13_r"]
+[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="14_r"]
 
 [sub_resource type="Curve" id="Curve_curve1"]
 _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -60,7 +61,7 @@ shader_parameter/mask_tex = ExtResource("4_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 2.2399999999999998
 shader_parameter/cut = 0.5
-shader_parameter/core_cut = 0.7
+shader_parameter/core_cut = 0.8
 shader_parameter/core_color = Color(1, 1, 0.95, 1)
 shader_parameter/stretch = 1.0
 shader_parameter/erode = 0.0
@@ -78,8 +79,8 @@ curve = SubResource("Curve_curve7")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm9"]
 gravity = Vector3(0, 0, 0)
-angle_min = 35.0
-angle_max = 55.0
+angle_min = -180.0
+angle_max = 180.0
 scale_curve = SubResource("CurveTexture_curvetex8")
 color = Color(0.75, 0.4, 1, 1)
 
@@ -162,9 +163,12 @@ shader_parameter/frames_h = 1
 shader_parameter/frames_v = 1
 shader_parameter/outline_width = 0.05
 shader_parameter/outline_color = Color(0.02, 0, 0.05, 1)
+shader_parameter/breakup = 0.25
+shader_parameter/breakup_scale = 1.0
+shader_parameter/breakup_tex = ExtResource("9_r")
 shader_parameter/use_ramp = true
 shader_parameter/ramp_scale = 0.9
-shader_parameter/ramp_tex = ExtResource("9_r")
+shader_parameter/ramp_tex = ExtResource("10_r")
 
 [sub_resource type="QuadMesh" id="QuadMesh_quad22"]
 size = Vector2(0.5, 0.5)
@@ -192,7 +196,7 @@ color = Color(1, 1, 1, 1)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card26"]
 render_priority = 3
 shader = ExtResource("3_r")
-shader_parameter/mask_tex = ExtResource("10_r")
+shader_parameter/mask_tex = ExtResource("11_r")
 shader_parameter/facing = 1
 shader_parameter/energy = 2.4
 shader_parameter/cut = 0.5
@@ -206,7 +210,7 @@ shader_parameter/outline_width = 0.0
 shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
 shader_parameter/use_ramp = true
 shader_parameter/ramp_scale = 0.9
-shader_parameter/ramp_tex = ExtResource("9_r")
+shader_parameter/ramp_tex = ExtResource("10_r")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm27"]
 gravity = Vector3(0, -4, 0)
@@ -251,9 +255,9 @@ scale_curve = SubResource("CurveTexture_curvetex30")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke32"]
 render_priority = 0
-shader = ExtResource("11_r")
-shader_parameter/atlas_tex = ExtResource("12_r")
-shader_parameter/ramp_tex = ExtResource("9_r")
+shader = ExtResource("12_r")
+shader_parameter/atlas_tex = ExtResource("13_r")
+shader_parameter/ramp_tex = ExtResource("10_r")
 shader_parameter/frames_h = 2
 shader_parameter/frames_v = 2
 shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.5)
@@ -387,7 +391,7 @@ _data = {
 }
 
 [node name="VoidHit" type="Node3D"]
-script = ExtResource("13_r")
+script = ExtResource("14_r")
 
 [node name="Flash" type="GPUParticles3D" parent="."]
 material_override = SubResource("ShaderMaterial_toon4")

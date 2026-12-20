@@ -120,8 +120,11 @@ shader_parameter/frames_h = 2
 shader_parameter/frames_v = 2
 shader_parameter/outline_width = 0.0
 shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+shader_parameter/breakup = 0.3
+shader_parameter/breakup_scale = 0.8
+shader_parameter/breakup_tex = ExtResource("2_r")
 shader_parameter/use_ramp = true
-shader_parameter/ramp_scale = 0.55
+shader_parameter/ramp_scale = 0.75
 shader_parameter/ramp_tex = ExtResource("6_r")
 
 [sub_resource type="QuadMesh" id="QuadMesh_quad12"]

@@ -2,14 +2,15 @@
 
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card_mix.gdshader" id="1_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/swirl_sdf.png" id="2_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/void_ramp.png" id="3_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_ring_wave.gdshader" id="4_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="5_r"]
-[ext_resource type="Script" path="res://vfx/slash/slash_arc_mesh.gd" id="6_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="7_r"]
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="8_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="9_r"]
-[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="10_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cell_noise.png" id="3_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/void_ramp.png" id="4_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_ring_wave.gdshader" id="5_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="6_r"]
+[ext_resource type="Script" path="res://vfx/slash/slash_arc_mesh.gd" id="7_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="8_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="9_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="10_r"]
+[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="11_r"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card1"]
 render_priority = 2
@@ -26,9 +27,12 @@ shader_parameter/frames_h = 1
 shader_parameter/frames_v = 1
 shader_parameter/outline_width = 0.05
 shader_parameter/outline_color = Color(0.02, 0, 0.05, 1)
+shader_parameter/breakup = 0.25
+shader_parameter/breakup_scale = 1.0
+shader_parameter/breakup_tex = ExtResource("3_r")
 shader_parameter/use_ramp = true
 shader_parameter/ramp_scale = 0.9
-shader_parameter/ramp_tex = ExtResource("3_r")
+shader_parameter/ramp_tex = ExtResource("4_r")
 
 [sub_resource type="QuadMesh" id="QuadMesh_quad2"]
 size = Vector2(0.5, 0.5)
@@ -68,15 +72,15 @@ scale_curve = SubResource("CurveTexture_curvetex7")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ring9"]
 render_priority = 1
-shader = ExtResource("4_r")
-shader_parameter/noise_tex = ExtResource("5_r")
+shader = ExtResource("5_r")
+shader_parameter/noise_tex = ExtResource("6_r")
 shader_parameter/edge_color = Color(1, 0.6, 1, 1)
 shader_parameter/body_color = Color(0.5, 0.15, 0.85, 1)
 shader_parameter/energy = 1.2
 shader_parameter/noise_scale = 4.0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_ring10"]
-script = ExtResource("6_r")
+script = ExtResource("7_r")
 inner_radius = 0.86
 outer_radius = 1.0
 arc_degrees = 350.0
@@ -99,7 +103,7 @@ scale_curve = SubResource("CurveTexture_curvetex12")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_toon14"]
 render_priority = 0
-shader = ExtResource("7_r")
+shader = ExtResource("8_r")
 shader_parameter/color_light = Color(0.55, 0.25, 0.85, 1)
 shader_parameter/color_mid = Color(0.2, 0.06, 0.4, 1)
 shader_parameter/color_dark = Color(0.05, 0.02, 0.1, 1)
@@ -109,7 +113,7 @@ shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
 shader_parameter/band_light = 0.4
 shader_parameter/band_dark = -0.15
 shader_parameter/rim_threshold = 0.75
-shader_parameter/noise_tex = ExtResource("5_r")
+shader_parameter/noise_tex = ExtResource("6_r")
 shader_parameter/noise_scale = 1.5
 shader_parameter/noise_speed = Vector2(0.3, -0.8)
 shader_parameter/use_particle_life = true
@@ -138,7 +142,7 @@ scale_curve = SubResource("CurveTexture_curvetex17")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_toon19"]
 render_priority = 0
-shader = ExtResource("7_r")
+shader = ExtResource("8_r")
 shader_parameter/color_light = Color(1, 1, 1, 1)
 shader_parameter/color_mid = Color(1, 1, 0.95, 1)
 shader_parameter/color_dark = Color(0.55, 0.25, 0.85, 1)
@@ -148,7 +152,7 @@ shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
 shader_parameter/band_light = 0.4
 shader_parameter/band_dark = -0.15
 shader_parameter/rim_threshold = 0.9
-shader_parameter/noise_tex = ExtResource("5_r")
+shader_parameter/noise_tex = ExtResource("6_r")
 shader_parameter/noise_scale = 1.5
 shader_parameter/noise_speed = Vector2(0, -0.6)
 shader_parameter/use_particle_life = true
@@ -166,12 +170,12 @@ rings = 8
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card21"]
 render_priority = 4
-shader = ExtResource("8_r")
-shader_parameter/mask_tex = ExtResource("9_r")
+shader = ExtResource("9_r")
+shader_parameter/mask_tex = ExtResource("10_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 2.08
 shader_parameter/cut = 0.5
-shader_parameter/core_cut = 0.7
+shader_parameter/core_cut = 0.8
 shader_parameter/core_color = Color(1, 1, 0.95, 1)
 shader_parameter/stretch = 1.0
 shader_parameter/erode = 0.0
@@ -189,8 +193,8 @@ curve = SubResource("Curve_curve22")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm24"]
 gravity = Vector3(0, 0, 0)
-angle_min = 35.0
-angle_max = 55.0
+angle_min = -180.0
+angle_max = 180.0
 scale_curve = SubResource("CurveTexture_curvetex23")
 color = Color(0.75, 0.4, 1, 1)
 
@@ -289,7 +293,7 @@ _data = {
 }
 
 [node name="VoidCast" type="Node3D"]
-script = ExtResource("10_r")
+script = ExtResource("11_r")
 
 [node name="Pivot" type="Node3D" parent="."]
 
