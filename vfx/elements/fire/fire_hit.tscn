@@ -340,15 +340,31 @@ color = Color(1, 0.6, 0.25, 1)
 [sub_resource type="QuadMesh" id="QuadMesh_quad43"]
 size = Vector2(0.05, 0.32)
 
-[sub_resource type="Curve" id="Curve_curve44"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm44"]
+gravity = Vector3(0, -3, 0)
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+damping_min = 4.0
+damping_max = 6.0
+scale_min = 0.5
+scale_max = 0.9
+color = Color(1, 0.6, 0.25, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad45"]
+size = Vector2(0.04, 0.22)
+
+[sub_resource type="Curve" id="Curve_curve46"]
 max_value = 1.8
 _data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 1.3), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_curvetex45"]
-curve = SubResource("Curve_curve44")
+[sub_resource type="CurveTexture" id="CurveTexture_curvetex47"]
+curve = SubResource("Curve_curve46")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm46"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm48"]
 gravity = Vector3(0, 0.4, 0)
 emission_shape = 1
 emission_sphere_radius = 0.25
@@ -363,9 +379,9 @@ angle_min = -20.0
 angle_max = 20.0
 scale_min = 0.7
 scale_max = 1.3
-scale_curve = SubResource("CurveTexture_curvetex45")
+scale_curve = SubResource("CurveTexture_curvetex47")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke47"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke49"]
 render_priority = 0
 shader = ExtResource("13_r")
 shader_parameter/atlas_tex = ExtResource("14_r")
@@ -380,7 +396,7 @@ shader_parameter/outline_width = 0.06
 shader_parameter/erode_start = 0.35
 shader_parameter/erode_amount = 0.95
 
-[sub_resource type="QuadMesh" id="QuadMesh_quad48"]
+[sub_resource type="QuadMesh" id="QuadMesh_quad50"]
 size = Vector2(0.6, 0.6)
 
 [sub_resource type="Animation" id="Animation_play"]
@@ -449,7 +465,7 @@ tracks/4/path = NodePath("Shock")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0),
+"times": PackedFloat32Array(0.02),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
@@ -463,7 +479,7 @@ tracks/5/path = NodePath("Ring")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0),
+"times": PackedFloat32Array(0.03),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
@@ -487,11 +503,11 @@ tracks/6/keys = {
 tracks/7/type = "method"
 tracks/7/imported = false
 tracks/7/enabled = true
-tracks/7/path = NodePath("Burst")
+tracks/7/path = NodePath("Sparks2")
 tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
-"times": PackedFloat32Array(0.02),
+"times": PackedFloat32Array(0.06),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
@@ -501,11 +517,11 @@ tracks/7/keys = {
 tracks/8/type = "method"
 tracks/8/imported = false
 tracks/8/enabled = true
-tracks/8/path = NodePath("Puffs")
+tracks/8/path = NodePath("Burst")
 tracks/8/interp = 1
 tracks/8/loop_wrap = true
 tracks/8/keys = {
-"times": PackedFloat32Array(0.05),
+"times": PackedFloat32Array(0.04),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
@@ -515,10 +531,24 @@ tracks/8/keys = {
 tracks/9/type = "method"
 tracks/9/imported = false
 tracks/9/enabled = true
-tracks/9/path = NodePath("Scorch")
+tracks/9/path = NodePath("Puffs")
 tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
+"times": PackedFloat32Array(0.08),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"restart"
+}]
+}
+tracks/10/type = "method"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Scorch")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
@@ -526,13 +556,13 @@ tracks/9/keys = {
 "method": &"restart"
 }]
 }
-tracks/10/type = "value"
-tracks/10/imported = false
-tracks/10/enabled = true
-tracks/10/path = NodePath("Light:light_energy")
-tracks/10/interp = 1
-tracks/10/loop_wrap = true
-tracks/10/keys = {
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Light:light_energy")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
 "times": PackedFloat32Array(0, 0.04, 0.5),
 "transitions": PackedFloat32Array(1, 0.4, 1),
 "update": 0,
@@ -649,7 +679,7 @@ draw_pass_1 = SubResource("QuadMesh_quad40")
 material_override = SubResource("ShaderMaterial_card41")
 cast_shadow = 0
 emitting = false
-amount = 16
+amount = 12
 lifetime = 0.35
 one_shot = true
 explosiveness = 0.95
@@ -657,8 +687,20 @@ visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
 process_material = SubResource("ParticleProcessMaterial_ppm42")
 draw_pass_1 = SubResource("QuadMesh_quad43")
 
+[node name="Sparks2" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_card41")
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.8
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+process_material = SubResource("ParticleProcessMaterial_ppm44")
+draw_pass_1 = SubResource("QuadMesh_quad45")
+
 [node name="Puffs" type="GPUParticles3D" parent="."]
-material_override = SubResource("ShaderMaterial_smoke47")
+material_override = SubResource("ShaderMaterial_smoke49")
 cast_shadow = 0
 emitting = false
 amount = 12
@@ -666,8 +708,8 @@ lifetime = 0.9
 one_shot = true
 explosiveness = 0.9
 visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
-process_material = SubResource("ParticleProcessMaterial_ppm46")
-draw_pass_1 = SubResource("QuadMesh_quad48")
+process_material = SubResource("ParticleProcessMaterial_ppm48")
+draw_pass_1 = SubResource("QuadMesh_quad50")
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0, 0)
