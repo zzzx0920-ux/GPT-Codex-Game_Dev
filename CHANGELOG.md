@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+
+## 0.2.0 - 2026-12-21
+- **16 element presets**: Water, Fire, Void and Ice cast / flight / hit, plus electric slash, explosion, smoke burst and item pickup (`vfx/elements`, `vfx/extras`)
+- `ElementVfx` one-line API (`cast`, `launch`, `attach_flight`, `hit`), `ElementProjectile`, `ElementFlight`, procedural `crystal_shard_mesh.gd`
+- `tools/element_textures.py` (ramps, SDF masks, flame/bolt atlases, noises) and `tools/build_element_presets.py` + `tools/vfx_tscn.py` (scene writer)
+- `vfx_card` include: atlas frames, gradient ramp, optional outline band (defaults unchanged); `vfx_distort` shader (off by default)
+- `demo/element_showcase.tscn`, `docs/element_presets.md`, README landing GIF
+- Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)
+
+## 0.1.0 - 2026-12-14
 - **Texture pipeline** (`tools/texture_lab.py`) from realtimevfx / GDC / SIGGRAPH references: toon smoke atlas with normals + erosion + SDF, slash distance-field mask with brush streaks, SDF flare/spark, cell noise, colour ramps
 - `vfx_toon_smoke` shader; `vfx_slash_mask` now SDF + outline + gradient-mapped colour; slam dust uses toon smoke; old flat masks removed
 - `docs/texture_production.md`

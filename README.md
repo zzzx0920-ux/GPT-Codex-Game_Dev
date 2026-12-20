@@ -2,32 +2,17 @@
 
 **Reusable stylized 3D effects for Godot 4 games.** Copy the scenes and shared shaders into your own project to add impacts, slashes and readable area warnings without building every effect from scratch. Each effect is editable in Godot. The repository also includes example scenes and a Python checker for asset naming and texture conventions.
 
-## Latest update: Water contact timing and Void refraction (Dec 16, 2026)
+## New: 16 element presets
 
-![Rendered Godot footage comparing Water, Fire, and Void in flight and on impact](https://raw.githubusercontent.com/zzzx0920-ux/GPT-Codex-Game_Dev/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/images/projectile_elements_preview.gif)
+![Water, Fire, Void and Ice cast, flight and hit, then the four extras, at half speed](docs/images/element_presets.gif)
 
-*Rendered in Godot 4.8 Compatibility mode, one effect at a time like the gallery below. Water's white flash is followed by a directional splash. Void uses a dark flare and refracts opaque pixels behind the hit. Fire is unchanged.*
+Water, Fire, Void and Ice each have a **cast**, **flight** and **hit** scene, plus four extras: electric slash, explosion, smoke burst and item pickup. All sixteen are generated from the same templates, and every texture is drawn procedurally.
 
-| Style | Flight and impact |
-| --- | --- |
-| **Water** | A white contact flash first; the original directional sheet starts 65 ms later. |
-| **Fire** | A hot, stretched core and rising embers; a brief expanding shock ring on contact. |
-| **Void** | A dark core with a bright wave ribbon; on hit, a dark flare and local refraction. |
+```gdscript
+ElementVfx.launch(ElementVfx.Element.FIRE, get_tree().current_scene, from, to)
+```
 
-**Run the latest preview:** This scene is on the [projectile study branch](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/18), not on `main` yet. Clone it with `git clone --branch vfx/projectile-layer-study https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev.git`. Import its `project.godot` in Godot 4, open [`demo/projectile_layers.tscn`](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/demo/projectile_layers.tscn), and press **F6**. For the main toolkit gallery instead, open [`demo/gallery.tscn`](demo/gallery.tscn) and press **F6**.
-
-| Keys | Action |
-| --- | --- |
-| **4 / 5 / 6** | Select Water / Fire / Void |
-| **1 / 2 / 3** | Toggle the projectile head / trail / hit |
-| **J / I** | Freeze at +35 ms / +125 ms after contact |
-| **D** | Toggle Void refraction |
-| **T** | Compare the generated masks with flat data |
-| **P / Space** | Toggle pause / rewind to the start |
-
-**What changed:** The new [directional splash mask](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/vfx/shared/textures/projectile_water_splash_mask.png) controls the silhouette and breakup of the sheet. Void's ribbon uses independently scrolling detail; it no longer uses the shared tube shape. Start with the [texture generator](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/tools/generate_projectile_masks.py) and the [Godot shader](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/vfx/shared/shaders/vfx_projectile_atlas.gdshader). No vendor texture files are distributed. The target is a demonstration marker, not a physics collider. [Implementation notes](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/projectile_layers.md)
-
-[Compare the matched impact frames](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/blob/c11b6cac9ec68934af6e0f179b155a68bf7cfd60/docs/images/projectile_impact_phase_comparison.png): initial vs. later Water impact, and Void refraction off vs. on.
+Open `demo/element_showcase.tscn` and press **F6**. API, build notes and the regeneration commands: [docs/element_presets.md](docs/element_presets.md).
 
 ## Main toolkit gallery
 
@@ -88,6 +73,9 @@ The samples use stylized geometry and shaders rather than relying only on flat s
 | `vfx/slam/` | Ground slam: flash, double shockwave ring, glowing cracks, toon dust puffs, tumbling debris, light |
 | `vfx/ground_blast/` | MOBA‑style area ability: ground telegraph (exact hit radius, fill = time to impact, team colour) → flash column, shockwave, spikes |
 | `vfx/shared/shaders/vfx_toon_telegraph.gdshader` | Ground telegraph shader: crisp radius ring, growing fill with bright leading edge, dark secondary area |
+| `vfx/elements/element_vfx.gd` | `ElementVfx.cast / launch / attach_flight / hit` for the 16 element presets in `vfx/elements` and `vfx/extras` |
+| `tools/build_element_presets.py` | Writes every element preset scene from one spec table; `tools/element_textures.py` draws their textures |
+| `demo/element_showcase.tscn` | A caster plays cast → flight → hit for each element, then the extras (F6) |
 | `vfx/vfx_spawner.gd` | `VfxSpawner.spawn(scene, parent, position)` — one line to play an effect; one-shot effects free themselves |
 | `demo/combo_showcase.tscn` | One character plays a 5-hit combo; slam shakes the camera |
 | `demo/slash_showcase.tscn` | Slash attached to a stand-in character, replayed every swing, forward/reverse |
@@ -165,7 +153,8 @@ Full details:
 
 - **Open work:** follow the [issue tracker](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/issues) for smoke, shields, and mobile/web checks.
 - **In review:** [Tidal Breaker water study (#15)](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/15) is a separate draft, not part of `main`.
-- **Planned:** validate import presets and prepare the first tagged preview. No published release is required to try the demo from source.
+- **Done in 0.2.0:** 16 element presets with a one-line API.
+- **Planned:** validate import presets, check the presets on Mobile/Web renderers, and publish tagged releases. No published release is required to try the demo from source.
 
 ## Contributing
 
