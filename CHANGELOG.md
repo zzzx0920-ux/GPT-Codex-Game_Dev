@@ -8,6 +8,8 @@
 - `tools/element_textures.py` (ramps, SDF masks, flame/bolt atlases, noises) and `tools/build_element_presets.py` + `tools/vfx_tscn.py` (scene writer)
 - `vfx_card` include: atlas frames, gradient ramp, optional outline band (defaults unchanged); `vfx_distort` shader (off by default)
 - `demo/element_showcase.tscn`, `docs/element_presets.md`, README landing GIF
+- Polish: round toon flash + 45° glint on hits, ground-plane shock rings, flame colour kept via `ramp_scale`, larger projectile cores and denser trails
+- `docs/references.md`: open-source Godot VFX and toon-shading projects to study (linked, nothing copied)
 - Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)
 
 ## 0.1.0 - 2026-12-14

@@ -12,7 +12,7 @@ Water, Fire, Void and Ice each have a **cast**, **flight** and **hit** scene, pl
 ElementVfx.launch(ElementVfx.Element.FIRE, get_tree().current_scene, from, to)
 ```
 
-Open `demo/element_showcase.tscn` and press **F6**. API, build notes and the regeneration commands: [docs/element_presets.md](docs/element_presets.md).
+Open `demo/element_showcase.tscn` and press **F6**. API, build notes and the regeneration commands: [docs/element_presets.md](docs/element_presets.md). Open-source projects worth studying alongside this toolkit: [docs/references.md](docs/references.md).
 
 ## Main toolkit gallery
 
