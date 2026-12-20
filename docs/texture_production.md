@@ -33,6 +33,20 @@
 
 다시 만들기: `python3 tools/texture_lab.py vfx/shared/textures vfx/slash`
 
+## 2026-12-21: 불을 텍스처로 다시 만든 방법
+
+![flame_shape_mask 채널: R 모양, G 왜곡 가중치, B 침식](images/flame_shape_mask_channels.png)
+
+구 덩어리 불을 버리고 RiME 방식으로 바꿨습니다. `flame_shape_mask.png`(256×512, RGB) 한 장과 `vfx_flame.gdshader` 하나로 불 전체를 그립니다.
+
+1. **R 모양**: 둥근 바닥 + 가늘어지는 혀 + 양옆 작은 혀 두 개. 내부 그라디언트는 아래·가운데가 뜨겁다(값이 높다).
+2. **G 왜곡 가중치**: 바닥 0 → 끝 1. 노이즈가 바닥은 건드리지 않고 끝만 흔든다.
+3. **B 침식**: 타일 노이즈. 끝부분부터 구멍이 난다.
+4. 셰이더: 노이즈 두 장을 다른 속도로 위로 흘려 UV를 밀고 → R을 임계값으로 자르고 → 남은 값을 `bands` 단계로 끊어 `fire_ramp`로 칠한다. 카드는 Y축으로만 카메라를 향한다.
+5. 같은 텍스처로 카드 3장(뒤: 크고 차갑게, 가운데, 앞: 임계값을 높여 뜨거운 심만).
+
+다시 만들기: `python3 tools/element_textures.py vfx/shared/textures` 후 `python3 tools/build_element_presets.py`.
+
 ## 텍스처를 만들 때 지킬 것
 
 1. **흑백 모양 대신 그라디언트.** 값이 "언제 사라지는지 / 얼마나 뜨거운지"를 뜻하게 만든다.
@@ -41,8 +55,13 @@
 4. **외곽선은 두 번째 임계값.** 별도 텍스처를 만들지 않는다.
 5. **연기는 노멀을 갖는다.** 평평한 흰 덩어리 대신 빛을 받는 입체 퍼프.
 6. **한 장에 변형 여러 개(아틀라스).** 파티클마다 다른 칸을 써서 반복이 안 보이게.
+7. **기본 도형 덩어리 금지.** 구·원뿔이 그대로 보이면 텍스처가 일을 안 한 것. 메시는 캔버스, 모양은 마스크.
+8. **움직임 정보도 텍스처에.** 왜곡 가중치(어디가 흔들리는지)와 침식 순서(어디가 먼저 사라지는지)를 채널에 넣는다.
 
 ## Sources
+
+- [Simon Trümpler — Stylized VFX in RiME](https://simonschreibt.de/gat/stylized-vfx-in-rime/)
+- [Raff Ribeiro — Burning Room (RiME-style fire: RGB-packed shape + distortion, LUT)](https://raffribeiro.artstation.com/projects/eRWLmJ)
 
 - [realtimevfx.com Top topics](https://realtimevfx.com/top)
 - [Smoke Lighting and texture re-usability in Skull & Bones](https://realtimevfx.com/t/smoke-lighting-and-texture-re-usability-in-skull-bones/5339)
