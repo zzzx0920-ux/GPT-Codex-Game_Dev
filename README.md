@@ -163,4 +163,4 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Textures are generated procedurally for this repo and meshes are Godot primitives, all under the same license. Exceptions, all CC0: soft glow textures in `vfx/shared/textures/cc0_kenney`, and the originals in `source_art/` (Kenney's Particle Pack, Raffaele Picca's Godot particle textures) from which `tools/cc0_textures.py` derives the flame, lightning, impact-streak and orb textures. See `source_art/README.md`.
+[MIT](LICENSE). Exceptions: the looping fire shader is GDQuest's (MIT, `vfx/shared/shaders/third_party/`); CC0 textures in `vfx/shared/textures/cc0_kenney` and the originals in `source_art/` (Kenney's Particle Pack, Raffaele Picca's Godot particle textures) from which `tools/cc0_textures.py` derives the lightning, impact-streak and orb textures. See `source_art/README.md`.
