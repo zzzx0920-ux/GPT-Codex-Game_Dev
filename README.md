@@ -35,6 +35,19 @@
 
 *Recorded from `demo/gallery.tscn` in Godot 4.4.1 (Compatibility renderer): one effect at a time, with its name.*
 
+## Finished third-party effects
+
+Finished effects are used as published instead of being rebuilt here (see `docs/vfx_guidelines.md`, "finished first"):
+
+| Effect | Source | License | Where |
+| --- | --- | --- | --- |
+| Hit spark, sword slash, pickup sparkle | [REEBOO Stylized VFX Free Sample](https://github.com/REEBO0/reeboo-stylized-vfx-free) | MIT | `addons/reeboo_vfx/` (unchanged, license inside) |
+| Looping stylized fire | [GDQuest Godot Shaders](https://github.com/gdquest-demos/godot-shaders) "Stylized fire" | MIT (code) | `vfx/fire/fire.tscn`, `vfx/shared/shaders/third_party/` |
+
+![REEBOO hit spark, slash and pickup sparkle in this project](docs/images/reeboo_effects.png)
+
+They also play in `demo/gallery.tscn` (items 6–8). REEBOO's effects look best with Glow on in a `WorldEnvironment` (Forward+ or Mobile).
+
 ## Textures
 
 Textures carry gradients (distance fields, erosion order, normals) and colour comes from ramps — see [docs/texture_production.md](docs/texture_production.md) and `tools/texture_lab.py`.
