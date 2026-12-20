@@ -330,64 +330,6 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
     s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=1.0 + 0.5 * (extra_smoke > 0))
 
 
-# ------------------------------------------------------------------ looping fire (vfx/fire/fire.tscn)
-def flame_mat(s, ramp="fire_ramp.png", seed=0.0, cut=0.5, ramp_scale=1.0, energy=1.3, distort=0.16, erosion=0.35, bands=4, prio=1):
-    return s.sub("ShaderMaterial", {"render_priority": prio, "shader": s.ext_res("Shader", SH + "vfx_flame.gdshader"),
-                                    "shader_parameter/shape_tex": s.ext_res("Texture2D", T + "flame_shape_mask.png"),
-                                    "shader_parameter/noise_tex": s.ext_res("Texture2D", T + "perlin_noise.png"),
-                                    "shader_parameter/ramp_tex": s.ext_res("Texture2D", T + ramp),
-                                    "shader_parameter/seed": seed, "shader_parameter/cut": cut, "shader_parameter/ramp_scale": ramp_scale,
-                                    "shader_parameter/energy": energy, "shader_parameter/distort": distort, "shader_parameter/erosion": erosion,
-                                    "shader_parameter/bands": bands}, "flame")
-
-
-def flame_card(s, name, mat, w, h, origin=(0, 0, 0), z=0.0):
-    mesh = s.sub("QuadMesh", {"size": f"Vector2({w:g}, {h:g})", "center_offset": f"Vector3(0, {h / 2:g}, {z:g})"}, "flamequad")
-    s.node(name, "MeshInstance3D", ".", {"transform": xform(None, origin), "cast_shadow": 0, "mesh": mesh, "material_override": mat,
-                                          "custom_aabb": f"AABB({-w:g}, 0, {-w:g}, {2 * w:g}, {h * 1.3:g}, {2 * w:g})"})
-
-
-def build_fire(path):
-    """Stylized campfire built from finished CC0 textures (Kenney flame_05/flame_06):
-    a steady body card (vfx_flame: panning-noise distortion, banded) plus separate tongue
-    cards of different heights that rise, swell and shrink, coloured with a hard
-    three-tone ramp (red outer, orange, yellow core). Stylized-fire rules: thick base
-    tapering to curved tips, several tongues of varied height, three flat tones."""
-    s = Scene()
-    toon = "fire_toon_ramp.png"
-    # Body: wide back tongue and a hot inner one from the same texture.
-    flame_card(s, "FlameBack", flame_mat(s, ramp=toon, seed=3.1, ramp_scale=0.9, energy=1.15, distort=0.14, erosion=0.25, bands=0, prio=0),
-               0.75, 1.05, z=-0.02)
-    flame_card(s, "Core", flame_mat(s, ramp=toon, seed=7.3, cut=0.64, ramp_scale=1.4, energy=1.25, distort=0.1, erosion=0.15, bands=0, prio=2),
-               0.5, 0.7, z=0.02)
-    # Tongues: separate flames of varied height around the base, upright along their velocity.
-    tm = card_mat(s, "flame_tongue_atlas.png", blend="mix", facing=1, energy=1.0, cut=0.5, core=1.1, ramp=toon, ramp_scale=0.72, frames=(2, 2),
-                  erode=0.55, breakup=0.15, breakup_scale=0.7, prio=1)
-    pm = ppm(s, particle_flag_align_y=True, emission_shape=6, emission_ring_axis=(0, 1, 0), emission_ring_height=0.0, emission_ring_radius=0.2,
-             emission_ring_inner_radius=0.0, direction=(0, 1, 0), spread=8.0, initial_velocity_min=0.35, initial_velocity_max=0.7,
-             gravity=(0, 0.4, 0), anim_offset_max=1.0, scale_min=0.6, scale_max=1.25,
-             scale_curve=curve(s, [(0, 0.35), (0.3, 1.0), (1, 0.15)]), color=col((1, 1, 1)))
-    particles(s, "Tongues", ".", tm, quad(s, 0.32, 0.62), pm, 9, 0.6, 0.0, one_shot=False, emitting=True, preprocess=0.6,
-              origin=(0, 0.28, 0), aabb=(-1, -0.5, -1, 2, 3, 2))
-    # Embers: tiny sparks that rise, drift and flicker (alternating bright/dim ramp keys).
-    em = card_mat(s, "spark_sdf.png", facing=1, energy=2.2, cut=0.5, core=0.8, prio=3)
-    pm = ppm(s, particle_flag_align_y=True, emission_shape=1, emission_sphere_radius=0.2, direction=(0, 1, 0), spread=25.0,
-             initial_velocity_min=0.8, initial_velocity_max=1.8, gravity=(0, 0.6, 0), damping_min=0.3, damping_max=0.6,
-             turbulence_enabled=True, turbulence_noise_strength=0.6, turbulence_noise_scale=2.0,
-             scale_min=0.5, scale_max=1.0, scale_curve=curve(s, [(0, 1.0), (1, 0.0)]),
-             color_ramp=grad(s, [(0, (1, 0.95, 0.6)), (0.15, (1, 0.6, 0.2)), (0.3, (1, 0.9, 0.5)), (0.45, (0.9, 0.35, 0.1)),
-                                 (0.6, (1, 0.75, 0.3)), (0.8, (0.7, 0.2, 0.08)), (1, (0.4, 0.08, 0.05))]))
-    particles(s, "Embers", ".", em, quad(s, 0.03, 0.1), pm, 14, 1.4, 0.0, one_shot=False, emitting=True, preprocess=1.4,
-              origin=(0, 0.4, 0), aabb=(-1.5, -0.5, -1.5, 3, 4, 3))
-    # Soft base glow (CC0 Kenney circle) so the fire lights its surroundings.
-    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.4, cut=0.02, core=1.0, prio=0, soft=True)
-    pm = ppm(s, scale_min=0.9, scale_max=1.1, color=col((1, 0.45, 0.15)))
-    particles(s, "Glow", ".", gm, quad(s, 1.9), pm, 2, 0.5, 0.0, one_shot=False, emitting=True, preprocess=0.5, local=True,
-              origin=(0, 0.35, 0), aabb=(-1, -1, -1, 2, 2, 2))
-    light(s, "Light", ".", (1.0, 0.6, 0.25), 3.0, 1.2, (0, 0.5, 0))
-    s.write(path, "Fire", "Node3D", {})
-
-
 # ------------------------------------------------------------------ extra sets
 def build_electric_slash(path):
     s = Scene()
@@ -474,5 +416,4 @@ if __name__ == "__main__":
     build_hit("Explosion", ELEMENTS["fire"], "vfx/extras/explosion.tscn", scale=1.8, extra_smoke=10)
     build_smoke_burst("vfx/extras/smoke_burst.tscn")
     build_item_pickup("vfx/extras/item_pickup.tscn")
-    build_fire("vfx/fire/fire.tscn")
     print("ok")

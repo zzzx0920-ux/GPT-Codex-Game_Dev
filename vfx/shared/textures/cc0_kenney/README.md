@@ -12,6 +12,7 @@ Changes: converted to single-channel luminance × alpha, resized 512 → 256, re
 | `kenney_twirl_01_mask.png` | `twirl_01.png` | spinning arcs on Void cast and hit |
 | `kenney_scorch_02_mask.png` | `scorch_02.png` | hot core of Fire hits and the explosion |
 | `kenney_light_01_mask.png` | `light_01.png` | item pickup glow |
+| `kenney_circle_05_crop_mask.png` | `circle_05.png` | round mask of the looping fire (cropped to the disc) |
 | `kenney_trace_04_mask.png` | `trace_04.png` | reserved for trails |
 
 The original license text is in `kenney_license.txt`.

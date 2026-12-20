@@ -96,25 +96,17 @@ These seven textures come from Kenney's **Particle Pack** (CC0), via [Calinou/ke
 
 ![Hit stages after the research pass](images/element_hits_stages.png)
 
-## Looping fire rebuilt (`vfx/fire/fire.tscn`)
+## Looping fire: GDQuest's finished stylized fire (`vfx/fire/fire.tscn`)
 
-![Fire before and after the stylized pass](images/fire_before_after.png)
+![Fire before and after](images/fire_before_after.png)
 
-Built from finished CC0 textures and the common stylized-fire rules: a thick base tapering to curved tips, several separate tongues of different heights instead of one mass, and three flat tones (red outer, orange, yellow core).
-
-- **Shapes**: Kenney's `flame_05` and `flame_06` (tall S-swoop tongues). `tools/cc0_textures.py` rounds their cut-off bases, rebuilds an interior gradient that is hottest low and in the middle, and writes `flame_tongue_atlas.png` (2×2 with mirrors) and the body texture `flame_shape_mask.png` (R shape, G distortion weight, B erosion).
-- **Colour**: `fire_toon_ramp.png`, three hard steps plus a near-white tip.
-- **Layers** (`build_fire()`): a wide body card and a hot inner card drawn by `vfx_flame.gdshader` (panning-noise distortion, base fixed), nine alpha-cut tongue cards that rise, swell and shrink upright along their velocity, flickering embers, a soft base glow and a light.
-
-![flame_shape_mask channels](images/flame_shape_mask_channels.png)
-
-Sources: VFX Apprentice, [How to draw stylized fire](https://www.vfxapprentice.com/blog/how-to-draw-stylized-fire-flames) (updraft: thick base, tapering tips; S-swoop; size variation); Unreal forum advice to build stylized fire from [smaller flame pieces](https://forums.unrealengine.com/t/stylized-fire-how/74299); Simon Trümpler, [Stylized VFX in RiME](https://simonschreibt.de/gat/stylized-vfx-in-rime/) (noise-distorted shape + LUT); embers after [Erik Forsström](https://80.lv/articles/creating-a-campfire-vfx-in-ue4).
+The fire is no longer built here. It is GDQuest's finished **Stylized fire** demo (MinionsArt-style) from [gdquest-demos/godot-shaders](https://github.com/gdquest-demos/godot-shaders), used as published: the same shader (`vfx/shared/shaders/third_party/gdquest_stylized_fire.gdshader`, unchanged, MIT), the same particle settings, colour gradient and light. GDQuest's own `FireMask.png` and `HoleNoise.png` are CC-BY-NC-SA, which does not fit an MIT repository, so the mask is Kenney's CC0 `circle_05` (cropped to its disc) and the noise is GDQuest's own `CloudNoise` resource (a Godot `NoiseTexture2D`, MIT).
 
 ## Finished CC0 textures as the starting point
 
 From now on every texture starts from a finished texture that we are allowed to modify, not from scratch (see `docs/texture_production.md`). This pass:
 
-- **Fire**: the body and the tongue atlas come from Kenney's `flame_05` and `flame_06` (see the fire section above).
+- **Fire**: GDQuest's finished stylized fire (see above).
 - **Projectiles**: the sphere cores of Water, Fire and Void are now a toon disc (from Kenney `circle_05`) coloured by the element ramp, with a ring (from Kenney `circle_02`). Ice keeps its crystal mesh.
 - **Hits**: radial impact streaks from Raffaele Picca's CC0 `effect_2` under the flash.
 - **Electric slash**: `bolt_atlas.png` is rebuilt from Kenney's lightning sparks.

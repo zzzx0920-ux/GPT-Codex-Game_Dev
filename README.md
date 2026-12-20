@@ -59,7 +59,7 @@ Built the way the analysed games build theirs — breakdown: [docs/slash_breakdo
 
 | # | Effect | Type | Built from |
 | --- | --- | --- | --- |
-| 1 | Fire | looping | three upright flame cards drawn from one RGB-packed texture (shape, distortion weight, erosion) with panning-noise distortion and a banded ramp, plus flickering embers and a soft glow |
+| 1 | Fire | looping | GDQuest's finished "Stylized fire" (MinionsArt-style alpha erosion with world-space noise), used as published; MIT code, CC0 mask |
 | 2 | Hit impact | one‑shot, 0.7 s | flash sphere → shockwave torus → velocity‑aligned cone spikes → debris cubes |
 | 3 | Sword slash | one‑shot, 0.35 s | open cylinder band; bright head sweeps, tail thins out |
 | 4 | Ground blast | telegraph 0.8 s + impact | ground ring at the exact hit radius fills up, then flash column, shockwave and spikes land on the ring |
@@ -73,7 +73,7 @@ The samples use stylized geometry and shaders rather than relying only on flat s
 
 | Path | What it is |
 |---|---|
-| `vfx/shared/shaders/vfx_flame.gdshader` | RiME-style flame on an upright card: channel-packed shape/distortion/erosion texture, two panning noises push the UVs, banded ramp colour |
+| `vfx/shared/shaders/third_party/` | GDQuest's stylized fire shader, unchanged (MIT, license included) |
 | `vfx/shared/shaders/vfx_toon_mesh.gdshader` | Toon shader for VFX meshes: 3 flat light bands, hard rim, noise dissolve with a burn edge over particle age, optional vertex wobble |
 | `vfx/shared/shaders/vfx_slash_mask.gdshader` | Slash: slides a hand-painted-style mask (R shape, G core, B noise) along an arc mesh with VFX UVs; fast-start sweep, eroding tail |
 | `vfx/shared/shaders/vfx_toon_smoke.gdshader` | Cartoon smoke cards: normal-mapped puff atlas lit in 3 tones, SDF outline, erosion map |

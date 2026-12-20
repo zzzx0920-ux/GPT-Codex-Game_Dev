@@ -105,7 +105,7 @@ save_gray(shape_gradient(drop, 8, power=0.6), 'droplet_sdf.png')
 
 
 
-# flame_shape_mask.png and bolt_atlas.png are derived from finished CC0 textures by tools/cc0_textures.py
+# bolt_atlas.png is derived from finished CC0 textures by tools/cc0_textures.py
 
 # ---- impact burst: uneven comic starburst (12 spikes, alternating long/short), for hit glints
 n = 256

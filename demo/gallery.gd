@@ -3,7 +3,7 @@
 extends Node3D
 
 const ITEMS := [
-	{"name": "1. Fire", "info": "looping - texture-driven flame cards, flickering embers, soft glow", "scene": "res://vfx/fire/fire.tscn", "time": 2.5, "loop": true},
+	{"name": "1. Fire", "info": "looping - GDQuest stylized fire (MIT), used as published", "scene": "res://vfx/fire/fire.tscn", "time": 2.5, "loop": true},
 	{"name": "2. Hit impact", "info": "one-shot - flash, shockwave ring, spikes, debris", "scene": "res://vfx/hit_impact/hit_impact.tscn", "time": 2.0},
 	{"name": "3. Sword slash", "info": "one-shot - arc band swept head to tail", "scene": "res://vfx/slash/slash.tscn", "time": 2.0},
 	{"name": "4. Ground blast (enemy)", "info": "telegraph fills up, then impact on the ring", "scene": "res://vfx/ground_blast/ground_blast.tscn", "time": 2.5, "team": Color(1.0, 0.28, 0.2)},
