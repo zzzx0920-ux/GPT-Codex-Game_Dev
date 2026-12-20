@@ -85,3 +85,13 @@ Toon shapes now sit on a soft painted glow, the usual "hard core + soft bloom" p
 - Projectiles: a soft aura around the core.
 
 These seven textures come from Kenney's **Particle Pack** (CC0), via [Calinou/kenney-particle-pack](https://github.com/Calinou/kenney-particle-pack); see `vfx/shared/textures/cc0_kenney/README.md`. The card shader gained a `soft` mode for them: the mask drives alpha and brightness instead of a hard cut, faded by `erode` over the particle's life.
+
+## Research pass: what we changed and where it comes from
+
+| Change | Why | Source |
+| --- | --- | --- |
+| Hits are staggered: flash and first sparks at 0 ms, upright shock 20 ms, ground ring 30 ms, burst 40 ms, a second slower spark wave 60 ms, puffs 80 ms | One beat reads flat; offsetting spawn times gives anticipation → climax → follow-through | Riot's public [VFX style guide](https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf) (timing section); 80.lv, [VFX staples: shape, color and motion](https://80.lv/articles/vfx-staples-shape-color-and-motion/); realtimevfx feedback in [Groundbreaking lava attack](https://realtimevfx.com/t/groundbreaking-lava-attack-vfx-breakdown/17186) |
+| Electric slash: bolts live 0.1 s in five uneven bursts across ~0.3 s, a soft glow along the arc, and a stroboscopic light curve | Lightning should be short-lived and flicker rather than fade smoothly | 80.lv, [How to set up lightning effects](https://80.lv/articles/how-to-set-up-lightning-effects-with-unreal-engine-5) (0.3–0.4 s lifetime); Orson Favrel's [breakdown on realtimevfx](https://realtimevfx.com/t/orson-favrel-vfx-sketchbook/22082/22) (stroboscopic noise on emissive) |
+| Ice: deep blue facets with a thin bright Fresnel edge; **fixed inverted normals** in `crystal_shard_mesh.gd` that made every crystal render as solid rim white | Stylized ice reads as dark body + bright edge | z4gon's [Ice Attack VFX](https://z4gon.github.io/project/ice-attack-vfx-unity) (dissolve + Fresnel spikes); realtimevfx, [Destiny 2 Glacier Grenade re-create](https://realtimevfx.com/t/destiny2-glacier-grenade-re-create/31298) (Fresnel outer glow) |
+
+![Hit stages after the research pass](images/element_hits_stages.png)

@@ -27,7 +27,7 @@ ELEMENTS = {
                  ring=((1, 0.95, 0.7), (1, 0.5, 0.15)), wobble=0.05, tint=(1.0, 0.6, 0.25), puff_ramp="smoke_ramp.png", burst="flame", hit_ring="expand"),
     "void": dict(ramp="void_ramp.png", light=(0.7, 0.3, 1.0), core=((0.55, 0.25, 0.85), (0.2, 0.06, 0.4), (0.05, 0.02, 0.1), (1, 0.55, 1), (0.9, 0.4, 1)),
                  ring=((1, 0.6, 1), (0.5, 0.15, 0.85)), wobble=0.04, tint=(0.75, 0.4, 1.0), puff_ramp="void_ramp.png", burst="swirl", hit_ring="implode"),
-    "ice": dict(ramp="ice_ramp.png", light=(0.6, 0.85, 1.0), core=((0.7, 0.9, 1), (0.36, 0.64, 0.94), (0.14, 0.32, 0.7), (0.95, 1, 1), (0.1, 0.2, 0.5)),
+    "ice": dict(ramp="ice_ramp.png", light=(0.6, 0.85, 1.0), core=((0.42, 0.74, 1), (0.16, 0.42, 0.86), (0.05, 0.16, 0.48), (0.92, 0.98, 1), (0.05, 0.12, 0.35)), glow=0.45,
                 ring=((0.95, 1, 1), (0.5, 0.8, 1)), wobble=0.0, tint=(0.75, 0.9, 1.0), puff_ramp="ice_ramp.png", burst="shard", hit_ring="expand"),
 }
 
@@ -180,7 +180,7 @@ def element_cards(s, e, kind):
         return card_mat(s, "swirl_sdf.png", blend="mix", energy=1.2, cut=0.5, core=1.1, ramp=e["ramp"], erode=0.6, outline=0.05,
                         outline_color=(0.02, 0.0, 0.05), prio=2, breakup=0.25, breakup_tex="cell_noise.png"), quad(s, 0.5)
     if kind == "shard":
-        return toon_mat(s, e, dissolve_start=0.55, tint=False, rim=0.92), crystal_mesh(s, 0.42, 0.07, seed=3)
+        return toon_mat(s, e, dissolve_start=0.55, tint=False, rim=0.86), crystal_mesh(s, 0.42, 0.07, seed=3)
     raise ValueError(kind)
 
 
@@ -216,13 +216,13 @@ def build_projectile(name, e, path):
     if e["burst"] == "shard":
         s.node("Core", "MeshInstance3D", ".", {"transform": xform(rot_x(-90)), "cast_shadow": 0,
                                                  "mesh": crystal_mesh(s, 0.75, 0.15, seed=7),
-                                                 "material_override": toon_mat(s, e, use_life=False, tint=False, rim=0.92)})
+                                                 "material_override": toon_mat(s, e, use_life=False, tint=False, rim=0.86)})
     else:
         s.node("Core", "MeshInstance3D", ".", {"cast_shadow": 0, "mesh": sphere(s, 0.22),
                                                  "material_override": toon_mat(s, e, use_life=False, wobble=e["wobble"] or 0.03,
                                                                                noise_speed=(0.6, -1.2), tint=False)})
     # Glow: a flickering soft flare around the core.
-    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.9, cut=0.02, core=1.0, prio=0, soft=True)
+    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=e.get("glow", 0.9), cut=0.02, core=1.0, prio=0, soft=True)
     pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_min=0.8, scale_max=1.2, color=col(e["tint"]))
     particles(s, "Glow", ".", gm, quad(s, 1.5), pm, 2, 0.18, 0.0, one_shot=False, local=True, emitting=True, aabb=(-1, -1, -1, 2, 2, 2))
     # Trail: soft element-coloured dots left in world space, shrinking.
@@ -297,7 +297,11 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
     sm = card_mat(s, "spark_sdf.png", facing=1, energy=2.4, cut=0.5, core=0.74, ramp=e["ramp"], prio=3)
     pm = ppm(s, particle_flag_align_y=True, direction=(0, 1, 0), spread=180.0, initial_velocity_min=3.0 * k, initial_velocity_max=7.0 * k,
              gravity=(0, -4, 0), damping_min=6.0, damping_max=10.0, scale_min=0.7, scale_max=1.3, color=col(e["tint"]))
-    particles(s, "Sparks", ".", sm, quad(s, 0.05 * k, 0.32 * k), pm, 16, 0.35, 0.95)
+    particles(s, "Sparks", ".", sm, quad(s, 0.05 * k, 0.32 * k), pm, 12, 0.35, 0.95)
+    # A second, slower wave of sparks a few frames later so the hit does not end on one beat.
+    pm = ppm(s, particle_flag_align_y=True, direction=(0, 1, 0), spread=180.0, initial_velocity_min=1.5 * k, initial_velocity_max=3.5 * k,
+             gravity=(0, -3, 0), damping_min=4.0, damping_max=6.0, scale_min=0.5, scale_max=0.9, color=col(e["tint"]))
+    particles(s, "Sparks2", ".", sm, quad(s, 0.04 * k, 0.22 * k), pm, 8, 0.4, 0.8)
     # Toon puffs (foam, smoke, mist, void haze).
     pm = ppm(s, emission_shape=1, emission_sphere_radius=0.25 * k, direction=(0, 1, 0), spread=90.0, initial_velocity_min=0.8 * k,
              initial_velocity_max=2.0 * k, damping_min=2.0, damping_max=3.0, gravity=(0, 0.4, 0), anim_offset_max=1.0, angle_min=-20.0, angle_max=20.0,
@@ -310,7 +314,8 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
         pm = ppm(s, scale_curve=curve(s, [(0, 0.4), (0.3, 1.0), (1, 1.2)]))
         particles(s, "Distort", ".", dm, quad(s, 1.6 * k), pm, 1, 0.45, aabb=(-2, -2, -2, 4, 4, 4))
     light(s, "Light", ".", e["light"], 3.5 * k, 0.0)
-    for p, t in ([("Flash", 0.0), ("Glint", 0.0), ("Halo", 0.0), ("Star", 0.0), ("Shock", 0.0), ("Ring", 0.0), ("Sparks", 0.0), ("Burst", 0.02), ("Puffs", 0.05)]
+    for p, t in ([("Flash", 0.0), ("Glint", 0.0), ("Halo", 0.0), ("Star", 0.0), ("Shock", 0.02), ("Ring", 0.03), ("Sparks", 0.0), ("Sparks2", 0.06),
+                  ("Burst", 0.04), ("Puffs", 0.08)]
                  + ([("Scorch", 0.0)] if b == "flame" else []) + ([("Twirl", 0.0)] if b == "swirl" else []) + ([("Distort", 0.0)] if DISTORT and b in ("swirl", "flame") else [])):
         s.restart_at(p, t)
     s.value_keys("Light:light_energy", [0, 0.04, 0.5], [0.0, 3.5 * k, 0.0], [1, 0.4, 1])
@@ -334,21 +339,27 @@ def build_electric_slash(path):
     particles(s, "Arc", "Pivot", am, arc, ppm(s), 1, 0.28, local=True, aabb=(-1.6, -0.5, -1.6, 3.2, 1, 3.2))
     # Lightning bolts crackling along the arc: three quick bursts.
     bm = card_mat(s, "bolt_atlas.png", energy=2.6, cut=0.5, core=0.72, ramp="electric_ramp.png", frames=(2, 2), prio=3)
-    for i in range(3):
+    for i in range(5):
         pm = ppm(s, emission_shape=6, emission_ring_axis=(0, 1, 0), emission_ring_height=0.05, emission_ring_radius=1.25,
                  emission_ring_inner_radius=0.9, anim_offset_max=1.0, angle_min=-180.0, angle_max=180.0, scale_min=0.6, scale_max=1.1,
                  color=col((1, 1, 1)))
-        particles(s, f"Bolts{i}", "Pivot", bm, quad(s, 0.55), pm, 6, 0.07, 1.0, local=True, aabb=(-2, -1, -2, 4, 2, 4))
+        particles(s, f"Bolts{i}", "Pivot", bm, quad(s, 0.55 if i < 3 else 0.4), pm, 6 if i < 3 else 4, 0.1, 1.0, local=True, aabb=(-2, -1, -2, 4, 2, 4))
+    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=1.3, cut=0.02, core=1.0, prio=0, soft=True, erode=1.0)
+    pm = ppm(s, emission_shape=6, emission_ring_axis=(0, 1, 0), emission_ring_height=0.05, emission_ring_radius=1.15, emission_ring_inner_radius=1.0,
+             scale_min=0.8, scale_max=1.3, color=col(e["tint"]))
+    particles(s, "ArcGlow", "Pivot", gm, quad(s, 0.9), pm, 10, 0.3, 1.0, local=True, aabb=(-2, -1, -2, 4, 2, 4))
     sm = card_mat(s, "spark_sdf.png", facing=1, energy=2.6, cut=0.5, core=0.74, ramp="electric_ramp.png", prio=3)
     pm = ppm(s, particle_flag_align_y=True, emission_shape=6, emission_ring_axis=(0, 1, 0), emission_ring_height=0.05, emission_ring_radius=1.3,
              emission_ring_inner_radius=1.0, direction=(1, 0, 0), spread=180.0, initial_velocity_min=2.0, initial_velocity_max=5.0,
              damping_min=8.0, damping_max=12.0, color=col(e["tint"]))
     particles(s, "Sparks", "Pivot", sm, quad(s, 0.04, 0.28), pm, 20, 0.3, 0.9, local=True)
     light(s, "Light", "Pivot", e["light"], 3.0, 0.0, (0.9, 0.2, 0.3))
-    for p, t in [("Pivot/Arc", 0.0), ("Pivot/Bolts0", 0.02), ("Pivot/Sparks", 0.05), ("Pivot/Bolts1", 0.09), ("Pivot/Bolts2", 0.16)]:
+    for p, t in [("Pivot/Arc", 0.0), ("Pivot/ArcGlow", 0.01), ("Pivot/Bolts0", 0.02), ("Pivot/Sparks", 0.05), ("Pivot/Bolts1", 0.08), ("Pivot/Bolts2", 0.13),
+                 ("Pivot/Bolts3", 0.21), ("Pivot/Bolts4", 0.3)]:
         s.restart_at(p, t)
-    s.value_keys("Pivot/Light:light_energy", [0, 0.03, 0.07, 0.1, 0.14, 0.18, 0.35], [0.0, 3.0, 0.8, 2.6, 0.6, 2.0, 0.0])
-    s.write(path, "ElectricSlash", "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=0.6)
+    # Stroboscopic light: uneven on/off beats instead of a smooth fade.
+    s.value_keys("Pivot/Light:light_energy", [0, 0.03, 0.06, 0.09, 0.13, 0.16, 0.21, 0.24, 0.3, 0.33, 0.42], [0.0, 3.0, 0.6, 2.6, 0.4, 2.2, 0.3, 1.6, 0.2, 1.0, 0.0])
+    s.write(path, "ElectricSlash", "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=0.7)
 
 
 def build_smoke_burst(path):

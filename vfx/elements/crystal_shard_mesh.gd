@@ -59,7 +59,8 @@ func _rebuild() -> void:
 
 
 func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, v0: float, v1: float) -> void:
-	var n := (b - a).cross(c - a).normalized()
+	# Outward facet normal (the side triangles wind counter-clockwise seen from outside).
+	var n := (c - a).cross(b - a).normalized()
 	for p in [a, b, c]:
 		st.set_normal(n)
 		st.set_uv(Vector2(atan2(p.z, p.x) / TAU + 0.5, remap(p.y, -length * 0.5, length * 0.5, 0.0, 1.0)))

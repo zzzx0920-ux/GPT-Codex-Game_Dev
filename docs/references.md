@@ -25,3 +25,12 @@ Godot projects worth studying next to this toolkit. We link to them; no code or 
 ## Talks and articles already used
 
 `docs/moba_vfx_principles.md` (Riot Games' public VFX style guide), `docs/texture_production.md` (realtimevfx, GDC and SIGGRAPH references) and `docs/case_studies.md` (other Godot VFX repos).
+
+## Articles and breakdowns used in the 0.2.0 research pass
+
+- Riot Games, [VFX style guide (public PDF)](https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf): scale of importance, shapes, timing.
+- 80.lv, [VFX staples: shape, color and motion](https://80.lv/articles/vfx-staples-shape-color-and-motion/): anticipation, then the climax with the most elements and contrast.
+- realtimevfx, [Groundbreaking lava attack breakdown](https://realtimevfx.com/t/groundbreaking-lava-attack-vfx-breakdown/17186): offset impact particle spawn times.
+- 80.lv, [How to set up lightning effects](https://80.lv/articles/how-to-set-up-lightning-effects-with-unreal-engine-5): short bolt lifetimes, flash then thin out.
+- realtimevfx, [Orson Favrel's sketchbook](https://realtimevfx.com/t/orson-favrel-vfx-sketchbook/22082/22): stroboscopic flicker on electric emissive.
+- z4gon, [Ice Attack VFX](https://z4gon.github.io/project/ice-attack-vfx-unity) and realtimevfx, [Glacier Grenade re-create](https://realtimevfx.com/t/destiny2-glacier-grenade-re-create/31298): Fresnel edge on ice.
