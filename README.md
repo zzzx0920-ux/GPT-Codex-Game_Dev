@@ -44,7 +44,7 @@ Built the way the analysed games build theirs — breakdown: [docs/slash_breakdo
 
 | # | Effect | Type | Built from |
 | --- | --- | --- | --- |
-| 1 | Fire | looping | rising toon spheres that swell, shrink and burn away from the top |
+| 1 | Fire | looping | toon spheres for mass, gradient-mapped flame tongues with noise breakup, flickering embers, soft base glow and a light; burning from the first frame |
 | 2 | Hit impact | one‑shot, 0.7 s | flash sphere → shockwave torus → velocity‑aligned cone spikes → debris cubes |
 | 3 | Sword slash | one‑shot, 0.35 s | open cylinder band; bright head sweeps, tail thins out |
 | 4 | Ground blast | telegraph 0.8 s + impact | ground ring at the exact hit radius fills up, then flash column, shockwave and spikes land on the ring |
