@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from vfx_tscn import Scene, col, vec3, xform, rot_x, rot_z, mul
 
 T = "res://vfx/shared/textures/"
+K = "cc0_kenney/"   # CC0 soft glows from Kenney's Particle Pack (see vfx/shared/textures/cc0_kenney/README.md)
 SH = "res://vfx/shared/shaders/"
 # Screen-space refraction needs the Forward+/Mobile screen copy; off so presets look the same in every renderer.
 DISTORT = False
@@ -34,7 +35,7 @@ ELEMENTS = {
 # ------------------------------------------------------------------ building blocks
 def card_mat(s, tex, blend="add", facing=0, energy=2.0, energy_override=None, cut=0.5, core=0.75, ramp=None, frames=(1, 1), erode=0.0,
              outline=0.0, outline_color=(0.1, 0.05, 0.1), prio=1, stretch=1.0, ramp_scale=0.9, breakup=0.0, breakup_tex="perlin_noise.png",
-             breakup_scale=1.0):
+             breakup_scale=1.0, soft=False):
     energy = energy_override if energy_override is not None else energy
     shader = s.ext_res("Shader", SH + ("vfx_card.gdshader" if blend == "add" else "vfx_card_mix.gdshader"))
     props = {"render_priority": prio, "shader": shader, "shader_parameter/mask_tex": s.ext_res("Texture2D", T + tex),
@@ -42,6 +43,8 @@ def card_mat(s, tex, blend="add", facing=0, energy=2.0, energy_override=None, cu
              "shader_parameter/core_cut": core, "shader_parameter/core_color": col((1, 1, 0.95)), "shader_parameter/stretch": stretch,
              "shader_parameter/erode": erode, "shader_parameter/frames_h": frames[0], "shader_parameter/frames_v": frames[1],
              "shader_parameter/outline_width": outline, "shader_parameter/outline_color": col(outline_color)}
+    if soft:
+        props["shader_parameter/soft"] = "true"
     if breakup > 0.0:
         props["shader_parameter/breakup"] = breakup
         props["shader_parameter/breakup_scale"] = breakup_scale
@@ -157,6 +160,13 @@ def flash_layer(s, parent, e, size=0.9, life=0.16, energy=2.6, origin=(0, 0, 0))
     m = card_mat(s, "burst_sdf.png", energy=energy * 0.8, cut=0.5, core=0.8, prio=4)
     pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_curve=curve(s, [(0, 0.2), (0.3, 1.0), (1, 0.0)]), color=col(e["tint"]))
     particles(s, "Glint", parent, m, quad(s, size * 0.6), pm, 1, life, origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
+    # Soft painted glow behind the toon shapes (CC0, Kenney): a halo and a long star.
+    m = card_mat(s, K + "kenney_circle_05_mask.png", energy=1.2, cut=0.02, core=0.8, prio=0, soft=True, erode=1.0)
+    pm = ppm(s, scale_curve=curve(s, [(0, 0.6), (0.3, 1.0), (1, 1.3)]), color=col(e["tint"]))
+    particles(s, "Halo", parent, m, quad(s, size * 1.8), pm, 1, life * 1.8, origin=origin, aabb=(-2, -2, -2, 4, 4, 4))
+    m = card_mat(s, K + "kenney_star_07_mask.png", energy=1.6, cut=0.02, core=0.7, prio=0, soft=True, erode=1.0)
+    pm = ppm(s, angle_min=-12.0, angle_max=12.0, scale_curve=curve(s, [(0, 0.4), (0.2, 1.0), (1, 0.7)]), color=col(e["tint"]))
+    particles(s, "Star", parent, m, quad(s, size * 2.2), pm, 1, life * 1.4, origin=origin, aabb=(-2, -2, -2, 4, 4, 4))
 
 
 def element_cards(s, e, kind):
@@ -194,7 +204,7 @@ def build_cast(name, e, path):
               aabb=(-1, -1, -1, 2, 2, 2))
     flash_layer(s, root, e, size=0.9)
     light(s, "Light", root, e["light"], 2.5)
-    for p, t in [("Pivot/Gather", 0.0), ("Pivot/Ring", 0.0), ("Pivot/Core", 0.05), ("Pivot/Flash", 0.34), ("Pivot/Glint", 0.34)]:
+    for p, t in [("Pivot/Gather", 0.0), ("Pivot/Ring", 0.0), ("Pivot/Core", 0.05), ("Pivot/Flash", 0.34), ("Pivot/Glint", 0.34), ("Pivot/Halo", 0.34), ("Pivot/Star", 0.34)]:
         s.restart_at(p, t)
     s.value_keys("Pivot/Light:light_energy", [0, 0.34, 0.6], [0.4, 2.2, 0.0], [1, 0.5, 1])
     s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=0.7)
@@ -212,9 +222,9 @@ def build_projectile(name, e, path):
                                                  "material_override": toon_mat(s, e, use_life=False, wobble=e["wobble"] or 0.03,
                                                                                noise_speed=(0.6, -1.2), tint=False)})
     # Glow: a flickering soft flare around the core.
-    gm = card_mat(s, "flare_sdf.png", energy=1.0, cut=0.5, core=0.8, prio=3)
+    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.9, cut=0.02, core=1.0, prio=0, soft=True)
     pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_min=0.8, scale_max=1.2, color=col(e["tint"]))
-    particles(s, "Glow", ".", gm, quad(s, 0.95), pm, 3, 0.18, 0.0, one_shot=False, local=True, emitting=True, aabb=(-1, -1, -1, 2, 2, 2))
+    particles(s, "Glow", ".", gm, quad(s, 1.5), pm, 2, 0.18, 0.0, one_shot=False, local=True, emitting=True, aabb=(-1, -1, -1, 2, 2, 2))
     # Trail: soft element-coloured dots left in world space, shrinking.
     tm = card_mat(s, "ember_mask.png", energy=1.4, cut=0.3, core=0.85, ramp=e["ramp"], erode=0.5, prio=1)
     pm = ppm(s, emission_shape=1, emission_sphere_radius=0.08, spread=180.0, initial_velocity_min=0.1, initial_velocity_max=0.4,
@@ -274,6 +284,15 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
         pm = ppm(s, particle_flag_align_y=True, direction=(0, 1, 0), spread=80.0, initial_velocity_min=3.5 * k, initial_velocity_max=6.5 * k,
                  gravity=(0, -7, 0), damping_min=2.0, damping_max=3.0, scale_min=0.7 * k, scale_max=1.4 * k)
         particles(s, "Burst", ".", m, mesh, pm, 16, 0.8, 0.95)
+    if b == "flame":
+        m2 = card_mat(s, K + "kenney_scorch_02_mask.png", energy=1.4, cut=0.05, core=0.7, ramp=e["ramp"], ramp_scale=1.2, prio=1, soft=True, erode=1.0)
+        pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_curve=curve(s, [(0, 0.5), (0.25, 1.0), (1, 1.2)]), color=col((1, 1, 1)))
+        particles(s, "Scorch", ".", m2, quad(s, 1.3 * k), pm, 2, 0.45, 0.9)
+    elif b == "swirl":
+        m2 = card_mat(s, K + "kenney_twirl_01_mask.png", energy=1.8, cut=0.05, core=0.8, prio=1, soft=True, erode=1.0)
+        pm = ppm(s, angle_min=-180.0, angle_max=180.0, angular_velocity_min=-720.0, angular_velocity_max=-480.0,
+                 scale_curve=curve(s, [(0, 1.3), (0.6, 0.6), (1, 0.2)]), color=col(e["tint"]))
+        particles(s, "Twirl", ".", m2, quad(s, 1.6 * k), pm, 3, 0.45, 0.9)
     # Sparks: small velocity-stretched streaks for every element.
     sm = card_mat(s, "spark_sdf.png", facing=1, energy=2.4, cut=0.5, core=0.74, ramp=e["ramp"], prio=3)
     pm = ppm(s, particle_flag_align_y=True, direction=(0, 1, 0), spread=180.0, initial_velocity_min=3.0 * k, initial_velocity_max=7.0 * k,
@@ -291,7 +310,8 @@ def build_hit(name, e, path, scale=1.0, extra_smoke=0):
         pm = ppm(s, scale_curve=curve(s, [(0, 0.4), (0.3, 1.0), (1, 1.2)]))
         particles(s, "Distort", ".", dm, quad(s, 1.6 * k), pm, 1, 0.45, aabb=(-2, -2, -2, 4, 4, 4))
     light(s, "Light", ".", e["light"], 3.5 * k, 0.0)
-    for p, t in [("Flash", 0.0), ("Glint", 0.0), ("Shock", 0.0), ("Ring", 0.0), ("Sparks", 0.0), ("Burst", 0.02), ("Puffs", 0.05)] + ([("Distort", 0.0)] if DISTORT and b in ("swirl", "flame") else []):
+    for p, t in ([("Flash", 0.0), ("Glint", 0.0), ("Halo", 0.0), ("Star", 0.0), ("Shock", 0.0), ("Ring", 0.0), ("Sparks", 0.0), ("Burst", 0.02), ("Puffs", 0.05)]
+                 + ([("Scorch", 0.0)] if b == "flame" else []) + ([("Twirl", 0.0)] if b == "swirl" else []) + ([("Distort", 0.0)] if DISTORT and b in ("swirl", "flame") else [])):
         s.restart_at(p, t)
     s.value_keys("Light:light_energy", [0, 0.04, 0.5], [0.0, 3.5 * k, 0.0], [1, 0.4, 1])
     s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=1.0 + 0.5 * (extra_smoke > 0))
@@ -358,7 +378,7 @@ def build_item_pickup(path):
     particles(s, "Beams", ".", bm, quad(s, 0.06, 0.9), pm, 10, 0.45, 0.9)
     flash_layer(s, ".", e, size=0.8, life=0.2, energy=2.4, origin=(0, 0.6, 0))
     light(s, "Light", ".", e["light"], 2.5, 0.0, (0, 0.6, 0))
-    for p, t in [("Ring", 0.0), ("Beams", 0.0), ("Sparkles", 0.04), ("Flash", 0.08), ("Glint", 0.08)]:
+    for p, t in [("Ring", 0.0), ("Beams", 0.0), ("Sparkles", 0.04), ("Flash", 0.08), ("Glint", 0.08), ("Halo", 0.08), ("Star", 0.08)]:
         s.restart_at(p, t)
     s.value_keys("Light:light_energy", [0, 0.08, 0.6], [0.0, 2.5, 0.0], [1, 0.5, 1])
     s.write(path, "ItemPickup", "Node3D", {"script": s.ext_res("Script", "res://vfx/vfx_effect.gd")}, anim_length=1.0)

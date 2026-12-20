@@ -32,6 +32,10 @@ uniform sampler2D breakup_tex : hint_default_white, filter_linear_mipmap, repeat
 uniform float breakup : hint_range(0.0, 1.0) = 0.0;
 uniform float breakup_scale : hint_range(0.1, 4.0) = 1.0;
 
+// Soft: for painted glow textures (no hard cut). The mask becomes the alpha and the
+// brightness, faded out by erode over life, so soft halos sit behind toon shapes.
+uniform bool soft = false;
+
 varying float life;
 varying flat int frame;
 varying vec2 seed;
@@ -70,6 +74,12 @@ void fragment() {
 		float n = texture(breakup_tex, UV * breakup_scale + seed).r;
 		m -= breakup * (1.0 - n) * (0.25 + 0.75 * life);
 	}
+	if (soft) {
+		float a = clamp((m - cut) / max(1.0 - cut, 0.001), 0.0, 1.0) * (1.0 - life * erode);
+		vec3 sc = use_ramp ? texture(ramp_tex, vec2(clamp(a * ramp_scale, 0.0, 1.0), 0.5)).rgb * COLOR.rgb : mix(COLOR.rgb, core_color.rgb, smoothstep(core_cut, 1.0, m));
+		ALBEDO = sc * energy * a;
+		ALPHA = COLOR.a * a;
+	} else {
 	float c = mix(cut, 0.98, life * erode);
 	if (m < c) {
 		discard;
@@ -86,4 +96,5 @@ void fragment() {
 	}
 	ALBEDO = col * energy;
 	ALPHA = COLOR.a;
+	}
 }

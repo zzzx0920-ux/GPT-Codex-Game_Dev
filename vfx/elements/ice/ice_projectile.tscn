@@ -4,7 +4,7 @@
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="2_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="3_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="4_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="5_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/ember_mask.png" id="6_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/ice_ramp.png" id="7_r"]
 [ext_resource type="Script" path="res://vfx/elements/element_flight.gd" id="8_r"]
@@ -40,13 +40,13 @@ shader_parameter/wobble = 0.0
 shader_parameter/tint_with_particle_color = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card3"]
-render_priority = 3
+render_priority = 0
 shader = ExtResource("4_r")
 shader_parameter/mask_tex = ExtResource("5_r")
 shader_parameter/facing = 0
-shader_parameter/energy = 1.0
-shader_parameter/cut = 0.5
-shader_parameter/core_cut = 0.8
+shader_parameter/energy = 0.9
+shader_parameter/cut = 0.02
+shader_parameter/core_cut = 1.0
 shader_parameter/core_color = Color(1, 1, 0.95, 1)
 shader_parameter/stretch = 1.0
 shader_parameter/erode = 0.0
@@ -54,6 +54,7 @@ shader_parameter/frames_h = 1
 shader_parameter/frames_v = 1
 shader_parameter/outline_width = 0.0
 shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+shader_parameter/soft = true
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm4"]
 gravity = Vector3(0, 0, 0)
@@ -64,7 +65,7 @@ scale_max = 1.2
 color = Color(0.75, 0.9, 1, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_quad5"]
-size = Vector2(0.95, 0.95)
+size = Vector2(1.5, 1.5)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card6"]
 render_priority = 1
@@ -171,7 +172,7 @@ material_override = SubResource("ShaderMaterial_toon2")
 material_override = SubResource("ShaderMaterial_card3")
 cast_shadow = 0
 emitting = true
-amount = 3
+amount = 2
 lifetime = 0.18
 one_shot = false
 explosiveness = 0.0
