@@ -8,7 +8,8 @@
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/pickup_ramp.png" id="6_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/spark_sdf.png" id="7_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="8_r"]
-[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="9_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="9_r"]
+[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="10_r"]
 
 [sub_resource type="Curve" id="Curve_curve1"]
 max_value = 1.6
@@ -170,11 +171,11 @@ rings = 8
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card19"]
 render_priority = 4
 shader = ExtResource("4_r")
-shader_parameter/mask_tex = ExtResource("5_r")
+shader_parameter/mask_tex = ExtResource("9_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 1.92
 shader_parameter/cut = 0.5
-shader_parameter/core_cut = 0.7
+shader_parameter/core_cut = 0.8
 shader_parameter/core_color = Color(1, 1, 0.95, 1)
 shader_parameter/stretch = 1.0
 shader_parameter/erode = 0.0
@@ -192,8 +193,8 @@ curve = SubResource("Curve_curve20")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm22"]
 gravity = Vector3(0, 0, 0)
-angle_min = 35.0
-angle_max = 55.0
+angle_min = -180.0
+angle_max = 180.0
 scale_curve = SubResource("CurveTexture_curvetex21")
 color = Color(1, 0.85, 0.4, 1)
 
@@ -292,7 +293,7 @@ _data = {
 }
 
 [node name="ItemPickup" type="Node3D"]
-script = ExtResource("9_r")
+script = ExtResource("10_r")
 
 [node name="Ring" type="GPUParticles3D" parent="."]
 transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0.03, 0)

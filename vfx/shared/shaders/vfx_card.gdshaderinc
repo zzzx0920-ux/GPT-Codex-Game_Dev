@@ -26,11 +26,19 @@ uniform sampler2D ramp_tex : source_color, filter_linear, repeat_disable;
 uniform float outline_width : hint_range(0.0, 0.2) = 0.0;
 uniform vec4 outline_color : source_color = vec4(0.1, 0.05, 0.1, 1.0);
 
+// Breakup: tiling noise subtracted from the mask as the particle ages, so erosion
+// leaves ragged, uneven holes instead of a clean shrinking outline (0 = off).
+uniform sampler2D breakup_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float breakup : hint_range(0.0, 1.0) = 0.0;
+uniform float breakup_scale : hint_range(0.1, 4.0) = 1.0;
+
 varying float life;
 varying flat int frame;
+varying vec2 seed;
 
 void vertex() {
 	life = clamp(INSTANCE_CUSTOM.y, 0.0, 1.0);
+	seed = fract(vec2(float(INSTANCE_ID) * 0.6180339, float(INSTANCE_ID) * 0.3819660));
 	int total = frames_h * frames_v;
 	frame = clamp(int(floor(INSTANCE_CUSTOM.z * float(total))), 0, total - 1);
 	vec3 pos = MODEL_MATRIX[3].xyz;
@@ -58,6 +66,10 @@ void vertex() {
 void fragment() {
 	vec2 cell = vec2(float(frame % frames_h), float(frame / frames_h));
 	float m = texture(mask_tex, (UV + cell) / vec2(float(frames_h), float(frames_v))).r;
+	if (breakup > 0.0) {
+		float n = texture(breakup_tex, UV * breakup_scale + seed).r;
+		m -= breakup * (1.0 - n) * (0.25 + 0.75 * life);
+	}
 	float c = mix(cut, 0.98, life * erode);
 	if (m < c) {
 		discard;

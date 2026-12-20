@@ -33,7 +33,8 @@ ELEMENTS = {
 
 # ------------------------------------------------------------------ building blocks
 def card_mat(s, tex, blend="add", facing=0, energy=2.0, energy_override=None, cut=0.5, core=0.75, ramp=None, frames=(1, 1), erode=0.0,
-             outline=0.0, outline_color=(0.1, 0.05, 0.1), prio=1, stretch=1.0, ramp_scale=0.9):
+             outline=0.0, outline_color=(0.1, 0.05, 0.1), prio=1, stretch=1.0, ramp_scale=0.9, breakup=0.0, breakup_tex="perlin_noise.png",
+             breakup_scale=1.0):
     energy = energy_override if energy_override is not None else energy
     shader = s.ext_res("Shader", SH + ("vfx_card.gdshader" if blend == "add" else "vfx_card_mix.gdshader"))
     props = {"render_priority": prio, "shader": shader, "shader_parameter/mask_tex": s.ext_res("Texture2D", T + tex),
@@ -41,6 +42,10 @@ def card_mat(s, tex, blend="add", facing=0, energy=2.0, energy_override=None, cu
              "shader_parameter/core_cut": core, "shader_parameter/core_color": col((1, 1, 0.95)), "shader_parameter/stretch": stretch,
              "shader_parameter/erode": erode, "shader_parameter/frames_h": frames[0], "shader_parameter/frames_v": frames[1],
              "shader_parameter/outline_width": outline, "shader_parameter/outline_color": col(outline_color)}
+    if breakup > 0.0:
+        props["shader_parameter/breakup"] = breakup
+        props["shader_parameter/breakup_scale"] = breakup_scale
+        props["shader_parameter/breakup_tex"] = s.ext_res("Texture2D", T + breakup_tex)
     if ramp:
         props["shader_parameter/use_ramp"] = "true"
         props["shader_parameter/ramp_scale"] = ramp_scale
@@ -149,8 +154,8 @@ def flash_layer(s, parent, e, size=0.9, life=0.16, energy=2.6, origin=(0, 0, 0))
     particles(s, "Flash", parent, toon_mat(s, core, dissolve_start=0.5, tint=False, rim=0.9), sphere(s, 0.2 * size, segs=16), pm, 1, life * 0.8,
               origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
     # ...with a smaller star glint turned 45 degrees so it does not read as a cross.
-    m = card_mat(s, "flare_sdf.png", energy=energy * 0.8, cut=0.5, core=0.7, prio=4)
-    pm = ppm(s, angle_min=35.0, angle_max=55.0, scale_curve=curve(s, [(0, 0.2), (0.3, 1.0), (1, 0.0)]), color=col(e["tint"]))
+    m = card_mat(s, "burst_sdf.png", energy=energy * 0.8, cut=0.5, core=0.8, prio=4)
+    pm = ppm(s, angle_min=-180.0, angle_max=180.0, scale_curve=curve(s, [(0, 0.2), (0.3, 1.0), (1, 0.0)]), color=col(e["tint"]))
     particles(s, "Glint", parent, m, quad(s, size * 0.6), pm, 1, life, origin=origin, aabb=(-1.5, -1.5, -1.5, 3, 3, 3))
 
 
@@ -160,12 +165,12 @@ def element_cards(s, e, kind):
         return card_mat(s, "droplet_sdf.png", facing=1, energy=1.6, cut=0.5, core=0.85, ramp=e["ramp"], prio=2), quad(s, 0.12, 0.2)
     if kind == "flame":
         return card_mat(s, "flame_atlas.png", energy=1.5, cut=0.5, core=0.97, ramp=e["ramp"], frames=(2, 2), erode=0.7, prio=2, energy_override=0.8,
-                        ramp_scale=0.55), quad(s, 0.4)
+                        ramp_scale=0.75, breakup=0.3, breakup_scale=0.8), quad(s, 0.4)
     if kind == "swirl":
         return card_mat(s, "swirl_sdf.png", blend="mix", energy=1.2, cut=0.5, core=1.1, ramp=e["ramp"], erode=0.6, outline=0.05,
-                        outline_color=(0.02, 0.0, 0.05), prio=2), quad(s, 0.5)
+                        outline_color=(0.02, 0.0, 0.05), prio=2, breakup=0.25, breakup_tex="cell_noise.png"), quad(s, 0.5)
     if kind == "shard":
-        return toon_mat(s, e, dissolve_start=0.55, tint=False, rim=0.7), crystal_mesh(s, 0.42, 0.07, seed=3)
+        return toon_mat(s, e, dissolve_start=0.55, tint=False, rim=0.92), crystal_mesh(s, 0.42, 0.07, seed=3)
     raise ValueError(kind)
 
 

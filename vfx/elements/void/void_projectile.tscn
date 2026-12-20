@@ -8,7 +8,8 @@
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/void_ramp.png" id="6_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card_mix.gdshader" id="7_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/swirl_sdf.png" id="8_r"]
-[ext_resource type="Script" path="res://vfx/elements/element_flight.gd" id="9_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cell_noise.png" id="9_r"]
+[ext_resource type="Script" path="res://vfx/elements/element_flight.gd" id="10_r"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_sphere1"]
 radius = 0.22
@@ -121,6 +122,9 @@ shader_parameter/frames_h = 1
 shader_parameter/frames_v = 1
 shader_parameter/outline_width = 0.05
 shader_parameter/outline_color = Color(0.02, 0, 0.05, 1)
+shader_parameter/breakup = 0.25
+shader_parameter/breakup_scale = 1.0
+shader_parameter/breakup_tex = ExtResource("9_r")
 shader_parameter/use_ramp = true
 shader_parameter/ramp_scale = 0.9
 shader_parameter/ramp_tex = ExtResource("6_r")
@@ -145,7 +149,7 @@ scale_curve = SubResource("CurveTexture_curvetex14")
 color = Color(1, 1, 1, 1)
 
 [node name="VoidProjectile" type="Node3D"]
-script = ExtResource("9_r")
+script = ExtResource("10_r")
 
 [node name="Core" type="MeshInstance3D" parent="."]
 cast_shadow = 0

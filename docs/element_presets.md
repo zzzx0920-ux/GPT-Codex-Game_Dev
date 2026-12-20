@@ -62,3 +62,15 @@ Both scripts are deterministic and use only the Python standard library plus Pil
 - Projectiles: core 0.17 → 0.22 m, softer glow, denser trail; the ice crystal keeps three colour bands.
 
 Ideas behind these changes, with links: [references.md](references.md).
+
+## Textures and materials (0.2.0)
+
+![Shape textures before and after: flat fills became interior gradients](images/element_textures_gradients.png)
+
+- **Interior gradients.** Flame, swirl, droplet, bolt, flare and spark masks kept their 0.5 edge but now rise to 1.0 at the thickest point (`shape_gradient` in `tools/element_textures.py`, `inner_gradient` in `tools/texture_lab.py`). Before, they saturated to flat white a few pixels inside the edge. Now one channel gives size (`cut`), a real hot core (`core_cut`), rim-first erosion and the full ramp.
+- **Flames** are hotter low and in the middle and broken up with noise, so the tips burn away first.
+- **`burst_sdf.png`**: an uneven 12-spike starburst for hit glints, replacing the flare cross.
+- **Card breakup** (`breakup`, `breakup_tex`, `breakup_scale` in `vfx_card.gdshaderinc`): tiling noise is subtracted from the mask as the particle ages, leaving ragged holes instead of a shrinking clean outline. Flames use Perlin noise, void swirls use cell noise. The default 0 keeps other effects unchanged.
+- Ice shards use a higher rim threshold so they keep three blue bands instead of reading white.
+
+Same techniques as the references: distance fields plus gradient maps, and noise erosion (see [references.md](references.md) and [texture_production.md](texture_production.md)).

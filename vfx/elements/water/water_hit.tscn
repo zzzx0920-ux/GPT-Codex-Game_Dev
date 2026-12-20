@@ -3,7 +3,7 @@
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="1_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="2_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="3_r"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/flare_sdf.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/burst_sdf.png" id="4_r"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_ring_wave.gdshader" id="5_r"]
 [ext_resource type="Script" path="res://vfx/slash/slash_arc_mesh.gd" id="6_r"]
 [ext_resource type="Texture2D" path="res://vfx/shared/textures/droplet_sdf.png" id="7_r"]
@@ -59,7 +59,7 @@ shader_parameter/mask_tex = ExtResource("4_r")
 shader_parameter/facing = 0
 shader_parameter/energy = 2.2399999999999998
 shader_parameter/cut = 0.5
-shader_parameter/core_cut = 0.7
+shader_parameter/core_cut = 0.8
 shader_parameter/core_color = Color(1, 1, 0.95, 1)
 shader_parameter/stretch = 1.0
 shader_parameter/erode = 0.0
@@ -77,8 +77,8 @@ curve = SubResource("Curve_curve7")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm9"]
 gravity = Vector3(0, 0, 0)
-angle_min = 35.0
-angle_max = 55.0
+angle_min = -180.0
+angle_max = 180.0
 scale_curve = SubResource("CurveTexture_curvetex8")
 color = Color(0.6, 0.85, 1, 1)
 
