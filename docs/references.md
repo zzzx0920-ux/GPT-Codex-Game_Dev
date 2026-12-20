@@ -34,3 +34,44 @@ Godot projects worth studying next to this toolkit. We link to them; no code or 
 - 80.lv, [How to set up lightning effects](https://80.lv/articles/how-to-set-up-lightning-effects-with-unreal-engine-5): short bolt lifetimes, flash then thin out.
 - realtimevfx, [Orson Favrel's sketchbook](https://realtimevfx.com/t/orson-favrel-vfx-sketchbook/22082/22): stroboscopic flicker on electric emissive.
 - z4gon, [Ice Attack VFX](https://z4gon.github.io/project/ice-attack-vfx-unity) and realtimevfx, [Glacier Grenade re-create](https://realtimevfx.com/t/destiny2-glacier-grenade-re-create/31298): Fresnel edge on ice.
+
+## Reading list by topic
+
+Talks, articles and breakdowns worth reading before changing an effect here. Each line says what to take from it and where it applies in this repository.
+
+### Principles: shape, colour, timing, readability
+
+- GDC 2017, [Art Directing VFX for Stylized Games](https://gdcvault.com/play/1024715/Art-Directing-VFX-for-Stylized) (Epic, Volition, Double Fine, Motiga; [free video note](https://gamedeveloper.com/design/video-tips-on-art-directing-vfx-for-stylized-games)): turn a game's art direction into VFX pillars. Applies to the element spec table.
+- GDC 2017, [Applying artistic principles to VFX design](https://gamedeveloper.com/art/video-applying-artistic-principles-to-vfx-design-for-games) (Blizzard and Riot): fundamentals that hold for any game.
+- GDC, [Real-Time VFX: A Visual Language Spectrum](https://gdcvault.com/play/1025230/Real-Time-VFX-A-Visual) and [VFX as a Game Design Language](https://gdcvault.com/play/1027899/Visual-Effects-Summit-VFX-as): effects as a vocabulary the player learns.
+- Game Developer, [VFX as game design tools in God of War Ragnarök and Halo Infinite](https://gamedeveloper.com/design/vfx-as-game-design-tools-the-ludology-of-vfx-in-god-of-war-ragnarok-and-halo-infinite): shape, colour, timing, scale, contrast; shapes for direction and area. Applies to ground rings and hit radius.
+- 80.lv, [World of Warcraft VFX overview (Luis Aguas)](https://80.lv/articles/world-of-warcraft-vfx-overview-from-luis-aguas/): silhouette, motion and value as the three components.
+- 80.lv, [From realism to stylization](https://80.lv/articles/from-realism-to-stylization-game-vfx-production/): less micro detail, larger shapes, animate on curves. Applies to our SDF masks and scale curves.
+- VFX Apprentice, [What is timing in VFX?](https://www.vfxapprentice.com/blog/the-soul-of-effects-what-is-timing-in-vfx): rhythm, pace and variation.
+
+### Stylized fire and smoke
+
+- Simon Trümpler, [Stylized VFX in RiME](https://simonschreibt.de/gat/stylized-vfx-in-rime/) (article and [Unreal Fest talk](https://www.unrealengine.com/events/unreal-fest-europe-2018/stylized-vfx-in-rime)): fire, smoke and waterfall from simple meshes, noise distortion and a colour lookup. The reference for our gradient-mapped flames.
+- Simon Trümpler, [Game Art Tricks](https://simonschreibt.de/?p=10809), including *How to create VFX textures* and *Cool stuff with textures* ([80.lv summary](https://80.lv/articles/simon-trumpler-cool-stuff-with-textures/)): textures that store data, not colour. Applies to `tools/texture_lab.py`.
+- GDQuest, [Stylized fire (3D) shader](https://godotshaders.com/shader/stylized-fire-3d/) (MinionsArt-style, Godot): world-space noise panned upward over a mask. A Godot starting point for a mesh fire.
+- 80.lv, [Stylized fire shader in Godot (Le Lu)](https://80.lv/articles/learn-how-to-create-stylized-fire-shader-in-godot): a swirling fire from a cylinder and shader maths.
+- Charles Boury, [Making Fire](https://charlesboury.fr/articles/fire-fx-breakdown.html): mesh, embers, smoke and light; frank shapes, ~180 particles at the biggest size. Applies to particle budgets.
+- 80.lv, [Campfire VFX (Erik Forsström)](https://80.lv/articles/creating-a-campfire-vfx-in-ue4): heat distortion from a normal map and soft mask; embers that flicker on a sine. Applies to `vfx_distort` and ember cards.
+- realtimevfx, [Simple fire shader breakdown](https://realtimevfx.com/t/simple-fire-shader-breakdown/11213): gradient mapping and a map that weights the wave per area.
+- 80.lv, [Creating a VFX explosion (Gasper Znoj)](https://80.lv/articles/creating-a-vfx-explosion-in-ue4): smoke meshes lit by a hand-set light vector, normal-map distortion. Same idea as `light_dir` in `vfx_toon_smoke`.
+- realtimevfx, [Toon smoke with Substance](https://realtimevfx.com/t/toon-smoke-unity-vfx-with-substance/11387) and [Stylized smoke texture breakdown](https://realtimevfx.com/t/stylized-smoke-texture-substance-designer-breakdown/30038): toon smoke shapes and a 2×2 flipbook from soft circles. Matches our `toon_smoke_atlas.png` layout.
+- Mitchell McClure, [2D toon shading for VFX flipbooks](https://mitjmcc.github.io/2D-toon-shading-for-vfx-flipbooks/): a generated normal map plus two-step toon lighting. Same technique as our smoke atlas.
+- 80.lv, [Anime-inspired stylized explosions with EmberGen](https://80.lv/articles/making-anime-inspired-stylized-3d-explosions-with-jangafx-s-embergen): stylized flipbooks without drawing every frame.
+
+### Water, ice and lightning
+
+- Simon Trümpler, [RiME: breaking down the stylized water](https://80.lv/articles/rime-breaking-down-the-stylized-water/): many simple meshes and particles for waterfalls and ripples. Candidate for a Water projectile ribbon.
+- 80.lv, [Water VFX with Niagara (Simran Vaidya)](https://80.lv/articles/making-vfx-with-unreal-engine-s-niagara/): an AOE splash built from animated meshes and an iterated water material.
+- 80.lv, [Ice spikes VFX tips](https://80.lv/articles/ice-spikes-vfx-production-tips-and-tricks): ice shader research and timing.
+- 80.lv, [Cartoony crystal shader in Unity (Sørb)](https://80.lv/articles/breakdown-creating-a-crystal-shader-in-unity): toon crystals; relevant to `crystal_shard_mesh.gd`.
+- 80.lv, [Stylized lightning in Blender with procedural textures](https://80.lv/articles/stylized-lighting-vfx-created-in-blender-with-procedural-textures): a procedural 3D texture on crossed planes, baked to a small sprite sheet. Candidate for `bolt_atlas.png`.
+- Epic community, [Stylized lightning in Niagara](https://forums.unrealengine.com/t/community-tutorial-from-concept-to-vfx-stylized-lightning-in-unreal-engine-5-niagara/2839603): shape, colour, timing, trails and glow for bolts.
+
+### Godot reference
+
+- Godot docs, [GPUParticles3D](https://docs.godotengine.org/en/4.8/classes/class_gpuparticles3d.html) and [ParticleProcessMaterial](https://docs.godotengine.org/cs/4.x/classes/class_particleprocessmaterial.html): transform align modes (`Z_BILLBOARD_Y_TO_VELOCITY`), trails, sub-emitters and the curves our generator writes.
