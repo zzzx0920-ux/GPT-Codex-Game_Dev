@@ -6,14 +6,14 @@ Godot projects worth studying next to this toolkit. We link to them; no code or 
 | --- | --- | --- | --- |
 | [gdquest-demos/godot-visual-effects](https://github.com/gdquest-demos/godot-visual-effects) | Code MIT, art CC BY 4.0 (credit GDQuest) | Particle layering, charge-up, shockwaves, fireballs, smooth trails | Cast → flight → hit timing in `build_element_presets.py` |
 | [gdquest-demos/godot-4-vfx-assets](https://github.com/gdquest-demos/godot-4-vfx-assets) | MIT | Godot 4 particle examples and shaders | `GPUParticles3D` setups in `vfx/elements` |
-| [gdquest-demos/godot-shaders](https://github.com/gdquest-demos/godot-shaders) | Dual licence (see repo) | 2D and 3D shader techniques with demos; still being ported to Godot 4 | `vfx/shared/shaders` |
+| [gdquest-demos/godot-shaders](https://github.com/gdquest-demos/godot-shaders) | Code MIT, art CC-BY-NC-SA | 2D and 3D shader techniques with demos | **Used:** the stylized fire shader and settings (code only) for `vfx/fire/fire.tscn` |
 | [eldskald/godot4-cel-shader](https://github.com/eldskald/godot4-cel-shader) | MIT | Cel lighting: diffuse curve, toon specular and Fresnel, outlines | `vfx_toon_mesh.gdshader` light bands and rim |
 | [atzuk4451/FlexibleToonShaderGD-4.0](https://github.com/atzuk4451/FlexibleToonShaderGD-4.0) | See repo | Band count, steepness, wrap and colour ramps as parameters | Ramp-driven colour in `vfx_card` |
 | [alexnikop/vfez-godot](https://github.com/alexnikop/vfez-godot) | MIT | Generating effects from parameters | Our spec table + generator approach |
 | [metanoia83/Godot-4.0-Motion-Trail](https://github.com/metanoia83/Godot-4.0-Motion-Trail) | See repo | Mesh-based motion trails | A ribbon trail for `*_projectile.tscn` (roadmap) |
 | [Calinou/kenney-particle-pack](https://github.com/Calinou/kenney-particle-pack) (Kenney Particle Pack) | CC0 | 80 painted particle sprites: flares, stars, smoke, twirls, scorches | **Used:** 7 textures in `vfx/shared/textures/cc0_kenney` (soft glow layer) |
 | [RPicster/Godot-particle-and-vfx-textures](https://github.com/RPicster/Godot-particle-and-vfx-textures) | CC0 | Lens-flare, light and particle textures with careful gradients, plus Blender sources | Candidate for more soft layers |
-| [REEBOO Stylized VFX Free Sample](https://godotengine.org/asset-library/asset/5561) | MIT | Inspector-tunable colour, size and timing; under 100 particles per effect | Particle budgets in `docs/vfx_guidelines.md` |
+| [REEBOO Stylized VFX Free Sample](https://github.com/REEBO0/reeboo-stylized-vfx-free) | MIT | Inspector-tunable colour, size and timing; under 100 particles per effect | **Used unchanged:** `addons/reeboo_vfx/` (hit spark, slash, pickup sparkle) |
 
 ## What we took from them (ideas, not files)
 

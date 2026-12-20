@@ -16,6 +16,7 @@
 - **Texture-first guideline** (`docs/vfx_guidelines.md` §8): shape from channel-packed textures on cards, motion from panning noise in the UVs, colour from a banded ramp; no visible primitive blobs
 - Looping fire replaced by **GDQuest's finished "Stylized fire"** (shader unchanged in `vfx/shared/shaders/third_party/`, MIT); its NC-licensed textures swapped for Kenney's CC0 `circle_05` and GDQuest's `CloudNoise` resource
 - Hit flashes use a flare SDF card instead of a toon sphere
+- **REEBOO Stylized VFX Free Sample** (MIT) added unchanged in `addons/reeboo_vfx/`: hit spark, slash, pickup sparkle; shown in the gallery (items 6–8)
 - **Textures start from finished CC0 art** (`source_art/`, `tools/cc0_textures.py`): lightning atlas from Kenney sparks, radial impact streaks from Raffaele Picca's `effect_2`, projectile orb disc and ring from Kenney circles (projectile cores are no longer spheres)
 - `docs/references.md`: open-source Godot VFX and toon-shading projects to study (linked, nothing copied)
 - Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)

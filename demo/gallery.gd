@@ -8,6 +8,9 @@ const ITEMS := [
 	{"name": "3. Sword slash", "info": "one-shot - arc band swept head to tail", "scene": "res://vfx/slash/slash.tscn", "time": 2.0},
 	{"name": "4. Ground blast (enemy)", "info": "telegraph fills up, then impact on the ring", "scene": "res://vfx/ground_blast/ground_blast.tscn", "time": 2.5, "team": Color(1.0, 0.28, 0.2)},
 	{"name": "5. Ground blast (ally)", "info": "same effect, team colour switched", "scene": "res://vfx/ground_blast/ground_blast.tscn", "time": 2.5, "team": Color(0.25, 0.6, 1.0)},
+	{"name": "6. Hit spark (REEBOO)", "info": "finished effect, MIT - addons/reeboo_vfx", "scene": "res://addons/reeboo_vfx/effects/hit_spark.tscn", "time": 1.6},
+	{"name": "7. Slash (REEBOO)", "info": "finished effect, MIT - addons/reeboo_vfx", "scene": "res://addons/reeboo_vfx/effects/slash.tscn", "time": 1.6},
+	{"name": "8. Pickup sparkle (REEBOO)", "info": "finished effect, MIT - loops", "scene": "res://addons/reeboo_vfx/effects/pickup_sparkle.tscn", "time": 2.5, "loop": true},
 ]
 
 @export var start_delay: float = 0.3
