@@ -33,7 +33,7 @@
 
 다시 만들기: `python3 tools/texture_lab.py vfx/shared/textures vfx/slash`
 
-## 2026-12-21: 불을 텍스처로 다시 만든 방법
+## 2026-12-21: 불을 텍스처로 다시 만든 방법 (이후 스타일라이즈 기준으로 한 번 더 수정: 불혀 여러 개 + 3톤 램프, 위 표 참고)
 
 ![flame_shape_mask 채널: R 모양, G 왜곡 가중치, B 침식](images/flame_shape_mask_channels.png)
 
@@ -58,7 +58,9 @@
 
 | 결과 텍스처 | 원본 (CC0) | 수정 내용 |
 |---|---|---|
-| `flame_shape_mask.png` | Kenney `muzzle_05` | 실루엣 → 내부 그라디언트·아래가 뜨겁게 + G 왜곡 가중치 + B 침식 |
+| `flame_shape_mask.png` | Kenney `flame_05` | 넓힌 혀 실루엣, 잘린 바닥을 둥글게 → 내부 그라디언트·아래가 뜨겁게 + G 왜곡 가중치 + B 침식 |
+| `flame_tongue_atlas.png` | Kenney `flame_05`, `flame_06` | 2×2(좌우 반전 포함) 불혀 아틀라스, 바닥 둥글게 + 내부 그라디언트 |
+| `fire_toon_ramp.png` | (직접) | 빨강 → 주황 → 노랑 3단 경계 + 끝 흰빛 |
 | `bolt_atlas.png` | Kenney `spark_05`, `spark_06`, `spark_01`, `spark_02` | 2×2 아틀라스, 번개선을 거리장으로 |
 | `impact_rays_mask.png` | Picca `effect_2` | 방사형 줄기, 대비만 올려 그라디언트 유지 |
 | `orb_disc_sdf.png`, `orb_ring_sdf.png` | Kenney `circle_05`, `circle_02` | 투사체 중심을 구 메시 대신 원판 + 고리 카드로 |
