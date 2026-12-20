@@ -348,17 +348,27 @@ def flame_card(s, name, mat, w, h, origin=(0, 0, 0), z=0.0):
 
 
 def build_fire(path):
-    """Texture-driven loop, no primitive blobs: three upright flame cards (back, main,
-    hot core) drawn by vfx_flame.gdshader from one channel-packed texture with panning
-    noise distortion and a banded ramp (the RiME approach), plus flickering embers, a
-    soft base glow and a light. See docs/texture_production.md."""
+    """Stylized campfire built from finished CC0 textures (Kenney flame_05/flame_06):
+    a steady body card (vfx_flame: panning-noise distortion, banded) plus separate tongue
+    cards of different heights that rise, swell and shrink, coloured with a hard
+    three-tone ramp (red outer, orange, yellow core). Stylized-fire rules: thick base
+    tapering to curved tips, several tongues of varied height, three flat tones."""
     s = Scene()
-    # Back flame: wider, cooler (lower ramp_scale), out of step with the main one.
-    flame_card(s, "FlameBack", flame_mat(s, seed=3.1, ramp_scale=0.7, energy=1.1, distort=0.2, erosion=0.4, prio=0), 1.0, 1.35, z=-0.02)
-    # Main flame.
-    flame_card(s, "Flame", flame_mat(s, seed=0.0, ramp_scale=1.0, energy=1.3, prio=1), 0.8, 1.15)
-    # Hot core: a higher cut leaves only the inner, brightest part of the same texture.
-    flame_card(s, "Core", flame_mat(s, seed=7.3, cut=0.66, ramp_scale=1.6, energy=1.5, distort=0.12, erosion=0.2, prio=2), 0.6, 0.75, z=0.02)
+    toon = "fire_toon_ramp.png"
+    # Body: wide back tongue and a hot inner one from the same texture.
+    flame_card(s, "FlameBack", flame_mat(s, ramp=toon, seed=3.1, ramp_scale=0.9, energy=1.15, distort=0.14, erosion=0.25, bands=0, prio=0),
+               0.75, 1.05, z=-0.02)
+    flame_card(s, "Core", flame_mat(s, ramp=toon, seed=7.3, cut=0.64, ramp_scale=1.4, energy=1.25, distort=0.1, erosion=0.15, bands=0, prio=2),
+               0.5, 0.7, z=0.02)
+    # Tongues: separate flames of varied height around the base, upright along their velocity.
+    tm = card_mat(s, "flame_tongue_atlas.png", blend="mix", facing=1, energy=1.0, cut=0.5, core=1.1, ramp=toon, ramp_scale=0.72, frames=(2, 2),
+                  erode=0.55, breakup=0.15, breakup_scale=0.7, prio=1)
+    pm = ppm(s, particle_flag_align_y=True, emission_shape=6, emission_ring_axis=(0, 1, 0), emission_ring_height=0.0, emission_ring_radius=0.2,
+             emission_ring_inner_radius=0.0, direction=(0, 1, 0), spread=8.0, initial_velocity_min=0.35, initial_velocity_max=0.7,
+             gravity=(0, 0.4, 0), anim_offset_max=1.0, scale_min=0.6, scale_max=1.25,
+             scale_curve=curve(s, [(0, 0.35), (0.3, 1.0), (1, 0.15)]), color=col((1, 1, 1)))
+    particles(s, "Tongues", ".", tm, quad(s, 0.32, 0.62), pm, 9, 0.6, 0.0, one_shot=False, emitting=True, preprocess=0.6,
+              origin=(0, 0.28, 0), aabb=(-1, -0.5, -1, 2, 3, 2))
     # Embers: tiny sparks that rise, drift and flicker (alternating bright/dim ramp keys).
     em = card_mat(s, "spark_sdf.png", facing=1, energy=2.2, cut=0.5, core=0.8, prio=3)
     pm = ppm(s, particle_flag_align_y=True, emission_shape=1, emission_sphere_radius=0.2, direction=(0, 1, 0), spread=25.0,
@@ -367,13 +377,13 @@ def build_fire(path):
              scale_min=0.5, scale_max=1.0, scale_curve=curve(s, [(0, 1.0), (1, 0.0)]),
              color_ramp=grad(s, [(0, (1, 0.95, 0.6)), (0.15, (1, 0.6, 0.2)), (0.3, (1, 0.9, 0.5)), (0.45, (0.9, 0.35, 0.1)),
                                  (0.6, (1, 0.75, 0.3)), (0.8, (0.7, 0.2, 0.08)), (1, (0.4, 0.08, 0.05))]))
-    particles(s, "Embers", ".", em, quad(s, 0.03, 0.1), pm, 16, 1.4, 0.0, one_shot=False, emitting=True, preprocess=1.4,
-              origin=(0, 0.35, 0), aabb=(-1.5, -0.5, -1.5, 3, 4, 3))
+    particles(s, "Embers", ".", em, quad(s, 0.03, 0.1), pm, 14, 1.4, 0.0, one_shot=False, emitting=True, preprocess=1.4,
+              origin=(0, 0.4, 0), aabb=(-1.5, -0.5, -1.5, 3, 4, 3))
     # Soft base glow (CC0 Kenney circle) so the fire lights its surroundings.
-    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.8, cut=0.02, core=1.0, prio=0, soft=True)
-    pm = ppm(s, scale_min=0.9, scale_max=1.1, color=col((1, 0.55, 0.2)))
-    particles(s, "Glow", ".", gm, quad(s, 1.8), pm, 2, 0.5, 0.0, one_shot=False, emitting=True, preprocess=0.5, local=True,
-              origin=(0, 0.4, 0), aabb=(-1, -1, -1, 2, 2, 2))
+    gm = card_mat(s, K + "kenney_circle_05_mask.png", energy=0.4, cut=0.02, core=1.0, prio=0, soft=True)
+    pm = ppm(s, scale_min=0.9, scale_max=1.1, color=col((1, 0.45, 0.15)))
+    particles(s, "Glow", ".", gm, quad(s, 1.9), pm, 2, 0.5, 0.0, one_shot=False, emitting=True, preprocess=0.5, local=True,
+              origin=(0, 0.35, 0), aabb=(-1, -1, -1, 2, 2, 2))
     light(s, "Light", ".", (1.0, 0.6, 0.25), 3.0, 1.2, (0, 0.5, 0))
     s.write(path, "Fire", "Node3D", {})
 
