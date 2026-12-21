@@ -13,7 +13,7 @@ import struct
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {".git", ".godot", ".github", "source_art", "addons"}
+SKIP_DIRS = {".git", ".godot", ".github", "source_art", "addons", "effects"}
 ALLOWED_NAMES = {
     "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md",
     ".gitignore", ".gitattributes", ".gdignore", "project.godot", "icon.svg",

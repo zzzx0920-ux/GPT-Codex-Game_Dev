@@ -1,0 +1,174 @@
+## Finished stylized effects that ship with their own textures, played by name at a
+## position and in a direction.
+##
+##   StylizedVfx.play("slash_steel", self, sword.global_position, -global_basis.z)
+##   StylizedVfx.play("lightning_strike", get_tree().current_scene, hit_point)
+##   StylizedVfx.shoot(get_tree().current_scene, muzzle.global_position, target_point, _on_hit)
+##   StylizedVfx.textures("explosion")      # the image files the effect is drawn with
+##
+## `position` and `direction` are world space. What direction does depends on the effect
+## (see `aim` in CATALOG and docs/stylized_effects.md). One-shots free themselves; for a
+## looping effect keep the returned node and free it, or parent it to something that moves.
+class_name StylizedVfx
+extends RefCounted
+
+## How an effect uses `direction`:
+## UP      stands on a surface: direction is the surface normal (default: straight up)
+## FACE    a flat effect that looks along direction (default: towards +Z)
+## SWING   a blade sweep in front of the attacker, direction is where the attack goes
+## POINT   a flipbook drawn pointing right, turned on screen to follow direction
+## NONE    always upright or the same from every side, direction is ignored
+enum Aim { UP, FACE, SWING, POINT, NONE }
+
+const CATALOG := {
+	"explosion": {"scene": "res://addons/explosion_vfx_lite/scenes/expl_fireball.tscn", "aim": Aim.NONE, "time": 1.4},
+	"fire_impact": {"scene": "res://addons/elemental_impacts_lite/scenes/elem_fire.tscn", "aim": Aim.NONE, "time": 1.4},
+	"rune_circle": {"scene": "res://addons/magic_cast_vfx_lite/scenes/cast_rune_circle.tscn", "aim": Aim.NONE, "time": 1.8},
+	"hit_spark": {"scene": "res://addons/emberset/effects/impact/hit_spark.tscn", "aim": Aim.NONE, "time": 1.6},
+	"lightning_strike": {"scene": "res://addons/emberset/effects/lightning/lightning_strike.tscn", "aim": Aim.UP, "time": 2.2},
+	"campfire": {"scene": "res://addons/emberset/effects/fire/campfire.tscn", "aim": Aim.UP},
+	"loot_beam": {"scene": "res://addons/emberset/effects/loot/loot_beam_rare.tscn", "aim": Aim.UP},
+	"portal": {"scene": "res://addons/emberset/effects/portal/arcane_portal.tscn", "aim": Aim.FACE},
+	"slash_steel": {"scene": "res://addons/rigmatik_sword_slash_vfx/sword_slash/sword_slash.tscn", "aim": Aim.SWING, "time": 1.6},
+	"slash_blood": {"scene": "res://addons/rigmatik_sword_slash_vfx/blood_slash/blood_slash.tscn", "aim": Aim.SWING, "time": 2.0},
+	"laser_muzzle": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-muzzle.tscn", "aim": Aim.POINT, "painted": true},
+	"laser_flight": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-flight.tscn", "aim": Aim.POINT, "painted": true},
+	"laser_hit": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-hit.tscn", "aim": Aim.POINT, "painted": true},
+	"shell_impact": {"scene": "res://effects/anvilfx-starter/shell-impact/shell-impact.tscn", "aim": Aim.NONE, "painted": true},
+	"repair_beam": {"scene": "res://effects/anvilfx-starter/repair-beam/repair-beam-beam.tscn", "aim": Aim.POINT, "painted": true},
+	"repair_aura": {"scene": "res://effects/anvilfx-starter/repair-beam/repair-beam-aura.tscn", "aim": Aim.NONE, "painted": true},
+}
+
+const SWING_TIME := 0.28
+const SWING_HALF_ANGLE := 80.0
+const SWING_TILT := 24.0
+
+
+static func ids() -> PackedStringArray:
+	return PackedStringArray(CATALOG.keys())
+
+
+static func is_looping(id: String) -> bool:
+	return id in ["campfire", "loot_beam", "portal", "laser_flight", "repair_beam", "repair_aura"]
+
+
+## Plays `id` at `position`. direction Vector3.ZERO keeps the effect's default.
+static func play(id: String, parent: Node, position: Vector3, direction := Vector3.ZERO, size := 1.0) -> Node3D:
+	if not CATALOG.has(id):
+		push_error("StylizedVfx: unknown effect \"%s\". Known: %s" % [id, ", ".join(ids())])
+		return null
+	var entry: Dictionary = CATALOG[id]
+	if entry.has("painted"):
+		return _play_painted(id, entry, parent, position, direction, size)
+
+	var fx: Node3D = load(entry["scene"]).instantiate()
+	# The packs name the same switches differently.
+	for property: StringName in [&"autoplay", &"auto_play", &"loop", &"auto_free"]:
+		if property in fx:
+			fx.set(property, false)
+	var holder := Node3D.new()
+	holder.name = id.to_pascal_case()
+	parent.add_child(holder)
+	holder.global_position = position
+	if entry["aim"] == Aim.SWING:
+		_add_swing(holder, fx, direction, size)
+	else:
+		if fx is EmbersetEffect:
+			fx.size = size  # read once in _ready(); scales particles and light range as well
+		else:
+			fx.scale = Vector3.ONE * size
+		holder.add_child(fx)
+		match entry["aim"]:
+			Aim.UP:
+				if direction != Vector3.ZERO:
+					holder.global_basis = Basis(Quaternion(Vector3.UP, direction.normalized()))
+			Aim.FACE:
+				if direction != Vector3.ZERO:
+					holder.global_basis = _facing(direction) * Basis(Vector3.UP, PI)
+		fx.play()
+	if entry.has("time"):
+		holder.create_tween().tween_callback(holder.queue_free).set_delay(entry["time"])
+	return holder
+
+
+## Muzzle flash, a bolt that flies from `from` to `to`, and the hit there. `on_hit` is
+## called with the point when the bolt arrives. Returns the flying bolt.
+static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable(), speed := 18.0, size := 1.0) -> Node3D:
+	var direction := to - from
+	play("laser_muzzle", parent, from, direction, size)
+	var bolt := play("laser_flight", parent, from, direction, size)
+	var flight := bolt.create_tween()
+	flight.tween_property(bolt, "global_position", to, maxf(from.distance_to(to) / speed, 0.02))
+	flight.tween_callback(func() -> void:
+		play("laser_hit", parent, to, direction, size)
+		if on_hit.is_valid():
+			on_hit.call(to)
+		bolt.queue_free())
+	return bolt
+
+
+## Paths of the image files an effect is drawn with.
+static func textures(id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not CATALOG.has(id):
+		return out
+	var scene: String = CATALOG[id]["scene"]
+	if CATALOG[id].has("painted"):
+		# AnvilFX lists its sheets in effect.json; the scene name ends with the sheet's.
+		var folder := scene.get_base_dir()
+		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("effect.json")))
+		var only := scene.get_file().get_basename().trim_prefix(folder.get_file()).trim_prefix("-")
+		for sheet: Dictionary in info["sheets"]:
+			if only == "" or sheet["name"] == only:
+				for layer: Dictionary in sheet["layers"]:
+					out.append(folder.path_join(layer["file"]))
+		return out
+	_collect_textures(scene, out, {})
+	out.sort()
+	return out
+
+
+static func _collect_textures(path: String, out: PackedStringArray, seen: Dictionary) -> void:
+	for line in ResourceLoader.get_dependencies(path):
+		var dependency := line.get_slice("::", 2) if "::" in line else line
+		if seen.has(dependency):
+			continue
+		seen[dependency] = true
+		if dependency.get_extension() in ["png", "webp", "jpg"]:
+			out.append(dependency)
+		elif dependency.get_extension() in ["tscn", "tres", "gd"]:
+			_collect_textures(dependency, out, seen)
+
+
+static func _play_painted(id: String, entry: Dictionary, parent: Node, position: Vector3, direction: Vector3, size: float) -> Node3D:
+	# The dark multiply layer of these sheets draws as a box in the Compatibility renderer.
+	var options := {"parent": parent, "scale": size, "holdout": 0.0, "loop": is_looping(id)}
+	if entry["aim"] == Aim.POINT and direction != Vector3.ZERO:
+		options["direction"] = direction.normalized()
+	return AnvilFX.spawn3d(entry["scene"], position, options)
+
+
+## The slash trails follow a moving weapon. This swings an invisible blade through an arc
+## centred on `direction`, so the slash can be played from a point and a direction alone.
+static func _add_swing(holder: Node3D, fx: Node3D, direction: Vector3, size: float) -> void:
+	var facing := _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
+	# Tilt the sweep towards the camera, or a side view would see the slash edge-on.
+	var tilt := -SWING_TILT
+	var camera := holder.get_viewport().get_camera_3d()
+	if camera and (camera.global_position - holder.global_position).dot(facing.x) < 0.0:
+		tilt = SWING_TILT
+	holder.global_basis = facing * Basis(Vector3.BACK, deg_to_rad(tilt))
+	var arm := Node3D.new()
+	arm.rotation_degrees.y = SWING_HALF_ANGLE
+	holder.add_child(arm)
+	fx.scale = Vector3.ONE * size
+	fx.rotation_degrees.x = -90.0  # the packs' blade is +Y; point it forward (-Z)
+	arm.add_child(fx)
+	fx.play()
+	arm.create_tween().tween_property(arm, "rotation_degrees:y", -SWING_HALF_ANGLE, SWING_TIME) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+static func _facing(direction: Vector3) -> Basis:
+	var d := direction.normalized()
+	return Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.99 else Vector3.BACK)

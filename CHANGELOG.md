@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **`StylizedVfx`**: 16 finished stylized effects that ship with textures, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
+- `demo/stylized_showcase.tscn` shows each effect's position, direction and textures; `docs/stylized_effects.md`
 - **Every main effect now uses finished MIT assets** instead of handmade ones: `vfx/hit_impact`, `slash`, `slam`, `extras`, `elements`, `fire` and the impact of `ground_blast`. Scene paths are unchanged; the earlier versions moved to `vfx/handmade/`. Thrust and the ground telegraph stay handmade
 - New finished effects in `addons/`, unchanged: water bolt (UNDALUX), ice lance (GLACILUX), dark bolt (GLYPHLUX), lightning, laser and EMP pulse (ARCFLUX), ground fissures (TERRALUX), fireball and smoke (PYROLUX)
 - `ElementVfx.Element.LIGHTNING`; `launch()` takes `size`, and `speed` 0 keeps the published speed

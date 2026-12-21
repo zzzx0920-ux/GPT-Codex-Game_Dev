@@ -15,6 +15,7 @@ Godot projects worth studying next to this toolkit. We link to them; no code or 
 | [RPicster/Godot-particle-and-vfx-textures](https://github.com/RPicster/Godot-particle-and-vfx-textures) | CC0 | Lens-flare, light and particle textures with careful gradients, plus Blender sources | Candidate for more soft layers |
 | [REEBOO Stylized VFX Free Sample](https://github.com/REEBO0/reeboo-stylized-vfx-free) | MIT | Inspector-tunable colour, size and timing; under 100 particles per effect | **Used unchanged:** `addons/reeboo_vfx/` (hit spark, slash, pickup sparkle) |
 | [gennai Free Godot 4 VFX](https://github.com/kai777123/godot-4-free-vfx) | MIT | One node per effect with palette resources; time-driven shaders | **Used unchanged** (commit 7549d83): nine folders in `addons/`, plus the fireball, smoke and shockwave samples from the author's separate repositories. Full list: [effect_references.md](effect_references.md) |
+| [AnvilFX](https://github.com/P51moustache/anvilfx), [Emberset Lite](https://github.com/jv18creator/emberset-lite), [seloc0des VFX Lite](https://github.com/seloc0des/godot-explosion-vfx-lite), [Rigmatik slashes](https://github.com/aturkkan94/rigmatik-sword-slash-vfx) | MIT; Rigmatik CC BY 4.0 | Painted flipbooks, small shared noise textures, shape masks tinted by presets | **Used unchanged** by `StylizedVfx`: [stylized_effects.md](stylized_effects.md) |
 
 ## What we took from them (ideas, not files)
 
