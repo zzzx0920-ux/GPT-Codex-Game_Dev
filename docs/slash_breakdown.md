@@ -1,5 +1,7 @@
 # 검기(슬래시) 이펙트 분해 — 실제 게임 방식으로 만들기
 
+> 이 문서는 직접 만든 버전(`vfx/handmade/`)의 분해입니다. 지금 `vfx/slash/`, `vfx/slam/`은 완성 에셋을 씁니다: [effect_references.md](effect_references.md)
+
 ![검기 단계별](images/slash_stages.png)
 
 공개된 게임 프로젝트(Unity **Chop Chop**, Godot **TPS Demo**, **REEBOO Stylized VFX**)의 이펙트 파일을 직접 열어 본 구조를 그대로 따라 만든 검기입니다. 다른 게임의 텍스처·메시는 쓰지 않았고, 모두 이 저장소에서 코드로 만들었습니다.
@@ -35,8 +37,8 @@ Slash (VfxEffect)                  ← 루트: 타임라인 재생, 끝나면 �
 
 | 부품 | 파일 | 방식 |
 |---|---|---|
-| 호 메시 | `vfx/slash/slash_arc_mesh.gd` | 코드로 만든 띠. **UV.x = 호를 따라(0 꼬리 → 1 머리), UV.y = 안쪽 → 칼날**. 바깥으로 갈수록 살짝 올라가고 호를 따라 상승해서 입체로 보임 |
-| 마스크 | `vfx/slash/slash_mask.png` (512×128), `tools/gen_slash_textures.py` | R: 꽉 찬 둥근 머리 + 가시로 갈라지는 꼬리 (단단한 경계), G: 칼날 쪽 밝은 심, B: 침식 노이즈 |
+| 호 메시 | `vfx/handmade/slash/slash_arc_mesh.gd` | 코드로 만든 띠. **UV.x = 호를 따라(0 꼬리 → 1 머리), UV.y = 안쪽 → 칼날**. 바깥으로 갈수록 살짝 올라가고 호를 따라 상승해서 입체로 보임 |
+| 마스크 | `vfx/handmade/slash/slash_mask.png` (512×128), `tools/gen_slash_textures.py` | R: 꽉 찬 둥근 머리 + 가시로 갈라지는 꼬리 (단단한 경계), G: 칼날 쪽 밝은 심, B: 침식 노이즈 |
 | 검기 셰이더 | `vfx_slash_mask.gdshader` | 마스크를 파티클 나이에 따라 호를 따라 **밀어서** 머리가 지나가게 함. `나이^0.45`로 빠르게 시작·천천히 끝. 후반부에 노이즈로 꼬리부터 침식. 색은 심/본체/꼬리 3단 |
 | 카드 셰이더 | `vfx_card.gdshader` | 카메라를 보는 카드 또는 **속도 방향으로 늘린 카드**. 마스크를 단단하게 자르고 중심만 흰색 |
 | 루트 | `vfx/vfx_effect.gd` | AnimationPlayer 재생, `finished` 신호, `auto_free`, `time_scale` |
@@ -53,7 +55,7 @@ func on_attack(reverse: bool) -> void:
     slash.play()
 ```
 
-한 번 쓰고 버릴 때는 `VfxSpawner.spawn(preload("res://vfx/slash/slash.tscn"), self, position)`.
+한 번 쓰고 버릴 때는 `VfxSpawner.spawn(preload("res://vfx/handmade/slash/slash.tscn"), self, position)`.
 데모: `demo/slash_showcase.tscn` (F6).
 
 ## 참고한 실제 파일

@@ -39,7 +39,7 @@
 
 ## 4. 메시 이펙트 — 3D에서 가장 큰 무기
 
-이 저장소의 이펙트는 모두 이 방식입니다: [불](../vfx/fire/fire.tscn)(구 메시 파티클), [타격](../vfx/hit_impact/hit_impact.tscn)(구·토러스·원뿔·큐브), [검기](../vfx/slash/slash.tscn)(UV를 펼친 호 메시 + 마스크, [분해 문서](slash_breakdown.md)). 셰이더는 [`vfx_toon_mesh`](../vfx/shared/shaders/vfx_toon_mesh.gdshader), [`vfx_slash_mask`](../vfx/shared/shaders/vfx_slash_mask.gdshader), [`vfx_card`](../vfx/shared/shaders/vfx_card.gdshader).
+이 저장소의 이펙트는 모두 이 방식입니다: [불](../vfx/fire/fire.tscn)(구 메시 파티클), [타격](../vfx/handmade/hit_impact/hit_impact.tscn)(구·토러스·원뿔·큐브), [검기](../vfx/handmade/slash/slash.tscn)(UV를 펼친 호 메시 + 마스크, [분해 문서](slash_breakdown.md)). 셰이더는 [`vfx_toon_mesh`](../vfx/shared/shaders/vfx_toon_mesh.gdshader), [`vfx_slash_mask`](../vfx/shared/shaders/vfx_slash_mask.gdshader), [`vfx_card`](../vfx/shared/shaders/vfx_card.gdshader).
 
 2D에서 프레임으로 그리던 것을 **간단한 메시 + 흐르는 텍스처**로 만듭니다.
 

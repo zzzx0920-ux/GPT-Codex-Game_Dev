@@ -24,11 +24,11 @@ var _t := SEGMENT
 
 func _ready() -> void:
 	Engine.time_scale = time_scale
-	$Camera3D.look_at_from_position(Vector3(1.6, 2.3, 5.2), Vector3(1.6, 0.9, 0))
-	for e in [ElementVfx.Element.WATER, ElementVfx.Element.FIRE, ElementVfx.Element.VOID, ElementVfx.Element.ICE]:
-		_segments.append({"name": ["Water", "Fire", "Void", "Ice"][e] + "  cast > flight > hit", "element": e})
-	for extra in [["Electric slash", ELECTRIC_SLASH, Vector3(1.8, 0.0, 0.0)], ["Explosion", EXPLOSION, Vector3(3.2, 1.0, 0.0)],
-			["Smoke burst", SMOKE, Vector3(3.2, 0.0, 0.0)], ["Item pickup", PICKUP, Vector3(1.6, 0.0, 0.8)]]:
+	$Camera3D.look_at_from_position(Vector3(1.8, 1.9, 4.1), Vector3(1.8, 1.05, 0))
+	for e in [ElementVfx.Element.WATER, ElementVfx.Element.FIRE, ElementVfx.Element.VOID, ElementVfx.Element.ICE, ElementVfx.Element.LIGHTNING]:
+		_segments.append({"name": ElementVfx.NAMES[e].capitalize() + "  cast > flight > hit", "element": e})
+	for extra in [["Electric slash", ELECTRIC_SLASH, Vector3(1.2, 0.0, 0.0)], ["Item pickup", PICKUP, Vector3(1.6, 0.5, 0.8)],
+			["Smoke burst", SMOKE, Vector3(2.2, 0.0, 0.3)], ["Explosion", EXPLOSION, Vector3(2.2, 0.0, 0.3)]]:
 		_segments.append({"name": extra[0], "scene": extra[1], "at": extra[2]})
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--segment="):
@@ -58,4 +58,4 @@ func _process(delta: float) -> void:
 func _play_element(e: ElementVfx.Element) -> void:
 	ElementVfx.cast(e, self, _hand.global_position)
 	await get_tree().create_timer(0.38).timeout
-	ElementVfx.launch(e, self, _hand.global_position, _target.global_position, 8.0, 0.25)
+	ElementVfx.launch(e, self, _hand.global_position, _target.global_position, 8.0, 0.6)

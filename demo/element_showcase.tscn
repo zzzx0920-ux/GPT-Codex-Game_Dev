@@ -4,15 +4,15 @@
 
 [sub_resource type="Environment" id="Environment_show"]
 background_mode = 1
-background_color = Color(0.02, 0.025, 0.04, 1)
+background_color = Color(0.03, 0.04, 0.065, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.25, 0.28, 0.35, 1)
+ambient_light_color = Color(0.5, 0.54, 0.62, 1)
 glow_enabled = true
 glow_intensity = 0.5
 glow_bloom = 0.05
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.16, 0.18, 0.22, 1)
+albedo_color = Color(0.3, 0.33, 0.38, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = SubResource("StandardMaterial3D_ground")
@@ -43,7 +43,7 @@ environment = SubResource("Environment_show")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 4, 0)
-light_energy = 0.35
+light_energy = 0.8
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 mesh = SubResource("PlaneMesh_ground")
@@ -68,7 +68,7 @@ mesh = SubResource("CylinderMesh_dummy")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 1.05, 0)
 
 [node name="Label" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.55, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.3, -0.5)
 billboard = 1
 pixel_size = 0.004
 text = ""

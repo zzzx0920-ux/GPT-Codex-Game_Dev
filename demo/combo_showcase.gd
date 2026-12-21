@@ -13,8 +13,8 @@ const MOVES := [
 ]
 const LOOP := 4.4
 
-@onready var _slash: VfxEffect = $Character/Slash
-@onready var _rising: VfxEffect = $Character/SlashRising
+@onready var _slash: VfxSequence = $Character/Slash
+@onready var _rising: VfxSequence = $Character/SlashRising
 @onready var _thrust: VfxEffect = $Character/Thrust
 @onready var _camera: Camera3D = $Camera3D
 @onready var _label: Label3D = $MoveName
@@ -47,10 +47,10 @@ func _play(i: int) -> void:
 	_label.text = MOVES[i]["name"]
 	match i:
 		0:
-			_slash.scale = Vector3.ONE
+			_slash.get_node("Arc").flip = false
 			_slash.play()
 		1:
-			_slash.scale = Vector3(1, 1, -1)
+			_slash.get_node("Arc").flip = true
 			_slash.play()
 		2:
 			_rising.play()

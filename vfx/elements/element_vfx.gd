@@ -1,20 +1,23 @@
-## One-line access to the element presets from game code (Dragonfly or any project).
+## One-line access to the element effects from game code.
 ##
 ##   ElementVfx.cast(ElementVfx.Element.FIRE, self, hand.global_position)
-##   ElementVfx.launch(ElementVfx.Element.FIRE, get_tree().current_scene, from, to)
-##   var flight := ElementVfx.attach_flight(ElementVfx.Element.ICE, my_projectile)   # my_projectile moves itself
-##   ...on impact: flight.stop(); ElementVfx.hit(ElementVfx.Element.ICE, get_tree().current_scene, contact_point)
+##   var shot := ElementVfx.launch(ElementVfx.Element.FIRE, get_tree().current_scene, from, to)
+##   shot.arrived.connect(func(point: Vector3) -> void: apply_damage(point))
+##   ElementVfx.hit(ElementVfx.Element.ICE, get_tree().current_scene, contact_point)
+##
+## The looks are finished MIT effects by gennai (addons/). They fly themselves, so for a
+## projectile that your own code moves use attach_flight(), which still uses the
+## handmade flight visuals and has no LIGHTNING version.
 class_name ElementVfx
 extends RefCounted
 
-enum Element { WATER, FIRE, VOID, ICE }
+enum Element { WATER, FIRE, VOID, ICE, LIGHTNING }
 
-const _NAMES := ["water", "fire", "void", "ice"]
+const NAMES: Array[String] = ["water", "fire", "void", "ice", "lightning"]
 
 
 static func scene_path(element: Element, stage: String) -> String:
-	var n: String = _NAMES[element]
-	return "res://vfx/elements/%s/%s_%s.tscn" % [n, n, stage]
+	return "res://vfx/elements/%s/%s_%s.tscn" % [NAMES[element], NAMES[element], stage]
 
 
 static func cast(element: Element, parent: Node, position: Vector3) -> Node3D:
@@ -25,14 +28,19 @@ static func hit(element: Element, parent: Node, position: Vector3) -> Node3D:
 	return VfxSpawner.spawn(load(scene_path(element, "hit")), parent, position)
 
 
-static func attach_flight(element: Element, projectile: Node3D) -> ElementFlight:
-	var flight: ElementFlight = load(scene_path(element, "projectile")).instantiate()
-	projectile.add_child(flight)
-	return flight
-
-
-static func launch(element: Element, parent: Node, from: Vector3, to: Vector3, speed := 9.0, arc_height := 0.0) -> ElementProjectile:
+## Flies from `from` to `to` and plays the hit there. speed 0 keeps the published speed.
+static func launch(element: Element, parent: Node, from: Vector3, to: Vector3, speed := 0.0, size := 1.0) -> ElementProjectile:
 	var p := ElementProjectile.new()
-	p.setup(load(scene_path(element, "projectile")), load(scene_path(element, "hit")), from, to, speed, arc_height)
+	p.setup(element, from, to, speed, size)
 	parent.add_child(p)
 	return p
+
+
+static func attach_flight(element: Element, projectile: Node3D) -> ElementFlight:
+	if element == Element.LIGHTNING:
+		push_error("ElementVfx: lightning is instant and has no flight visuals; use launch()")
+		return null
+	var n := NAMES[element]
+	var flight: ElementFlight = load("res://vfx/handmade/elements/%s/%s_projectile.tscn" % [n, n]).instantiate()
+	projectile.add_child(flight)
+	return flight

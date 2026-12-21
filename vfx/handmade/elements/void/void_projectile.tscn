@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card.gdshader" id="1_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/orb_disc_sdf.png" id="2_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/void_ramp.png" id="3_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/orb_ring_sdf.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cc0_kenney/kenney_circle_05_mask.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/ember_mask.png" id="6_r"]
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_card_mix.gdshader" id="7_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/swirl_sdf.png" id="8_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/cell_noise.png" id="9_r"]
+[ext_resource type="Script" path="res://vfx/handmade/elements/element_flight.gd" id="10_r"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card1"]
+render_priority = 4
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("2_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 1.0
+shader_parameter/cut = 0.5
+shader_parameter/core_cut = 0.97
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.0
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+shader_parameter/use_ramp = true
+shader_parameter/ramp_scale = 0.75
+shader_parameter/ramp_tex = ExtResource("3_r")
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad2"]
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card3"]
+render_priority = 5
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("4_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 1.6
+shader_parameter/cut = 0.55
+shader_parameter/core_cut = 0.85
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.0
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad4"]
+size = Vector2(0.62, 0.62)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card5"]
+render_priority = 0
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("5_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 0.9
+shader_parameter/cut = 0.02
+shader_parameter/core_cut = 1.0
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.0
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+shader_parameter/soft = true
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm6"]
+gravity = Vector3(0, 0, 0)
+angle_min = -180.0
+angle_max = 180.0
+scale_min = 0.8
+scale_max = 1.2
+color = Color(0.75, 0.4, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad7"]
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card8"]
+render_priority = 1
+shader = ExtResource("1_r")
+shader_parameter/mask_tex = ExtResource("6_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 1.4
+shader_parameter/cut = 0.3
+shader_parameter/core_cut = 0.85
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.5
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_color = Color(0.1, 0.05, 0.1, 1)
+shader_parameter/use_ramp = true
+shader_parameter/ramp_scale = 0.9
+shader_parameter/ramp_tex = ExtResource("3_r")
+
+[sub_resource type="Curve" id="Curve_curve9"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_curvetex10"]
+curve = SubResource("Curve_curve9")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm11"]
+gravity = Vector3(0, 0, 0)
+emission_shape = 1
+emission_sphere_radius = 0.08
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+scale_min = 0.8
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_curvetex10")
+color = Color(0.75, 0.4, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad12"]
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_card13"]
+render_priority = 2
+shader = ExtResource("7_r")
+shader_parameter/mask_tex = ExtResource("8_r")
+shader_parameter/facing = 0
+shader_parameter/energy = 1.2
+shader_parameter/cut = 0.5
+shader_parameter/core_cut = 1.1
+shader_parameter/core_color = Color(1, 1, 0.95, 1)
+shader_parameter/stretch = 1.0
+shader_parameter/erode = 0.6
+shader_parameter/frames_h = 1
+shader_parameter/frames_v = 1
+shader_parameter/outline_width = 0.05
+shader_parameter/outline_color = Color(0.02, 0, 0.05, 1)
+shader_parameter/breakup = 0.25
+shader_parameter/breakup_scale = 1.0
+shader_parameter/breakup_tex = ExtResource("9_r")
+shader_parameter/use_ramp = true
+shader_parameter/ramp_scale = 0.9
+shader_parameter/ramp_tex = ExtResource("3_r")
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad14"]
+size = Vector2(0.5, 0.5)
+
+[sub_resource type="Curve" id="Curve_curve15"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_curvetex16"]
+curve = SubResource("Curve_curve15")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm17"]
+gravity = Vector3(0, 0, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -540.0
+angular_velocity_max = -360.0
+scale_curve = SubResource("CurveTexture_curvetex16")
+color = Color(1, 1, 1, 1)
+
+[node name="VoidProjectile" type="Node3D"]
+script = ExtResource("10_r")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_quad2")
+material_override = SubResource("ShaderMaterial_card1")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_quad4")
+material_override = SubResource("ShaderMaterial_card3")
+
+[node name="Glow" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_card5")
+cast_shadow = 0
+emitting = true
+amount = 2
+lifetime = 0.18
+one_shot = false
+explosiveness = 0.0
+local_coords = true
+visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
+process_material = SubResource("ParticleProcessMaterial_ppm6")
+draw_pass_1 = SubResource("QuadMesh_quad7")
+
+[node name="Trail" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_card8")
+cast_shadow = 0
+emitting = true
+amount = 72
+lifetime = 0.42
+one_shot = false
+explosiveness = 0.0
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+process_material = SubResource("ParticleProcessMaterial_ppm11")
+draw_pass_1 = SubResource("QuadMesh_quad12")
+
+[node name="Secondary" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_card13")
+cast_shadow = 0
+emitting = true
+amount = 10
+lifetime = 0.4
+one_shot = false
+explosiveness = 0.0
+visibility_aabb = AABB(-3, -3, -3, 6, 6, 6)
+process_material = SubResource("ParticleProcessMaterial_ppm17")
+draw_pass_1 = SubResource("QuadMesh_quad14")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 0, 0)
+light_color = Color(0.7, 0.3, 1, 1)
+light_energy = 1.4
+omni_range = 2.5

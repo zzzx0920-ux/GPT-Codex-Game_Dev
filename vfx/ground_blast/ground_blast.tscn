@@ -1,9 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_mesh.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://vfx/shared/textures/perlin_noise.png" id="2_noise"]
 [ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_telegraph.gdshader" id="3_telegraph"]
 [ext_resource type="Script" path="res://vfx/ground_blast/ground_blast.gd" id="4_script"]
+[ext_resource type="PackedScene" path="res://addons/arcflux_fx/presets/3d/emp_pulse_small.tscn" id="5_pulse"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_telegraph"]
 render_priority = 0
@@ -19,131 +18,6 @@ shader_parameter/fade_out = 1.0
 [sub_resource type="PlaneMesh" id="PlaneMesh_telegraph"]
 size = Vector2(2, 2)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_column"]
-render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/color_light = Color(1, 1, 1, 1)
-shader_parameter/color_mid = Color(0.85, 0.85, 0.85, 1)
-shader_parameter/color_dark = Color(0.6, 0.6, 0.6, 1)
-shader_parameter/rim_color = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.12, 0.05, 0.1, 1)
-shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
-shader_parameter/rim_threshold = 0.8
-shader_parameter/noise_tex = ExtResource("2_noise")
-shader_parameter/noise_scale = 1.5
-shader_parameter/noise_speed = Vector2(0, -1)
-shader_parameter/use_particle_life = true
-shader_parameter/dissolve_start = 0.3
-shader_parameter/edge_width = 0.08
-shader_parameter/wobble = 0.0
-shader_parameter/tint_with_particle_color = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_column"]
-material = SubResource("ShaderMaterial_column")
-top_radius = 0.15
-bottom_radius = 0.35
-height = 1.6
-radial_segments = 16
-rings = 2
-
-[sub_resource type="Curve" id="Curve_column"]
-_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.2, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="CurveTexture_column"]
-curve = SubResource("Curve_column")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_column"]
-gravity = Vector3(0, 0, 0)
-scale_curve = SubResource("CurveTexture_column")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wave"]
-render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/color_light = Color(1, 1, 1, 1)
-shader_parameter/color_mid = Color(0.85, 0.85, 0.85, 1)
-shader_parameter/color_dark = Color(0.6, 0.6, 0.6, 1)
-shader_parameter/rim_color = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.12, 0.05, 0.1, 1)
-shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
-shader_parameter/rim_threshold = 0.8
-shader_parameter/noise_tex = ExtResource("2_noise")
-shader_parameter/noise_scale = 3.0
-shader_parameter/noise_speed = Vector2(0, 0)
-shader_parameter/use_particle_life = true
-shader_parameter/dissolve_start = 0.25
-shader_parameter/edge_width = 0.08
-shader_parameter/wobble = 0.0
-shader_parameter/tint_with_particle_color = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_wave"]
-material = SubResource("ShaderMaterial_wave")
-inner_radius = 0.88
-outer_radius = 1.0
-rings = 48
-ring_segments = 8
-
-[sub_resource type="Curve" id="Curve_wave"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.25, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 1.0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="CurveTexture_wave"]
-curve = SubResource("Curve_wave")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_wave"]
-gravity = Vector3(0, 0, 0)
-scale_curve = SubResource("CurveTexture_wave")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_spike"]
-render_priority = 0
-shader = ExtResource("1_shader")
-shader_parameter/color_light = Color(1, 1, 1, 1)
-shader_parameter/color_mid = Color(0.85, 0.85, 0.85, 1)
-shader_parameter/color_dark = Color(0.6, 0.6, 0.6, 1)
-shader_parameter/rim_color = Color(1, 1, 1, 1)
-shader_parameter/edge_color = Color(0.12, 0.05, 0.1, 1)
-shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.45)
-shader_parameter/rim_threshold = 0.8
-shader_parameter/noise_tex = ExtResource("2_noise")
-shader_parameter/noise_scale = 1.0
-shader_parameter/noise_speed = Vector2(0, 0)
-shader_parameter/use_particle_life = true
-shader_parameter/dissolve_start = 0.5
-shader_parameter/edge_width = 0.08
-shader_parameter/wobble = 0.0
-shader_parameter/tint_with_particle_color = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_spike"]
-material = SubResource("ShaderMaterial_spike")
-top_radius = 0.0
-bottom_radius = 0.06
-height = 0.45
-radial_segments = 8
-rings = 1
-
-[sub_resource type="Curve" id="Curve_spike"]
-_data = [Vector2(0, 1.0), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_spike"]
-curve = SubResource("Curve_spike")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spike"]
-particle_flag_align_y = true
-emission_shape = 6
-emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.0
-emission_ring_radius = 0.6
-emission_ring_inner_radius = 0.0
-direction = Vector3(0, 1, 0)
-spread = 25.0
-initial_velocity_min = 3.0
-initial_velocity_max = 5.0
-gravity = Vector3(0, -6, 0)
-damping_min = 4.0
-damping_max = 6.0
-scale_curve = SubResource("CurveTexture_spike")
-
 [node name="GroundBlast" type="Node3D"]
 script = ExtResource("4_script")
 
@@ -152,32 +26,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 mesh = SubResource("PlaneMesh_telegraph")
 material_override = SubResource("ShaderMaterial_telegraph")
 
-[node name="Column" type="GPUParticles3D" parent="."]
-emitting = false
-amount = 1
-lifetime = 0.35
+[node name="Pulse" parent="." instance=ExtResource("5_pulse")]
 one_shot = true
-explosiveness = 1.0
-visibility_aabb = AABB(-1, 0, -1, 2, 2, 2)
-process_material = SubResource("ParticleProcessMaterial_column")
-draw_pass_1 = SubResource("CylinderMesh_column")
-
-[node name="Shockwave" type="GPUParticles3D" parent="."]
-emitting = false
-amount = 1
-lifetime = 0.4
-one_shot = true
-explosiveness = 1.0
-visibility_aabb = AABB(-1.5, -0.5, -1.5, 3, 1, 3)
-process_material = SubResource("ParticleProcessMaterial_wave")
-draw_pass_1 = SubResource("TorusMesh_wave")
-
-[node name="Spikes" type="GPUParticles3D" parent="."]
-emitting = false
-amount = 14
-lifetime = 0.45
-one_shot = true
-explosiveness = 1.0
-visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
-process_material = SubResource("ParticleProcessMaterial_spike")
-draw_pass_1 = SubResource("CylinderMesh_spike")
+autoplay = false

@@ -1,49 +1,88 @@
-## Self-moving projectile used by ElementVfx.launch() and the test scene: flies from
-## its start to `target` at `speed`, then plays the hit preset there. In a real game
-## you normally keep your own projectile and only attach the flight preset to it.
+## Fires one published projectile preset at a point and reports when it lands.
+## Created by ElementVfx.launch(). Connect `arrived` for damage; it is emitted once.
 class_name ElementProjectile
 extends Node3D
 
 signal arrived(position: Vector3)
 
+const PRESETS := {
+	ElementVfx.Element.WATER: "res://addons/undalux_fx/presets/3d/projectile_bolt.tscn",
+	ElementVfx.Element.FIRE: "res://addons/pyrolux_fx/presets/3d/fireball_small.tscn",
+	ElementVfx.Element.VOID: "res://addons/glyphlux_fx/presets/3d/dark_bolt_orb.tscn",
+	ElementVfx.Element.ICE: "res://addons/glacilux_fx/presets/3d/projectile_ice_lance.tscn",
+	ElementVfx.Element.LIGHTNING: "res://addons/arcflux_fx/presets/3d/bolt_blue.tscn",
+}
+## The packs draw their projectiles at different sizes; this evens them out at size 1.
+const PRESET_SCALE := {ElementVfx.Element.WATER: 2.0}
+## Seconds the node stays after landing, so trails and built-in splashes can fade.
+const LINGER := 2.5
+
+var element := ElementVfx.Element.WATER
 var target := Vector3.ZERO
-var speed := 9.0
-var hit_scene: PackedScene
-var arc_height := 0.0
+var speed := 0.0
+var size := 1.0
 
-var _flight: ElementFlight
 var _start := Vector3.ZERO
-var _t := 0.0
-var _duration := 1.0
+var _landed := false
 
 
-func setup(flight_scene: PackedScene, p_hit_scene: PackedScene, from: Vector3, to: Vector3, p_speed: float, p_arc := 0.0) -> void:
-	hit_scene = p_hit_scene
+func setup(p_element: ElementVfx.Element, from: Vector3, to: Vector3, p_speed: float, p_size: float) -> void:
+	element = p_element
+	_start = from
 	target = to
 	speed = p_speed
-	arc_height = p_arc
-	_start = from
-	_duration = maxf(from.distance_to(to) / maxf(speed, 0.01), 0.05)
-	_flight = flight_scene.instantiate()
-	add_child(_flight)
+	size = p_size
 
 
 func _ready() -> void:
 	global_position = _start
+	var shot: Node3D = load(PRESETS[element]).instantiate()
+	if "autoplay" in shot:
+		shot.autoplay = false
+	if speed > 0.0 and "speed" in shot:
+		shot.speed = speed
+		if shot is GlaciluxProjectile3D:
+			shot.speed /= size  # this one multiplies speed by its scale
+	shot.scale = Vector3.ONE * size * PRESET_SCALE.get(element, 1.0)
+	var aim := target
+	if shot is GlaciluxProjectile3D:
+		shot.use_raycast = false  # land on `target`, like the other elements
+		shot.impact_preset = ""
+		# The lance is drawn ahead of its flight point: stop when the tip arrives.
+		var to_target := target - _start
+		aim -= to_target.normalized() * minf(shot.body_length * size, to_target.length() * 0.5)
+		if speed > 0.0 and to_target.length() > 0.0:
+			# Shorter path, same travel time: `arrived` stays on the requested speed.
+			shot.speed *= _start.distance_to(aim) / to_target.length()
+	elif shot is GlyphluxBolt3D:
+		shot.draw_hit = false
+	add_child(shot)
+	if shot.has_signal(&"hit"):
+		# The packs emit different arguments (point; point, normal; ...).
+		shot.connect(&"hit", _land.unbind(_hit_argument_count(shot)))
+	if shot is ArcfluxBolt3D:
+		shot.strike(_start, target)
+		get_tree().create_timer(shot.leader_time).timeout.connect(_land)
+	elif shot is PyroluxFireball3D:
+		shot.launch(_start, aim)
+	else:
+		shot.fire_at(aim)
 
 
-func _physics_process(delta: float) -> void:
-	_t = minf(_t + delta / _duration, 1.0)
-	var p := _start.lerp(target, _t) + Vector3.UP * sin(PI * _t) * arc_height
-	var dir := p - global_position
-	if dir.length_squared() > 1e-6:
-		look_at(global_position + dir, Vector3.UP if absf(dir.normalized().y) < 0.99 else Vector3.FORWARD)
-	global_position = p
-	if _t >= 1.0:
-		set_physics_process(false)
-		arrived.emit(target)
-		if hit_scene:
-			VfxSpawner.spawn(hit_scene, get_parent(), target)
-		_flight.reparent(get_parent())
-		_flight.stop()
-		queue_free()
+func _hit_argument_count(shot: Node) -> int:
+	for s in shot.get_signal_list():
+		if s["name"] == "hit":
+			return s["args"].size()
+	return 0
+
+
+func _land() -> void:
+	if _landed:
+		return
+	_landed = true
+	arrived.emit(target)
+	# Water and fire burst on their own; the others get their hit scene.
+	if element in [ElementVfx.Element.VOID, ElementVfx.Element.ICE, ElementVfx.Element.LIGHTNING]:
+		var burst := ElementVfx.hit(element, get_parent(), target)
+		burst.scale = Vector3.ONE * size
+	get_tree().create_timer(LINGER).timeout.connect(queue_free)

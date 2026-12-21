@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/pyrolux_fx/nodes_3d/pyrolux_smoke_3d.gd" id="1"]
+
+[node name="ChimneySmoke" type="Node3D"]
+script = ExtResource("1")
+color = Color(0.55, 0.55, 0.57, 0.6)
+puffs = 30
+source_radius = 0.15
+height = 6.0
+lifetime = 6.0
+puff_size = Vector2(0.4, 2.2)
+spread = 0.12
+opacity = 0.55

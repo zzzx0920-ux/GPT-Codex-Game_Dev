@@ -6,7 +6,7 @@ extends Node3D
 @export var swing_interval: float = 0.9
 @export var orbit_speed: float = 0.25
 
-@onready var _slash: VfxEffect = $Slash
+@onready var _slash: VfxSequence = $Slash
 @onready var _camera: Camera3D = $Camera3D
 
 var _timer := 0.0
@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 	_timer += delta
 	if _timer >= swing_interval:
 		_timer = 0.0
-		# Reverse swing = mirror the effect across its local Z.
-		_slash.scale = Vector3(1, 1, -1) if _reverse else Vector3.ONE
+		# Reverse swing: the published slash has a switch for it.
+		_slash.get_node("Arc").flip = _reverse
 		_reverse = not _reverse
 		_slash.play()
