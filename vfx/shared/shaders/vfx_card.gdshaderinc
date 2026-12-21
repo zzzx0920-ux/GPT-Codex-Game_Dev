@@ -13,11 +13,38 @@ uniform float shade_cut : hint_range(0.0, 1.0) = 0.6;
 // Shrinks the shape over the particle's life by raising the cut (toon-style fade).
 uniform float erode : hint_range(0.0, 1.0) = 0.0;
 
-varying float life;
 uniform vec4 shade_color : source_color = vec4(0.55, 0.5, 0.5, 1.0);
+// Atlas: pick a cell per particle from the process material's anim offset (0..1).
+uniform int frames_h = 1;
+uniform int frames_v = 1;
+// Gradient map: colour = ramp(value above the cut) x particle colour (instead of flat colour).
+uniform bool use_ramp = false;
+// How fast the ramp climbs from the edge colour to the hot centre (lower = more colour, less white).
+uniform float ramp_scale : hint_range(0.2, 3.0) = 0.9;
+uniform sampler2D ramp_tex : source_color, filter_linear, repeat_disable;
+// Outline band just inside the cut (visible with the alpha-blended version).
+uniform float outline_width : hint_range(0.0, 0.2) = 0.0;
+uniform vec4 outline_color : source_color = vec4(0.1, 0.05, 0.1, 1.0);
+
+// Breakup: tiling noise subtracted from the mask as the particle ages, so erosion
+// leaves ragged, uneven holes instead of a clean shrinking outline (0 = off).
+uniform sampler2D breakup_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float breakup : hint_range(0.0, 1.0) = 0.0;
+uniform float breakup_scale : hint_range(0.1, 4.0) = 1.0;
+
+// Soft: for painted glow textures (no hard cut). The mask becomes the alpha and the
+// brightness, faded out by erode over life, so soft halos sit behind toon shapes.
+uniform bool soft = false;
+
+varying float life;
+varying flat int frame;
+varying vec2 seed;
 
 void vertex() {
 	life = clamp(INSTANCE_CUSTOM.y, 0.0, 1.0);
+	seed = fract(vec2(float(INSTANCE_ID) * 0.6180339, float(INSTANCE_ID) * 0.3819660));
+	int total = frames_h * frames_v;
+	frame = clamp(int(floor(INSTANCE_CUSTOM.z * float(total))), 0, total - 1);
 	vec3 pos = MODEL_MATRIX[3].xyz;
 	float sx = length(MODEL_MATRIX[0].xyz);
 	if (facing == 0) {
@@ -41,14 +68,33 @@ void vertex() {
 }
 
 void fragment() {
-	float m = texture(mask_tex, UV).r;
-	if (m < mix(cut, 0.98, life * erode)) {
+	vec2 cell = vec2(float(frame % frames_h), float(frame / frames_h));
+	float m = texture(mask_tex, (UV + cell) / vec2(float(frames_h), float(frames_v))).r;
+	if (breakup > 0.0) {
+		float n = texture(breakup_tex, UV * breakup_scale + seed).r;
+		m -= breakup * (1.0 - n) * (0.25 + 0.75 * life);
+	}
+	if (soft) {
+		float a = clamp((m - cut) / max(1.0 - cut, 0.001), 0.0, 1.0) * (1.0 - life * erode);
+		vec3 sc = use_ramp ? texture(ramp_tex, vec2(clamp(a * ramp_scale, 0.0, 1.0), 0.5)).rgb * COLOR.rgb : mix(COLOR.rgb, core_color.rgb, smoothstep(core_cut, 1.0, m));
+		ALBEDO = sc * energy * a;
+		ALPHA = COLOR.a * a;
+	} else {
+	float c = mix(cut, 0.98, life * erode);
+	if (m < c) {
 		discard;
 	}
 	vec3 col = m > core_cut ? core_color.rgb : COLOR.rgb;
+	if (use_ramp) {
+		col = texture(ramp_tex, vec2(clamp((m - c) / max(1.0 - c, 0.001) * ramp_scale, 0.0, 1.0), 0.5)).rgb * COLOR.rgb;
+	}
+	if (m < c + outline_width) {
+		col = outline_color.rgb;
+	}
 	if (shade > 0.0 && m < shade_cut && m < core_cut) {
 		col = mix(col, col * shade_color.rgb, shade);
 	}
 	ALBEDO = col * energy;
 	ALPHA = COLOR.a;
+	}
 }

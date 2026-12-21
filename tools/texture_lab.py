@@ -8,8 +8,8 @@ shape, outline, erosion order and colour (through a ramp):
                         of Smoke"): RG = normal.xy, B = erosion order, A = coverage SDF
   slash_sdf_mask.png    512x128 slash: R = shape distance field (0.5 = edge, 1 = core),
                         G = motion-blurred brush streaks, B = tiling breakup noise
-  flare_sdf.png         four-point flare as a distance field (threshold = size + outline)
-  spark_sdf.png         tapered streak as a distance field
+  flare_sdf.png         round core + 4 long and 4 short rays, distance field with interior gradient
+  spark_sdf.png         tapered streak, distance field with interior gradient
   cell_noise.png        tiling cellular (Voronoi) noise, rounded cells for toon breakup
   *_ramp.png            gradient maps (LUT): value -> colour, swapped to recolour effects
 
@@ -117,10 +117,19 @@ Image.fromarray((np.stack([shape_grad, streak, noise], -1) * 255 + 0.5).astype(n
 n = 128
 yy, xx = (np.mgrid[0:n, 0:n] + 0.5) / n * 2 - 1
 ang = np.arctan2(yy, xx); rad = np.sqrt(xx ** 2 + yy ** 2)
-flare = rad < (0.2 + 0.72 * np.abs(np.cos(2 * ang)) ** 16)
-save_gray(sdf_from_mask(flare, 10), f'{shared}/flare_sdf.png')
+def inner_gradient(mask, spread, power=0.6):
+    # Like sdf_from_mask, but the inside keeps rising to 1.0 at the thickest point,
+    # so core_cut picks a real hot centre and erosion eats from the rim inward.
+    inside = ndimage.distance_transform_edt(mask)
+    outside = ndimage.distance_transform_edt(~mask)
+    inner = (inside / max(inside.max(), 1e-6)) ** power
+    return np.where(mask, 0.5 + 0.5 * inner, np.clip(0.5 - outside / (2.0 * spread), 0, 0.5))
+
+# Flare: round core, four long rays and four short diagonal rays.
+flare = (rad < 0.24) | (rad < (0.2 + 0.74 * np.abs(np.cos(2 * ang)) ** 22)) | (rad < (0.16 + 0.36 * np.abs(np.sin(2 * ang)) ** 30))
+save_gray(inner_gradient(flare, 10, 0.5), f'{shared}/flare_sdf.png')
 streak_shape = np.abs(xx) < 0.22 * np.clip(1 - np.abs(yy), 0, 1) ** 1.3
-save_gray(sdf_from_mask(streak_shape, 6), f'{shared}/spark_sdf.png')
+save_gray(inner_gradient(streak_shape, 6, 0.6), f'{shared}/spark_sdf.png')
 
 # ---------------------------------------------------------------- cellular noise
 m = 256; cells = 14

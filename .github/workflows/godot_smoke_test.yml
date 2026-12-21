@@ -8,6 +8,9 @@ jobs:
   run-demo:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     env:
       GODOT_VERSION: 4.4.1-stable
     steps:

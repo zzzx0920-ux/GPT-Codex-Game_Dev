@@ -33,6 +33,23 @@
 
 다시 만들기: `python3 tools/texture_lab.py vfx/shared/textures vfx/slash`
 
+## 2026-12-21: 출발점은 완성 텍스처
+
+모든 작업은 **이미 완성된 텍스처·이펙트를 찾아서 쓰는 것**으로 시작합니다. 완성 이펙트가 있으면 직접 만들지 않고 그대로 가져오고, 라이선스가 맞지 않는 부분만 바꿉니다. 처음부터 코드로 그리지 않고, 잘 그려진 실루엣·붓질을 가져와 우리 셰이더에 맞게 값을 다시 만듭니다.
+
+1. **찾기**: 재배포·수정이 허용된 라이선스(CC0 우선)만. 지금 쓰는 곳은 Kenney Particle Pack(CC0), Raffaele Picca의 Godot 파티클 텍스처(CC0). 상업 팩이나 출처가 불분명한 파일은 쓰지 않습니다.
+2. **원본 보관**: `source_art/cc0_*/`에 원본과 라이선스 파일을 그대로 둡니다(`source_art/README.md`에 출처 표).
+3. **수정**: `tools/cc0_textures.py`가 원본의 실루엣을 임계값으로 따고 → 거리 변환으로 내부 그라디언트(0.5 경계 → 1.0 심)를 만들고 → 필요한 채널(왜곡 가중치, 침식)을 묶습니다. 원본 붓질은 일부 섞어 남깁니다.
+4. **기록**: 어떤 원본이 어떤 텍스처가 되었는지 이 문서와 `source_art/README.md`에 적습니다.
+
+| 결과 텍스처 | 원본 (CC0) | 수정 내용 |
+|---|---|---|
+| 불 전체 (`vfx/fire/fire.tscn`) | GDQuest 완성 이펙트 "Stylized fire" (셰이더·설정 MIT) | 그대로 사용. NC 라이선스 텍스처 2장만 Kenney `circle_05`(CC0)와 GDQuest `CloudNoise`(MIT)로 교체 |
+| `bolt_atlas.png` | Kenney `spark_05`, `spark_06`, `spark_01`, `spark_02` | 2×2 아틀라스, 번개선을 거리장으로 |
+| `impact_rays_mask.png` | Picca `effect_2` | 방사형 줄기, 대비만 올려 그라디언트 유지 |
+| `orb_disc_sdf.png`, `orb_ring_sdf.png` | Kenney `circle_05`, `circle_02` | 투사체 중심을 구 메시 대신 원판 + 고리 카드로 |
+| `cc0_kenney/*_mask.png` (7장) | Kenney | 부드러운 글로 층용, 흑백 변환·축소만 |
+
 ## 텍스처를 만들 때 지킬 것
 
 1. **흑백 모양 대신 그라디언트.** 값이 "언제 사라지는지 / 얼마나 뜨거운지"를 뜻하게 만든다.
@@ -41,8 +58,14 @@
 4. **외곽선은 두 번째 임계값.** 별도 텍스처를 만들지 않는다.
 5. **연기는 노멀을 갖는다.** 평평한 흰 덩어리 대신 빛을 받는 입체 퍼프.
 6. **한 장에 변형 여러 개(아틀라스).** 파티클마다 다른 칸을 써서 반복이 안 보이게.
+7. **기본 도형 덩어리 금지.** 구·원뿔이 그대로 보이면 텍스처가 일을 안 한 것. 메시는 캔버스, 모양은 마스크.
+8. **움직임 정보도 텍스처에.** 왜곡 가중치(어디가 흔들리는지)와 침식 순서(어디가 먼저 사라지는지)를 채널에 넣는다.
+9. **완성 텍스처에서 시작.** 라이선스가 허용하는 완성 텍스처를 찾아 원본을 `source_art/`에 두고, 수정본은 스크립트로 만든다.
 
 ## Sources
+
+- [Simon Trümpler — Stylized VFX in RiME](https://simonschreibt.de/gat/stylized-vfx-in-rime/)
+- [Raff Ribeiro — Burning Room (RiME-style fire: RGB-packed shape + distortion, LUT)](https://raffribeiro.artstation.com/projects/eRWLmJ)
 
 - [realtimevfx.com Top topics](https://realtimevfx.com/top)
 - [Smoke Lighting and texture re-usability in Skull & Bones](https://realtimevfx.com/t/smoke-lighting-and-texture-re-usability-in-skull-bones/5339)

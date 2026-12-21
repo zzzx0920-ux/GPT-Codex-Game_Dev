@@ -1,6 +1,28 @@
 # Changelog
 
 ## Unreleased
+
+## 0.2.0 - 2026-12-22
+- **16 element presets**: Water, Fire, Void and Ice cast / flight / hit, plus electric slash, explosion, smoke burst and item pickup (`vfx/elements`, `vfx/extras`)
+- `ElementVfx` one-line API (`cast`, `launch`, `attach_flight`, `hit`), `ElementProjectile`, `ElementFlight`, procedural `crystal_shard_mesh.gd`
+- `tools/element_textures.py` (ramps, SDF masks, flame/bolt atlases, noises) and `tools/build_element_presets.py` + `tools/vfx_tscn.py` (scene writer)
+- `vfx_card` include: atlas frames, gradient ramp, optional outline band (defaults unchanged); `vfx_distort` shader (off by default)
+- `demo/element_showcase.tscn`, `docs/element_presets.md`, README landing GIF
+- Polish: round toon flash + 45° glint on hits, ground-plane shock rings, flame colour kept via `ramp_scale`, larger projectile cores and denser trails
+- Texture pass: interior-gradient shape masks (flame, swirl, droplet, bolt, flare, spark), new `burst_sdf.png`, noise `breakup` on cards (off by default)
+- Soft glow layer: 7 CC0 textures from Kenney's Particle Pack (`vfx/shared/textures/cc0_kenney`, credited) and a `soft` mode on cards
+- Research pass (sources cited in the docs): staggered hit layers with a second spark wave, flickering five-burst lightning with a strobe light curve, Fresnel-edged ice
+- Fix: `crystal_shard_mesh.gd` generated inward normals, so crystals rendered as solid rim colour
+- **Texture-first guideline** (`docs/vfx_guidelines.md` §8): shape from channel-packed textures on cards, motion from panning noise in the UVs, colour from a banded ramp; no visible primitive blobs
+- Looping fire replaced by **GDQuest's finished "Stylized fire"** (shader unchanged in `vfx/shared/shaders/third_party/`, MIT); its NC-licensed textures swapped for Kenney's CC0 `circle_05` and GDQuest's `CloudNoise` resource
+- Hit flashes use a flare SDF card instead of a toon sphere
+- **REEBOO Stylized VFX Free Sample** (MIT) added unchanged in `addons/reeboo_vfx/`: hit spark, slash, pickup sparkle; shown in the gallery (items 6–8)
+- **gennai Free Godot 4 VFX** (MIT) added unchanged: `addons/edgeflux_fx`, `pyrolux_fx`, `blastlux_fx`, `cinelux_fx` (12 presets); six are shown in the gallery (items 9–14)
+- **Textures start from finished CC0 art** (`source_art/`, `tools/cc0_textures.py`): lightning atlas from Kenney sparks, radial impact streaks from Raffaele Picca's `effect_2`, projectile orb disc and ring from Kenney circles (projectile cores are no longer spheres)
+- `docs/references.md`: open-source Godot VFX and toon-shading projects to study (linked, nothing copied)
+- Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)
+
+## 0.1.0 - 2026-12-14
 - **Texture pipeline** (`tools/texture_lab.py`) from realtimevfx / GDC / SIGGRAPH references: toon smoke atlas with normals + erosion + SDF, slash distance-field mask with brush streaks, SDF flare/spark, cell noise, colour ramps
 - `vfx_toon_smoke` shader; `vfx_slash_mask` now SDF + outline + gradient-mapped colour; slam dust uses toon smoke; old flat masks removed
 - `docs/texture_production.md`
