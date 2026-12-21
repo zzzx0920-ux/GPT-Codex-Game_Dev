@@ -8,13 +8,15 @@ const SHOTS := [
 	{"at": Vector3(0.0, 0.7, 0.0), "direction": Vector3(1, 1.4, 0)},
 	{"at": Vector3(2.6, 1.0, 0.0), "direction": Vector3(-1, 0, 0)},
 ]
-const SIZES := {"slash_steel": 1.7, "slash_blood": 1.7, "explosion": 0.8, "fire_impact": 1.0,
+const SIZES := {"slash_steel": 1.7, "slash_blood": 1.7, "slash_feather": 1.3, "parry": 1.0, "parry_light": 1.0,
+		"ping_move": 2.4, "ping_attack": 2.4, "explosion": 0.8, "fire_impact": 1.0,
 		"rune_circle": 1.2, "lightning_strike": 0.32, "portal": 0.7, "loot_beam": 0.8, "campfire": 1.3,
 		"laser_muzzle": 3.0, "laser_hit": 3.0, "shell_impact": 2.4, "repair_beam": 2.0, "repair_aura": 1.6}
 const AIMS := {
 	StylizedVfx.Aim.UP: "direction = surface normal",
 	StylizedVfx.Aim.FACE: "direction = where it faces",
 	StylizedVfx.Aim.SWING: "direction = where the attack goes",
+	StylizedVfx.Aim.SPRAY: "direction = where the sparks fly",
 	StylizedVfx.Aim.POINT: "direction = where it points",
 	StylizedVfx.Aim.NONE: "direction not used",
 }
@@ -35,6 +37,7 @@ var _queue := StylizedVfx.ids()
 func _ready() -> void:
 	_queue.remove_at(_queue.find("laser_flight"))  # shown flying by the shoot() step
 	_queue.append("shoot()")
+	_queue.append("beam()")
 	$Camera3D.look_at_from_position(Vector3(0, 1.7, 6.4), Vector3(0, 0.85, 0))
 	for shot: Dictionary in SHOTS:
 		_add_marker(shot["at"], shot["direction"])
@@ -65,6 +68,12 @@ func _show(id: String) -> void:
 		_show_textures("laser_flight")
 		for shot: Dictionary in SHOTS:
 			StylizedVfx.shoot(self, shot["at"], shot["at"] + shot["direction"].normalized() * 2.0, Callable(), 6.0, 3.0)
+		return
+	if id == "beam()":
+		_info.text = "StylizedVfx.beam(parent, from, to): stretched between two points"
+		_show_textures("repair_beam")
+		for shot: Dictionary in SHOTS:
+			_playing.append(StylizedVfx.beam(self, shot["at"], shot["at"] + shot["direction"].normalized() * 1.8, 2.0))
 		return
 	_info.text = AIMS[StylizedVfx.CATALOG[id]["aim"]]
 	_show_textures(id)

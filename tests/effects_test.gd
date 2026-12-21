@@ -43,7 +43,7 @@ func _run() -> void:
 
 	# Every one-shot frees itself.
 	for path in _scenes("res://vfx", []):
-		if "/handmade/" in path or "/fire/" in path and not "/elements/" in path:
+		if "/handmade/" in path or "/stylized/" in path or "/fire/" in path and not "/elements/" in path:
 			continue
 		var node := VfxSpawner.spawn(load(path), stage, from)
 		_check(node.global_position.is_equal_approx(from), path + " is placed")
@@ -95,6 +95,8 @@ func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 				_check(fx.global_basis.z.is_equal_approx(Vector3.RIGHT), id + " faces direction")
 			StylizedVfx.Aim.SWING:
 				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " swings along direction")
+			StylizedVfx.Aim.SPRAY:
+				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " sprays along direction")
 			StylizedVfx.Aim.POINT:
 				_check(fx.aim.is_equal_approx(Vector3.RIGHT), id + " points along direction")
 		await _wait(4.0)
@@ -115,3 +117,11 @@ func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 	StylizedVfx.shoot(stage, from, to, func(p: Vector3) -> void: hits.append(p))
 	await _wait(3.0)
 	_check(hits == [to], "shoot() reports one hit at the target")
+	var link := StylizedVfx.beam(stage, from, to)
+	await _wait(1.0)
+	link.set_ends(from, to * 2.0)
+	await _wait(1.0)
+	_check(is_instance_valid(link), "beam() stays until stopped")
+	link.stop()
+	await _wait(1.0)
+	_check(not is_instance_valid(link), "beam() frees itself after stop()")

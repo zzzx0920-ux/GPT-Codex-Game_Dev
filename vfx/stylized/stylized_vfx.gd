@@ -4,6 +4,7 @@
 ##   StylizedVfx.play("slash_steel", self, sword.global_position, -global_basis.z)
 ##   StylizedVfx.play("lightning_strike", get_tree().current_scene, hit_point)
 ##   StylizedVfx.shoot(get_tree().current_scene, muzzle.global_position, target_point, _on_hit)
+##   StylizedVfx.beam(get_tree().current_scene, tool.global_position, target_point)
 ##   StylizedVfx.textures("explosion")      # the image files the effect is drawn with
 ##
 ## `position` and `direction` are world space. What direction does depends on the effect
@@ -16,9 +17,13 @@ extends RefCounted
 ## UP      stands on a surface: direction is the surface normal (default: straight up)
 ## FACE    a flat effect that looks along direction (default: towards +Z)
 ## SWING   a blade sweep in front of the attacker, direction is where the attack goes
+## SPRAY   a burst whose long sparks fly along direction
 ## POINT   a flipbook drawn pointing right, turned on screen to follow direction
 ## NONE    always upright or the same from every side, direction is ignored
-enum Aim { UP, FACE, SWING, POINT, NONE }
+enum Aim { UP, FACE, SWING, SPRAY, POINT, NONE }
+
+const _PARRY := "res://addons/xsxb_slash/examples/parry_fable/textures/"
+const PARRY_IMAGES: Array[String] = [_PARRY + "flash.png", _PARRY + "smoke.png", _PARRY + "spark.png", _PARRY + "star.png"]
 
 const CATALOG := {
 	"explosion": {"scene": "res://addons/explosion_vfx_lite/scenes/expl_fireball.tscn", "aim": Aim.NONE, "time": 1.4},
@@ -31,10 +36,15 @@ const CATALOG := {
 	"portal": {"scene": "res://addons/emberset/effects/portal/arcane_portal.tscn", "aim": Aim.FACE},
 	"slash_steel": {"scene": "res://addons/rigmatik_sword_slash_vfx/sword_slash/sword_slash.tscn", "aim": Aim.SWING, "time": 1.6},
 	"slash_blood": {"scene": "res://addons/rigmatik_sword_slash_vfx/blood_slash/blood_slash.tscn", "aim": Aim.SWING, "time": 2.0},
+	"slash_feather": {"scene": "res://vfx/stylized/feather_slash.tscn", "aim": Aim.SWING, "time": 1.4},
+	"parry": {"scene": "res://vfx/stylized/parry.tscn", "aim": Aim.SPRAY, "time": 2.2, "images": PARRY_IMAGES},
+	"parry_light": {"scene": "res://vfx/stylized/parry_light.tscn", "aim": Aim.NONE, "time": 2.2, "images": PARRY_IMAGES},
 	"laser_muzzle": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-muzzle.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_flight": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-flight.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_hit": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-hit.tscn", "aim": Aim.POINT, "painted": true},
 	"shell_impact": {"scene": "res://effects/anvilfx-starter/shell-impact/shell-impact.tscn", "aim": Aim.NONE, "painted": true},
+	"ping_move": {"scene": "res://effects/anvilfx-starter/command-ping/command-ping-ping-move.tscn", "aim": Aim.NONE, "painted": true},
+	"ping_attack": {"scene": "res://effects/anvilfx-starter/command-ping/command-ping-ping-attack.tscn", "aim": Aim.NONE, "painted": true},
 	"repair_beam": {"scene": "res://effects/anvilfx-starter/repair-beam/repair-beam-beam.tscn", "aim": Aim.POINT, "painted": true},
 	"repair_aura": {"scene": "res://effects/anvilfx-starter/repair-beam/repair-beam-aura.tscn", "aim": Aim.NONE, "painted": true},
 }
@@ -85,6 +95,8 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 			Aim.FACE:
 				if direction != Vector3.ZERO:
 					holder.global_basis = _facing(direction) * Basis(Vector3.UP, PI)
+			Aim.SPRAY:
+				holder.global_basis = _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
 		fx.play()
 	if entry.has("time"):
 		holder.create_tween().tween_callback(holder.queue_free).set_delay(entry["time"])
@@ -107,12 +119,24 @@ static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable()
 	return bolt
 
 
+## A painted beam held between two points. Call set_ends(from, to) on the returned node
+## while they move, and stop() to let go.
+static func beam(parent: Node, from: Vector3, to: Vector3, width := 1.0) -> StylizedBeam:
+	var node := StylizedBeam.new()
+	node.set_ends(from, to)
+	node.width = width
+	parent.add_child(node)
+	return node
+
+
 ## Paths of the image files an effect is drawn with.
 static func textures(id: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	if not CATALOG.has(id):
 		return out
 	var scene: String = CATALOG[id]["scene"]
+	if CATALOG[id].has("images"):
+		return PackedStringArray(CATALOG[id]["images"])  # loaded by a recipe, not by the scene
 	if CATALOG[id].has("painted"):
 		# AnvilFX lists its sheets in effect.json; the scene name ends with the sheet's.
 		var folder := scene.get_base_dir()
