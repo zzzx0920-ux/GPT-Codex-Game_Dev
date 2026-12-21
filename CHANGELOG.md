@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: effect finder by type, Korean summary, CI and license badges, third-party license note
 
 ## 0.2.0 - 2026-12-22
 - **16 element presets**: Water, Fire, Void and Ice cast / flight / hit, plus electric slash, explosion, smoke burst and item pickup (`vfx/elements`, `vfx/extras`)
