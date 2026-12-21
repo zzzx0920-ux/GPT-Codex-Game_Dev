@@ -27,7 +27,14 @@ jobs:
         run: ./godot --headless --path . --import 2>&1 | tee import.log
       - name: Run the demo for 120 frames
         run: ./godot --headless --path . --quit-after 120 2>&1 | tee run.log
+      - name: Check generated projectile mask pixels
+        run: python3 tools/generate_projectile_masks.py --check
+      - name: Check projectile layers and timing
+        run: |
+          set -o pipefail
+          timeout 45s ./godot --headless --path . --script res://tools/check_projectile_layers.gd 2>&1 | tee projectile.log
+          grep -Fx PROJECTILE_LAYERS_PASS projectile.log
       - name: Fail on engine or script errors
         run: |
-          if grep -E "ERROR|SCRIPT ERROR|Parse Error" import.log run.log; then exit 1; fi
+          if grep -E "ERROR|SCRIPT ERROR|Parse Error" import.log run.log projectile.log; then exit 1; fi
           echo "No errors"
