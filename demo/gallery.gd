@@ -11,6 +11,12 @@ const ITEMS := [
 	{"name": "6. Hit spark (REEBOO)", "info": "finished effect, MIT - addons/reeboo_vfx", "scene": "res://addons/reeboo_vfx/effects/hit_spark.tscn", "time": 1.6},
 	{"name": "7. Slash (REEBOO)", "info": "finished effect, MIT - addons/reeboo_vfx", "scene": "res://addons/reeboo_vfx/effects/slash.tscn", "time": 1.6},
 	{"name": "8. Pickup sparkle (REEBOO)", "info": "finished effect, MIT - loops", "scene": "res://addons/reeboo_vfx/effects/pickup_sparkle.tscn", "time": 2.5, "loop": true},
+	{"name": "9. Hit spark (gennai EDGEFLUX)", "info": "finished effect, MIT - addons/edgeflux_fx", "scene": "res://addons/edgeflux_fx/presets/3d/hit_spark_steel.tscn", "time": 1.6, "loop": true, "at": Vector3(0, 0.6, 0)},
+	{"name": "10. Crescent slash (gennai EDGEFLUX)", "info": "finished effect, MIT - addons/edgeflux_fx", "scene": "res://addons/edgeflux_fx/presets/3d/slash_crescent_azure.tscn", "time": 1.6, "loop": true, "at": Vector3(0, 0.35, 0), "scale": 0.6, "pitch": 40.0},
+	{"name": "11. Explosion (gennai PYROLUX)", "info": "finished effect, MIT - addons/pyrolux_fx", "scene": "res://addons/pyrolux_fx/presets/3d/explosion_grenade.tscn", "time": 2.5, "loop": true, "scale": 0.3},
+	{"name": "12. Campfire (gennai PYROLUX)", "info": "finished effect, MIT - loops", "scene": "res://addons/pyrolux_fx/presets/3d/fire_campfire.tscn", "time": 2.5, "loop": true, "scale": 0.7},
+	{"name": "13. Pressure wave (gennai BLASTLUX)", "info": "finished effect, MIT - addons/blastlux_fx", "scene": "res://addons/blastlux_fx/presets/3d/shockwave_pressure_disc.tscn", "time": 2.0, "loop": true, "at": Vector3(0, 0.7, 0), "scale": 0.25},
+	{"name": "14. Cinder bolt (gennai CINELUX)", "info": "finished effect, MIT - addons/cinelux_fx", "scene": "res://addons/cinelux_fx/presets/3d/bolt_cinder_heavy.tscn", "time": 1.6, "loop": true, "at": Vector3(-1.4, 0.6, 0.6), "yaw": -90.0},
 ]
 
 @export var start_delay: float = 0.3
@@ -61,6 +67,9 @@ func _spawn(item: Dictionary) -> void:
 		_current = blast
 	elif item.get("loop", false):
 		_current = scene.instantiate()
+		_current.position = item.get("at", Vector3.ZERO)
+		_current.rotation_degrees = Vector3(item.get("pitch", 0.0), item.get("yaw", 0.0), 0.0)
+		_current.scale = Vector3.ONE * float(item.get("scale", 1.0))
 		add_child(_current)
 	else:
 		_current = VfxSpawner.spawn(scene, self, Vector3(0, 0.6, 0))

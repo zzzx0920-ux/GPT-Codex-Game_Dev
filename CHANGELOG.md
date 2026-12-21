@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.2.0 - 2026-12-21
+## 0.2.0 - 2026-12-22
 - **16 element presets**: Water, Fire, Void and Ice cast / flight / hit, plus electric slash, explosion, smoke burst and item pickup (`vfx/elements`, `vfx/extras`)
 - `ElementVfx` one-line API (`cast`, `launch`, `attach_flight`, `hit`), `ElementProjectile`, `ElementFlight`, procedural `crystal_shard_mesh.gd`
 - `tools/element_textures.py` (ramps, SDF masks, flame/bolt atlases, noises) and `tools/build_element_presets.py` + `tools/vfx_tscn.py` (scene writer)
@@ -17,6 +17,7 @@
 - Looping fire replaced by **GDQuest's finished "Stylized fire"** (shader unchanged in `vfx/shared/shaders/third_party/`, MIT); its NC-licensed textures swapped for Kenney's CC0 `circle_05` and GDQuest's `CloudNoise` resource
 - Hit flashes use a flare SDF card instead of a toon sphere
 - **REEBOO Stylized VFX Free Sample** (MIT) added unchanged in `addons/reeboo_vfx/`: hit spark, slash, pickup sparkle; shown in the gallery (items 6–8)
+- **gennai Free Godot 4 VFX** (MIT) added unchanged: `addons/edgeflux_fx`, `pyrolux_fx`, `blastlux_fx`, `cinelux_fx` (12 presets); six are shown in the gallery (items 9–14)
 - **Textures start from finished CC0 art** (`source_art/`, `tools/cc0_textures.py`): lightning atlas from Kenney sparks, radial impact streaks from Raffaele Picca's `effect_2`, projectile orb disc and ring from Kenney circles (projectile cores are no longer spheres)
 - `docs/references.md`: open-source Godot VFX and toon-shading projects to study (linked, nothing copied)
 - Onboarding: reproducible quick start pinned to Godot 4.4.1, contribution evidence (version, renderer, repro), CI smoke test propagates failures (#16)

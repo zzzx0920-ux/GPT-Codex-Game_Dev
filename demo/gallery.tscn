@@ -27,7 +27,7 @@ fov = 55.0
 mesh = SubResource("PlaneMesh_ground")
 
 [node name="Title" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.75, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.63, -0.6)
 billboard = 1
 pixel_size = 0.004
 text = "Effect"
@@ -36,7 +36,7 @@ outline_size = 10
 modulate = Color(1, 1, 1, 1)
 
 [node name="Info" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.56, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.44, -0.6)
 billboard = 1
 pixel_size = 0.004
 text = ""
