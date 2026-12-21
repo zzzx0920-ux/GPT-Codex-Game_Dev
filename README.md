@@ -1,6 +1,30 @@
-# Godot VFX Toolkit
+# Godot VFX Toolkit - free stylized 3D effects and shaders for Godot 4
 
-**Reusable stylized 3D effects for Godot 4 games.** Copy the scenes and shared shaders into your own project to add impacts, slashes and readable area warnings without building every effect from scratch. Each effect is editable in Godot. The repository also includes example scenes and a Python checker for asset naming and texture conventions.
+[![Godot smoke test](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/workflows/godot_smoke_test.yml/badge.svg?branch=main)](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/workflows/godot_smoke_test.yml)
+[![Asset standards](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/workflows/check_assets.yml/badge.svg?branch=main)](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/actions/workflows/check_assets.yml)
+![Godot 4.4+](https://img.shields.io/badge/Godot-4.4%2B-478cbf?logo=godotengine&logoColor=white)
+[![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**Reusable stylized 3D visual effects (VFX) for Godot Engine 4 games**: sword slashes, hit impacts, explosions, fire, smoke, magic projectiles and toon shaders, written in GDScript and Godot shaders. Copy the scenes and shared shaders into your own project to add impacts, slashes and readable area warnings without building every effect from scratch. Each effect is editable in Godot. The repository also includes example scenes and a Python checker for asset naming and texture conventions.
+
+**한국어:** Godot 4용 무료 스타일라이즈드 3D 이펙트 모음입니다. 검기, 타격, 폭발, 불, 연기, 속성 마법(물·불·얼음·공허)과 툰 셰이더를 씬 단위로 복사해 쓸 수 있습니다. 제작 지침: [VFX 가이드라인](docs/vfx_guidelines.md) · [텍스처 제작](docs/texture_production.md) · [2D에서 3D로](docs/2d_to_3d_vfx_tips.md)
+
+## Find an effect
+
+| Looking for | Open |
+| --- | --- |
+| Sword slash, weapon trail | `vfx/slash/`, `addons/edgeflux_fx/presets/3d/`, `addons/reeboo_vfx/effects/slash.tscn` |
+| Hit impact, hit spark | `vfx/hit_impact/`, `addons/edgeflux_fx/presets/3d/hit_spark_steel.tscn`, `addons/reeboo_vfx/effects/hit_spark.tscn` |
+| Explosion, shockwave | `vfx/extras/explosion.tscn`, `addons/pyrolux_fx/presets/3d/explosion_grenade.tscn`, `addons/blastlux_fx/presets/3d/` |
+| Fire, campfire, torch | `vfx/fire/fire.tscn`, `addons/pyrolux_fx/presets/3d/` |
+| Smoke | `vfx/extras/smoke_burst.tscn` |
+| Magic projectiles: water, fire, ice, void | `vfx/elements/`, `addons/cinelux_fx/presets/3d/` |
+| Lightning slash | `vfx/extras/electric_slash.tscn` |
+| Item pickup, loot sparkle | `vfx/extras/item_pickup.tscn`, `addons/reeboo_vfx/effects/pickup_sparkle.tscn` |
+| Area-of-effect telegraph, ground slam | `vfx/ground_blast/`, `vfx/slam/` |
+| Toon and dissolve shaders | `vfx/shared/shaders/` |
+
+Setup: [Quick start](#quick-start). Sources and licenses of third-party effects: [below](#finished-third-party-effects).
 
 ## New: 16 element presets
 
@@ -175,7 +199,7 @@ Full details:
 
 - **Open work:** follow the [issue tracker](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/issues) for smoke, shields, and mobile/web checks.
 - **In review:** [Tidal Breaker water study (#15)](https://github.com/zzzx0920-ux/GPT-Codex-Game_Dev/pull/15) is a separate draft, not part of `main`.
-- **Done in 0.2.0:** 16 element presets with a one-line API.
+- **Done in 0.2.0:** 16 element presets with a one-line API, and finished MIT effects from REEBOO and gennai.
 - **Planned:** validate import presets, check the presets on Mobile/Web renderers, and publish tagged releases. No published release is required to try the demo from source.
 
 ## Contributing
@@ -184,4 +208,4 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Exceptions: the looping fire shader is GDQuest's (MIT, `vfx/shared/shaders/third_party/`); CC0 textures in `vfx/shared/textures/cc0_kenney` and the originals in `source_art/` (Kenney's Particle Pack, Raffaele Picca's Godot particle textures) from which `tools/cc0_textures.py` derives the lightning, impact-streak and orb textures. See `source_art/README.md`.
+[MIT](LICENSE). Third-party parts keep their own licenses: REEBOO's and gennai's effects in `addons/` (MIT, license files inside each folder); the looping fire shader is GDQuest's (MIT, `vfx/shared/shaders/third_party/`); CC0 textures in `vfx/shared/textures/cc0_kenney` and the originals in `source_art/` (Kenney's Particle Pack, Raffaele Picca's Godot particle textures) from which `tools/cc0_textures.py` derives the lightning, impact-streak and orb textures. See `source_art/README.md`.
