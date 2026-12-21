@@ -9,8 +9,6 @@ Sixteen ready-to-use 3D effects for Godot 4, generated from one set of shared te
 | Water, Fire, Void, Ice | `vfx/handmade/elements/<element>/<element>_cast.tscn`, `_projectile.tscn`, `_hit.tscn` |
 | Extras | `vfx/handmade/extras/electric_slash.tscn`, `explosion.tscn`, `smoke_burst.tscn`, `item_pickup.tscn` |
 
-![Every preset at half speed](images/element_presets.gif)
-
 ![Hit stages: Water, Fire, Void, Ice and the explosion at 30, 80, 150, 250 and 400 ms](images/element_hits_stages.png)
 
 ## Try it

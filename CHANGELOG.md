@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **Every main effect now uses finished MIT assets** instead of handmade ones: `vfx/hit_impact`, `slash`, `slam`, `extras`, `elements`, `fire` and the impact of `ground_blast`. Scene paths are unchanged; the earlier versions moved to `vfx/handmade/`. Thrust and the ground telegraph stay handmade
+- New finished effects in `addons/`, unchanged: water bolt (UNDALUX), ice lance (GLACILUX), dark bolt (GLYPHLUX), lightning, laser and EMP pulse (ARCFLUX), ground fissures (TERRALUX), fireball and smoke (PYROLUX)
+- `ElementVfx.Element.LIGHTNING`; `launch()` takes `size`, and `speed` 0 keeps the published speed
+- **Changed:** `launch()` no longer has `arc_height`; projectiles fly straight. The roots of `vfx/slash` and `vfx/slam` are `VfxSequence`, not `VfxEffect` (same `play()`, `autoplay`, `auto_free`, `finished`). `vfx/` now needs `addons/`
+- `VfxSequence`: plays several presets as one effect
+- `tests/effects_test.gd`, run in CI
+- `docs/effect_references.md`: the reference behind each effect, and the source and commit of each asset
+- Brighter demo scenes, so smoke and water are visible
 - README: effect finder by type, Korean summary, CI and license badges, third-party license note
 
 ## 0.2.0 - 2026-12-22

@@ -44,7 +44,7 @@
 
 | 결과 텍스처 | 원본 (CC0) | 수정 내용 |
 |---|---|---|
-| 불 전체 (`vfx/fire/fire.tscn`) | GDQuest 완성 이펙트 "Stylized fire" (셰이더·설정 MIT) | 그대로 사용. NC 라이선스 텍스처 2장만 Kenney `circle_05`(CC0)와 GDQuest `CloudNoise`(MIT)로 교체 |
+| 불 전체 (`vfx/fire/fire_gdquest.tscn`) | GDQuest 완성 이펙트 "Stylized fire" (셰이더·설정 MIT) | 그대로 사용. NC 라이선스 텍스처 2장만 Kenney `circle_05`(CC0)와 GDQuest `CloudNoise`(MIT)로 교체 |
 | `bolt_atlas.png` | Kenney `spark_05`, `spark_06`, `spark_01`, `spark_02` | 2×2 아틀라스, 번개선을 거리장으로 |
 | `impact_rays_mask.png` | Picca `effect_2` | 방사형 줄기, 대비만 올려 그라디언트 유지 |
 | `orb_disc_sdf.png`, `orb_ring_sdf.png` | Kenney `circle_05`, `circle_02` | 투사체 중심을 구 메시 대신 원판 + 고리 카드로 |
