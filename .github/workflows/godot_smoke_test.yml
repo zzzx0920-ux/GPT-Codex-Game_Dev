@@ -31,3 +31,14 @@ jobs:
         run: |
           if grep -E "ERROR|SCRIPT ERROR|Parse Error" import.log run.log; then exit 1; fi
           echo "No errors"
+      - name: Check Tidal Breaker impact, surface, and surroundings
+        shell: bash
+        run: |
+          for layer in impact surface surround; do
+            log="tidal-${layer}.log"
+            marker="TIDAL_${layer^^}_PASS"
+            # A failed GDScript assertion may stop the script before quit().
+            timeout --kill-after=5s 60s ./godot --headless --path . --rendering-method gl_compatibility --script "res://tools/check_tidal_${layer}.gd" 2>&1 | tee "$log"
+            if grep -E 'ERROR|Parse Error' "$log"; then exit 1; fi
+            grep -q "^$marker " "$log"
+          done
