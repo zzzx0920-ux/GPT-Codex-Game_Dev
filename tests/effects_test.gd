@@ -75,6 +75,7 @@ func _run() -> void:
 	await _check_stylized(stage, from, to)
 	await _check_warnings(stage)
 	await _check_helpers(stage)
+	await _check_attacks(stage)
 	_check(stage.get_child_count() == 0, "nothing is left behind (%d nodes)" % stage.get_child_count())
 	print("RESULT effects_test checks=%d failed=%d" % [_checks, _failed])
 	quit(1 if _failed else 0)
@@ -168,6 +169,10 @@ func _check_helpers(stage: Node3D) -> void:
 	var reds: Array = [first, second].map(func(fx: Node) -> Variant:
 		return (fx.find_children("*", "GeometryInstance3D", true, false)[0].material_override as ShaderMaterial).get_shader_parameter("secondary_color"))
 	_check(reds[0] == Color.RED and reds[1] != Color.RED, "tint() recolours one effect, not its copies")
+	var claw: ShaderMaterial = first.find_child("Claw1", true, false).material_override
+	var before: float = claw.get_shader_parameter("claw_factor")
+	await _wait(0.1)
+	_check(claw.get_shader_parameter("claw_factor") != before, "a tinted effect keeps animating")
 	first.free()
 	second.free()
 	var body := MeshInstance3D.new()
@@ -177,3 +182,29 @@ func _check_helpers(stage: Node3D) -> void:
 	await _wait(4.0)
 	_check(burn != null and burn.get_state() == CineluxDissolve3D.State.DISSOLVED, "dissolve() burns a mesh away")
 	body.free()
+
+
+func _check_attacks(stage: Node3D) -> void:
+	for attack in AttackVfx.names():
+		var hits: Array = []
+		var started := AttackVfx.strike(attack, stage, Vector3.ZERO, Vector3(3, 0, 0),
+				func(point: Vector3, direction: Vector3) -> void: hits.append([point, direction]))
+		_check(started, attack + " attack plays")
+		await _wait(1.0)
+		_check(hits.size() == 1 and hits[0][0].is_equal_approx(Vector3(3, 1, 0)) and hits[0][1].is_equal_approx(Vector3.RIGHT),
+				attack + " attack reports one hit on the enemy, with its direction")
+	var enemy := MeshInstance3D.new()
+	enemy.mesh = BoxMesh.new()
+	stage.add_child(enemy)
+	HitReaction.play(enemy, Vector3.RIGHT, 10)
+	_check(enemy.material_overlay != null, "a hit flashes the enemy")
+	_check(Engine.time_scale < 1.0, "a hit stops the game for a moment")
+	var until := Time.get_ticks_msec() + 3000
+	while Engine.time_scale < 1.0 and Time.get_ticks_msec() < until:
+		await process_frame
+	_check(is_equal_approx(Engine.time_scale, 1.0), "the game speed comes back")
+	await _wait(0.5)
+	_check(enemy.material_overlay == null, "the flash ends")
+	_check(is_equal_approx(enemy.position.x, HitReaction.PUSH), "a hit pushes the enemy back")
+	enemy.free()
+	await _wait(4.5)  # the longest attack effect

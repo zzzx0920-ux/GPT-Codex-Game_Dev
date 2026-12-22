@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **`demo/battle.tscn`**: a knight fights skeletons with 12 attacks. `AttackVfx.strike()` plays an attack from the attacker to the enemy, `HitReaction.play()` the reaction; `docs/combat_effects.md`. Characters: KayKit (CC0)
 - **`StylizedVfx`**: 50 finished stylized effects, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `beam()` between two moving points; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite, XSXB-Slash (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
 - New in `addons/`: Binbun muzzle flashes and free Battle, Dark Magic, Electric and Elemental Magic FX (CC0), Priyansh Singh's fiery slash, Dezimos constructive telegraphs (MIT)
 - **`GroundWarning.warn()`**: finished circle, ring, cone, line and cross warnings with a callback at the hit; `demo/ground_warnings.tscn`

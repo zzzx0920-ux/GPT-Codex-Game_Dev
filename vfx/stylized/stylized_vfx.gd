@@ -119,6 +119,7 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 	for property: StringName in [&"autoplay", &"auto_play", &"loop", &"auto_free"]:
 		if property in fx:
 			fx.set(property, false)
+	_own_materials(fx)
 	if entry.has("tint"):
 		tint(fx, entry["tint"])
 	if fx is VFXControllerBB:
@@ -179,17 +180,24 @@ static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable()
 	return bolt
 
 
-## Recolours sword_wave, claw and the other Binbun effects.
+## Recolours a playing sword_wave, claw or other Binbun effect.
 static func tint(effect: Node, color: Color) -> void:
 	var colors := {"primary_color": color.lerp(Color.WHITE, 0.6), "secondary_color": color, "tertiary_color": color.darkened(0.7)}
 	for part in effect.find_children("*", "GeometryInstance3D", true, false):
 		var material := (part as GeometryInstance3D).material_override as ShaderMaterial
 		if material == null:
 			continue
-		material = material.duplicate()  # the copies of one effect share theirs
 		for parameter: String in colors:
 			material.set_shader_parameter(parameter, colors[parameter])
-		part.material_override = material
+
+
+## Binbun's scenes animate and colour materials that all copies of an effect share. Give
+## each copy its own, before its animation starts and holds on to them.
+static func _own_materials(effect: Node) -> void:
+	for part in effect.find_children("*", "GeometryInstance3D", true, false):
+		var material := (part as GeometryInstance3D).material_override as ShaderMaterial
+		if material and material.shader and material.shader.resource_path.contains("/binbun_vfx"):
+			part.material_override = material.duplicate()
 
 
 ## Ripples a playing "shield" where something hit it.

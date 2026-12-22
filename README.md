@@ -37,6 +37,19 @@
 
 Setup: [Quick start](#quick-start). Third-party effects are MIT or CC0, except the two Rigmatik slashes (CC BY 4.0, credit required): [sources](#finished-third-party-effects).
 
+## Attacks on an enemy
+
+![A knight fights skeletons: slashes, thrust, bolts, ice spikes, parry, lightning and explosions](docs/images/battle.gif)
+
+Open `demo/battle.tscn` and press F6. An attack is one call, from the attacker to the reaction of the enemy:
+
+```gdscript
+AttackVfx.strike("fire_slash", get_tree().current_scene, global_position, enemy.global_position,
+		func(point: Vector3, direction: Vector3) -> void: HitReaction.play(enemy, direction, 25))
+```
+
+12 attacks (slashes, thrust, claw, bolts, ice spikes, lightning, explosion), with timing and limits: [docs/combat_effects.md](docs/combat_effects.md).
+
 ## Stylized effects with textures, position and direction
 
 ![Each effect at three points and in three directions, with its textures](docs/images/stylized_effects.gif)
@@ -85,6 +98,7 @@ The effects are finished assets used as published. This repository adds the scen
 | [Binbun](https://binbun3d.itch.io/) Muzzle Flash and Loot VFX, and the free Battle, Dark Magic, Electric and Elemental Magic FX | CC0 | `addons/binbun_vfx/`, `addons/binbun_vfx_vol2/` |
 | [Fiery Slash](https://github.com/priyanshsingh102005/Fiery-Slash-Shader-for-Godot-Dynamic-Sword-Trail-VFX-3D-), [Constructive telegraph decals](https://github.com/Dezimos/constructive-telegraph-decals-godot) | MIT | `addons/fiery_slash/`, `addons/constructive_telegraphs/` |
 | [Ice spikes](https://github.com/358100557/godot-ice-spike-vfx), [Energy Shield](https://github.com/nojoule/energy-shield), seloc0des [Pickup & Buff Lite](https://github.com/seloc0des/godot-pickup-buff-vfx-lite) | MIT | `addons/frost_lance/`, `addons/nojoule-energy-shield/`, `addons/buff_pickup_vfx_lite/` |
+| [KayKit](https://github.com/KayKit-Game-Assets) Knight and Skeleton Warrior by Kay Lousberg (demo characters) | CC0 | `addons/kaykit/` |
 | [Didi-Dev-Lab](https://github.com/ffttasd/Didi-Dev-Lab) fireworks | CC0 | `addons/didi_fireworks/` |
 | [Rigmatik Sword Slash VFX](https://github.com/aturkkan94/rigmatik-sword-slash-vfx) (two slashes) | **CC BY 4.0**: credit "VFX by Rigmatik, rigmatik.com" | `addons/rigmatik_sword_slash_vfx/` |
 | [GDQuest Godot Shaders](https://github.com/gdquest-demos/godot-shaders) "Stylized fire" | MIT (code) | `vfx/fire/fire_gdquest.tscn`, `vfx/shared/shaders/third_party/` |
@@ -132,6 +146,7 @@ See the [texture management guide](docs/godot_3d_vfx_texture_guide.md) for asset
 | `vfx/fire/fire.tscn` | Looping campfire (PYROLUX); `fire_gdquest.tscn` is GDQuest's stylized fire with a CC0 mask |
 | `vfx/hit_impact/hit_impact.tscn` | Hit spark: flash, ring and sparks (EDGEFLUX) |
 | `vfx/slash/` | Sword slash and rising slash (EDGEFLUX), facing +X |
+| `vfx/combat/` | `AttackVfx.strike()`: a whole attack on an enemy; `HitReaction.play()`: flash, push, damage number, hit stop, camera shake |
 | `vfx/telegraph/ground_warning.gd` | `GroundWarning.warn()`: fills until the hit, then calls you back |
 | `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / textures`: 50 effects by name, position and direction |
 | `vfx/vfx_sequence.gd` | Plays several finished presets as one effect, each after its own delay, then frees them |
@@ -201,6 +216,7 @@ python3 tools/check_assets.py
 ```
 
 Full details:
+- [Attacks on an enemy](docs/combat_effects.md)
 - [Effect checklist: what is covered, what is missing](docs/effect_checklist.md) (Korean)
 - [Effect references](docs/effect_references.md)
 - [Texture production](docs/texture_production.md)

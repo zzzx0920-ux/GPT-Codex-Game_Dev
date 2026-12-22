@@ -18,6 +18,7 @@
 | 불 | 완성 | `campfire`, `fire_ring`, `vfx/fire/` |
 | 어둠 | 완성 | `dark_orb`, `dark_ring` |
 | 빔 | 완성 | `beam()` |
+| 적 공격과 피격 반응 | 완성 | `AttackVfx.strike()` 공격 12종, `HitReaction.play()` 번쩍임·밀림·피해 숫자·순간 멈춤·화면 흔들림. [combat_effects.md](combat_effects.md) |
 | 바닥 경고 | 완성 | `GroundWarning.warn()` 원·고리·부채꼴·직선·십자, `vfx/ground_blast/` |
 | 총구 화염, 탄착 | 완성 | `muzzle_flash`, `muzzle_flash_long`, `bullet_concrete`, `bullet_metal`, `bullet_wood` |
 | 보호막 | 완성 | `shield`, `hit_shield()` |

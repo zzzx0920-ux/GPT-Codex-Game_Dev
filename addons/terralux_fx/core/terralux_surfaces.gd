@@ -1,5 +1,5 @@
 @tool
-@icon("res://addons/terralux_fx/icons/surfaces.svg")
+@icon("res://addons/terralux_fx/icons/effect.svg")
 class_name TerraluxSurfaces
 extends Resource
 ## The ground table: what each kind of floor does when something hits it, and how the
