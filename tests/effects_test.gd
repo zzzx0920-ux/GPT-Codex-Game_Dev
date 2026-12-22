@@ -76,6 +76,7 @@ func _run() -> void:
 	await _check_warnings(stage)
 	await _check_helpers(stage)
 	await _check_attacks(stage)
+	await _check_character(stage)
 	_check(stage.get_child_count() == 0, "nothing is left behind (%d nodes)" % stage.get_child_count())
 	print("RESULT effects_test checks=%d failed=%d" % [_checks, _failed])
 	quit(1 if _failed else 0)
@@ -208,3 +209,47 @@ func _check_attacks(stage: Node3D) -> void:
 	_check(is_equal_approx(enemy.position.x, HitReaction.PUSH), "a hit pushes the enemy back")
 	enemy.free()
 	await _wait(4.5)  # the longest attack effect
+
+
+## The effects that work on an animated character: weapon trail, status, echoes, blink.
+func _check_character(stage: Node3D) -> void:
+	var points := PackedVector3Array([Vector3(0, 1, 0), Vector3(2, 1, 0), Vector3(4, 1, 1)])
+	var hops: Array[int] = []
+	var chain := StylizedVfx.chain(stage, points, func(hop: int) -> void: hops.append(hop))
+	await _wait(2.0)
+	_check(hops == [1, 2], "chain() reports each enemy once, in order: %s" % [hops])
+	_check(not is_instance_valid(chain), "chain() frees itself")
+
+	var knight: Node3D = load("res://addons/kaykit/knight.scn").instantiate()
+	stage.add_child(knight)
+	var skeleton: Skeleton3D = knight.find_child("Skeleton3D", true, false)
+	for look in WeaponTrail.LOOKS:
+		var trail := WeaponTrail.on_bone(skeleton, "handslot.r", Vector3(0, 0.25, 0), Vector3(0, 1.3, 0), look)
+		await process_frame
+		var hand := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("handslot.r"))
+		_check(trail.tip.global_position.distance_to(hand * Vector3(0, 1.3, 0)) < 0.01, look + " trail follows the bone")
+		trail.swing(0.2, true)
+		_check(trail._trail.emitting, look + " trail draws during a swing")
+		await _wait(0.4)
+		_check(not trail._trail.emitting, look + " trail stops after the swing")
+		trail.get_parent().free()
+	await _wait(1.5)  # the sparks
+
+	var mesh: MeshInstance3D = knight.find_child("Knight_Body", true, false)
+	for status: String in StatusVfx.STATUSES:
+		var fx := StatusVfx.apply(knight, status, 0.5)
+		_check(mesh.material_overlay != null, status + " covers the body")
+		await _wait(1.2)
+		_check(not is_instance_valid(fx) and mesh.material_overlay == null, status + " ends by itself and leaves the body as it was")
+
+	var before := stage.get_child_count()
+	var echo := BodyEcho.leave(knight)
+	_check(echo.get_child_count() > 3 and echo.get_child(0).mesh != null, "an echo copies the character")
+	BodyEcho.dash(knight, 0.24)
+	await _wait(1.5)
+	_check(stage.get_child_count() == before, "the echoes fade and are gone")
+	await BodyEcho.blink(knight, knight, Vector3(5, 0, 0), 0.2, 0.2)
+	await process_frame
+	_check(knight.global_position.is_equal_approx(Vector3(5, 0, 0)), "blink() moves the character")
+	_check(mesh.mesh != null and mesh.get_child_count() == 0, "blink() leaves the character whole")
+	knight.free()

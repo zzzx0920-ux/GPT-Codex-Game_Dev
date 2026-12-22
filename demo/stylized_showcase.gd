@@ -14,7 +14,10 @@ const SIZES := {"slash_steel": 1.7, "slash_blood": 1.7, "slash_feather": 1.3, "f
 		 "dark_ring": 0.7, "zap": 0.4, "ball_lightning": 0.9, "parry": 1.0, "parry_light": 1.0,
 		"ping_move": 2.4, "ping_attack": 2.4, "explosion": 0.8, "fire_impact": 1.0,
 		"rune_circle": 1.2, "lightning_strike": 0.32, "portal": 0.7, "loot_beam": 0.8, "campfire": 1.3,
-		"laser_muzzle": 3.0, "laser_hit": 3.0, "shell_impact": 2.4, "repair_beam": 2.0, "repair_aura": 1.6}
+		"laser_muzzle": 3.0, "laser_hit": 3.0, "shell_impact": 2.4, "repair_beam": 2.0, "repair_aura": 1.6,
+		"impact": 0.7, "hit_steel": 2.0, "hit_ice": 1.0, "hit_dark": 1.8, "blast": 0.4, "ground_slam": 0.6, "meteor": 0.7, "ice_burst": 0.8,
+		"summon": 0.6, "charge_up": 0.8, "heal": 0.9, "buff": 0.9, "level_up_beam": 0.5, "coins": 0.8, "water_splash": 1.4,
+		"aura_poison": 0.7, "aura_burn": 0.7, "aura_frost": 0.7, "aura_curse": 0.7}
 const AIMS := {
 	StylizedVfx.Aim.UP: "direction = surface normal",
 	StylizedVfx.Aim.FACE: "direction = where it faces",
@@ -46,6 +49,7 @@ func _ready() -> void:
 	_queue.append("shoot() fire")
 	_queue.append("shoot() dark")
 	_queue.append("shoot() wave")
+	_queue.append("chain()")
 	_queue.append("beam()")
 	$Camera3D.look_at_from_position(Vector3(0, 1.7, 6.4), Vector3(0, 0.85, 0))
 	for shot: Dictionary in SHOTS:
@@ -78,6 +82,12 @@ func _show(id: String) -> void:
 		_show_textures(StylizedVfx.BOLTS[kind]["flight"])
 		for shot: Dictionary in SHOTS:
 			StylizedVfx.shoot(self, shot["at"], shot["at"] + shot["direction"].normalized() * 2.0, Callable(), 6.0, 3.0 if kind == "laser" else 0.7, kind)
+		return
+	if id == "chain()":
+		_info.text = "StylizedVfx.chain(parent, points): from the caster through each enemy"
+		_show_textures("impact")
+		var points := PackedVector3Array(SHOTS.map(func(shot: Dictionary) -> Vector3: return shot["at"]))
+		StylizedVfx.chain(self, points)
 		return
 	if id == "beam()":
 		_info.text = "StylizedVfx.beam(parent, from, to): stretched between two points"

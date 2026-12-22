@@ -1,12 +1,14 @@
 # Stylized effects: position, direction, textures
 
-`StylizedVfx` plays 50 finished effects by name. 25 ship with their own texture files; the other 25 are drawn by shaders and noise that Godot generates, marked below, and each is played at a world position and, where it makes sense, in a direction. The effects are third-party work; the few edits are named under [Sources](#sources).
+`StylizedVfx` plays 69 finished effects by name. 27 ship with their own texture files; the other 42 are drawn by shaders and noise that Godot generates, marked below, and each is played at a world position and, where it makes sense, in a direction. The effects are third-party work; the few edits are named under [Sources](#sources).
 
 ![Each effect at three points and in three directions, with its textures](images/stylized_effects.gif)
 
 ![Fire slash, claw, muzzle flashes, fire, dark and lightning effects, and ground warnings](images/stylized_effects_2.gif)
 
 ![Sword wave, thrust, ice spikes, level up, loot tiers, bullet hits, dust, fireworks, rain, fireflies, dissolve and shield](images/stylized_effects_3.gif)
+
+![Impact, steel, ice and dark hits, blast, ground slam, meteor, ice burst, summoning circle, charge, heal, buff, level up beam, coins, water splash and four auras](images/stylized_effects_4.gif)
 
 Run `demo/stylized_showcase.tscn` (**F6**): the dot is the position, the arrow is the direction, the images at the bottom are the texture files. The GIFs were recorded in the Compatibility renderer.
 
@@ -38,6 +40,12 @@ StylizedVfx.dissolve(enemy_mesh, hit_point)
 var link := StylizedVfx.beam(get_tree().current_scene, tool.global_position, target_point)
 link.set_ends(tool.global_position, target.global_position)   # each frame while they move
 link.stop()
+
+# Lightning from the first point through each of the others (two to four points)
+StylizedVfx.chain(get_tree().current_scene, [hand, enemy_1, enemy_2], _on_hop)
+
+# Any other maneki-vfx effect file, for example a portal
+StylizedVfx.play_file("res://addons/maneki_vfx/examples/energy/portal_3d.vfx.json", self, door.global_position)
 
 # The images an effect is drawn with
 for path in StylizedVfx.textures("explosion"):
@@ -92,6 +100,17 @@ One-shots free themselves. A looping effect returns a node: free it when you are
 | `ping_move` | not used (lies on the ground) | painted flipbook | | AnvilFX starter |
 | `ping_attack` | not used (lies on the ground) | painted flipbook | | AnvilFX starter |
 | `shell_impact` | not used (stays upright) | painted flipbooks | | AnvilFX starter |
+| `impact` | not used | generated | | maneki-vfx |
+| `hit_steel` | surface normal | generated | | gennai EDGEFLUX |
+| `hit_ice` | surface normal | generated | | gennai GLACILUX |
+| `hit_dark` | not used (lies flat) | generated | | gennai GLYPHLUX |
+| `blast` | surface normal | smoke flipbook | | maneki-vfx |
+| `meteor` | surface normal | fire flipbook | | maneki-vfx |
+| `ground_slam`, `ice_burst`, `water_splash`, `coins` | surface normal | generated | | maneki-vfx |
+| `summon`, `level_up_beam`, `heal` | surface normal | generated | | maneki-vfx |
+| `charge_up` | not used | generated | | maneki-vfx |
+| `buff` | surface normal | generated | yes | maneki-vfx |
+| `aura_poison`, `aura_burn`, `aura_frost`, `aura_curse` | surface normal | generated | yes | maneki-vfx body aura in four palettes (`vfx/status/`) |
 
 To change a look, open the effect's scene or preset under `addons/` or `effects/` and swap the texture there.
 
@@ -141,6 +160,8 @@ Demo: `demo/ground_warnings.tscn`. The drawing is Dezimos' constructive telegrap
 | `addons/xsxb_slash` | [XSXB-Slash](https://github.com/sparklecatta-lang/XSXB-Slash), MIT. Its author states that the textures are made with tools or AI, and the clash sounds with AI. One line changed: a type written out in `XsxbParryBurst.gd`, which Godot 4.4.1 could not infer. Only the two example recipes are included | d3c23c8 |
 | `addons/binbun_vfx` | [Binbun, Muzzle Flash VFX](https://binbun3d.itch.io/muzzle-flash-vfx), CC0 (free pack) | copy in [godot-3d-player-controller-v3](https://github.com/kirbycope/godot-3d-player-controller-v3) 553ac38 |
 | `addons/binbun_vfx_vol2` | Binbun, free versions of [Battle FX](https://binbun3d.itch.io/battle-fx) (claw only), Dark Magic FX, Electric FX and Elemental Magic FX, CC0 (license file in each) | copy in [rogue-gauntlet](https://github.com/arabold/rogue-gauntlet) 36de2c0 |
+| `addons/binbun_vfx_vol2/StatusFX` | Binbun, the body overlay of the free version of [Status FX](https://binbun3d.itch.io/status-fx), CC0 | copy in rogue-gauntlet 36de2c0 |
+| `addons/maneki_vfx` | [Pluh Inc., maneki-vfx](https://github.com/francosae/maneki-vfx), MIT. Its docs ask for Godot 4.7; the runtime also works in 4.4.1. What was left out or added: `addons/maneki_vfx/README_included_files.md` | 38e2a71 |
 | `addons/fiery_slash` | [Priyansh Singh, Fiery Slash](https://github.com/priyanshsingh102005/Fiery-Slash-Shader-for-Godot-Dynamic-Sword-Trail-VFX-3D-), MIT; made in [his video tutorial](https://youtu.be/xV3y3iBSbvI) | 23cf87d |
 | `addons/constructive_telegraphs` | [Dezimos, Constructive telegraph decals](https://github.com/Dezimos/constructive-telegraph-decals-godot), MIT | 75a80dd |
 
@@ -159,7 +180,10 @@ In Binbun's Loot VFX one class was renamed (`VFXEffectBinbun`), because REEBOO's
 
 - [KanaWorks SAKUGA VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx): 90 hand-drawn flipbooks with a Godot addon. Free to use inside a game with credit (for revenue under USD 1M), but its license forbids redistributing the images as an asset pack, so they cannot be in this repository.
 - GDQuest's Godot 4 VFX assets: the art is CC BY-NC-SA (non-commercial).
-- [maneki-vfx](https://github.com/francosae/maneki-vfx): MIT, but it needs Godot 4.7 or newer.
+- gennai's VULNALUX hits and BLASTLUX dust ring (MIT): the hits are too faint at this size, and the dust covers the whole fight.
+- GODOT-VFX-LIBRARY's poison, frozen and burning shaders and Juicee's afterimage (MIT): 2D only.
+- [Advanced Hologram](https://github.com/AnnieIsthar/Advance-hologram-shader-AAA) (MIT): not needed, the body overlay serves for the echoes as well.
+- The paid versions of Binbun's packs: only the free ones are used here.
 - REEBOO's three effects: MIT, drawn with noise only. They are in `addons/reeboo_vfx/`.
 - Binbun's Hit FX, Explosion FX and Magic Projectiles (CC0): they work, but show large white discs in the Compatibility renderer.
 - gennai's effects (used elsewhere in this repository): drawn by shaders, without texture files.

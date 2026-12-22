@@ -28,6 +28,9 @@ enum Aim { UP, FACE, SWING, SLASH, AHEAD, FORWARD, SPRAY, POINT, NONE }
 const _PARRY := "res://addons/xsxb_slash/examples/parry_fable/textures/"
 const PARRY_IMAGES: Array[String] = [_PARRY + "flash.png", _PARRY + "smoke.png", _PARRY + "spark.png", _PARRY + "star.png"]
 
+const MANEKI := preload("res://addons/maneki_vfx/maneki_vfx.gd")
+const _M := "res://addons/maneki_vfx/examples/"
+
 const CATALOG := {
 	"explosion": {"scene": "res://addons/explosion_vfx_lite/scenes/expl_fireball.tscn", "aim": Aim.NONE, "time": 1.4},
 	"fire_impact": {"scene": "res://addons/elemental_impacts_lite/scenes/elem_fire.tscn", "aim": Aim.NONE, "time": 1.4},
@@ -48,7 +51,7 @@ const CATALOG := {
 	"muzzle_flash_long": {"scene": "res://addons/binbun_vfx/muzzle_flash/effects/muzzle_flash/muzzle_flash_04.tscn", "aim": Aim.AHEAD, "time": 0.19},
 	"fire_bolt": {"scene": "res://addons/binbun_vfx_vol2/ElementalMagicFX/effects/projectile/vfx_fire_projectile_01.tscn", "aim": Aim.AHEAD, "generated": true},
 	"fire_ring": {"scene": "res://addons/binbun_vfx_vol2/ElementalMagicFX/effects/area/vfx_fire_area_01.tscn", "aim": Aim.UP, "generated": true},
-	"dark_bolt": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/projectile/vfx_evil_projectile_01.tscn", "aim": Aim.AHEAD, "generated": true},
+	"dark_bolt": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/projectile/vfx_evil_projectile_01.tscn", "aim": Aim.AHEAD, "generated": true, "tint": Color(0.5, 0.12, 1.0)},
 	"dark_orb": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/ball/vfx_ball_evil_01.tscn", "aim": Aim.NONE, "generated": true},
 	"dark_ring": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/area/vfx_evil_area_01.tscn", "aim": Aim.UP, "generated": true},
 	"ball_lightning": {"scene": "res://addons/binbun_vfx_vol2/ElectricFX/effects/ball/vfx_ball_lightning_01.tscn", "aim": Aim.NONE, "generated": true},
@@ -71,6 +74,25 @@ const CATALOG := {
 	"fireworks": {"scene": "res://addons/didi_fireworks/fireworks_billboard.tscn", "aim": Aim.NONE, "generated": true},
 	"rain": {"scene": "res://addons/nimblux_fx/presets/3d/rain_steady.tscn", "aim": Aim.NONE, "generated": true},
 	"fireflies": {"scene": "res://addons/atmolux_fx/presets/3d/fireflies_forest_night.tscn", "aim": Aim.NONE, "generated": true},
+	"impact": {"scene": _M + "impact_3d.vfx.json", "aim": Aim.NONE, "time": 1.2, "generated": true},
+	"hit_steel": {"scene": "res://addons/edgeflux_fx/presets/3d/hit_spark_steel.tscn", "aim": Aim.UP, "time": 1.2, "generated": true},
+	"hit_ice": {"scene": "res://addons/glacilux_fx/presets/3d/impact_shards.tscn", "aim": Aim.UP, "time": 2.0, "generated": true},
+	"hit_dark": {"scene": "res://addons/glyphlux_fx/presets/3d/dark_impact.tscn", "aim": Aim.NONE, "time": 2.0, "generated": true, "trigger": true},
+	"blast": {"scene": _M + "combat/explosion_3d.vfx.json", "aim": Aim.UP, "time": 3.0},
+	"ground_slam": {"scene": _M + "combat/ground_slam_3d.vfx.json", "aim": Aim.UP, "time": 2.5, "generated": true},
+	"meteor": {"scene": _M + "combat/meteor_crater_3d.vfx.json", "aim": Aim.UP, "time": 4.0},
+	"ice_burst": {"scene": _M + "magic/ice_burst_3d.vfx.json", "aim": Aim.UP, "time": 3.0, "generated": true},
+	"summon": {"scene": _M + "magic/summoning_circle_3d.vfx.json", "aim": Aim.UP, "time": 4.0, "generated": true},
+	"charge_up": {"scene": _M + "feedback/charge_up_3d.vfx.json", "aim": Aim.NONE, "time": 2.0, "generated": true},
+	"heal": {"scene": _M + "feedback/heal_aura_3d.vfx.json", "aim": Aim.UP, "time": 2.5, "generated": true},
+	"buff": {"scene": _M + "magic/buff_spirals_3d.vfx.json", "aim": Aim.UP, "generated": true},
+	"level_up_beam": {"scene": _M + "magic/level_up_3d.vfx.json", "aim": Aim.UP, "time": 3.0, "generated": true},
+	"coins": {"scene": _M + "feedback/coin_burst_3d.vfx.json", "aim": Aim.UP, "time": 3.0, "generated": true},
+	"water_splash": {"scene": _M + "nature/water_splash_3d.vfx.json", "aim": Aim.UP, "time": 2.0, "generated": true},
+	"aura_poison": {"scene": "res://vfx/status/poison_aura.vfx.json", "aim": Aim.UP, "generated": true},
+	"aura_burn": {"scene": "res://vfx/status/burn_aura.vfx.json", "aim": Aim.UP, "generated": true},
+	"aura_frost": {"scene": "res://vfx/status/frost_aura.vfx.json", "aim": Aim.UP, "generated": true},
+	"aura_curse": {"scene": "res://vfx/status/curse_aura.vfx.json", "aim": Aim.UP, "generated": true},
 	"laser_muzzle": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-muzzle.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_flight": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-flight.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_hit": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-hit.tscn", "aim": Aim.POINT, "painted": true},
@@ -85,7 +107,7 @@ const CATALOG := {
 const BOLTS := {
 	"laser": {"muzzle": "laser_muzzle", "flight": "laser_flight", "hit": "laser_hit"},
 	"fire": {"flight": "fire_bolt", "hit": "fire_impact"},
-	"dark": {"flight": "dark_bolt", "hit": "explosion"},
+	"dark": {"flight": "dark_bolt", "hit": "hit_dark"},
 	"wave": {"flight": "sword_wave", "hit": "hit_spark"},
 }
 
@@ -102,7 +124,7 @@ static func is_looping(id: String) -> bool:
 	return id in ["campfire", "loot_beam", "portal", "laser_flight", "fire_bolt", "fire_ring", "dark_bolt",
 			"dark_orb", "dark_ring", "sword_wave", "shield", "loot_common", "loot_uncommon",
 			"loot_rare", "loot_epic", "loot_legendary", "loot_mythic", "fireworks", "rain", "fireflies",
-			"ball_lightning", "repair_beam", "repair_aura"]
+			"ball_lightning", "repair_beam", "repair_aura", "buff", "aura_poison", "aura_burn", "aura_frost", "aura_curse"]
 
 
 ## Plays `id` at `position`. direction Vector3.ZERO keeps the effect's default.
@@ -114,7 +136,8 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 	if entry.has("painted"):
 		return _play_painted(id, entry, parent, position, direction, size)
 
-	var fx: Node3D = load(entry["scene"]).instantiate()
+	var spec: bool = entry["scene"].ends_with(".json")
+	var fx: Node3D = _create_maneki(entry["scene"]) if spec else load(entry["scene"]).instantiate()
 	# The packs name the same switches differently.
 	for property: StringName in [&"autoplay", &"auto_play", &"loop", &"auto_free"]:
 		if property in fx:
@@ -124,6 +147,8 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 		tint(fx, entry["tint"])
 	if fx is VFXControllerBB:
 		fx.one_shot = true
+	if spec and entry.has("time") and fx.core.sustained:
+		fx.set_loops(1)  # it would hold its middle part until released
 	var holder := Node3D.new()
 	holder.name = id.to_pascal_case()
 	parent.add_child(holder)
@@ -153,6 +178,8 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 				holder.global_basis = _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
 		if fx.has_method("play"):
 			fx.play()
+		elif entry.has("trigger"):
+			fx.trigger()
 	if entry.has("time"):
 		holder.create_tween().tween_callback(holder.queue_free).set_delay(entry["time"])
 	return holder
@@ -178,6 +205,56 @@ static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable()
 			on_hit.call(to)
 		bolt.queue_free())
 	return bolt
+
+
+## Lightning that jumps along `points`, two to four of them: the caster, then each enemy.
+## `on_hit` is called with the number of the point (1, 2, 3) as the bolt reaches it.
+static func chain(parent: Node, points: PackedVector3Array, on_hit := Callable()) -> Node3D:
+	if points.size() < 2 or points.size() > 4:
+		push_error("StylizedVfx: chain() needs two to four points, got %d" % points.size())
+		return null
+	var last := points.size() - 1
+	var fx := _create_maneki(_M + "energy/chain_lightning_3d.vfx.json")
+	fx.autofree = true
+	fx.cull = false
+	parent.add_child(fx)
+	for i in 4:
+		# Hops that are not needed shrink to nothing on the last point.
+		fx.set_point(["hand", "t1", "t2", "t3"][i], points[mini(i, last)] + Vector3.UP * 0.01 * maxi(i - last, 0))
+	fx.cue.connect(func(cue: String) -> void:
+		var hop := cue.trim_prefix("hit_").to_int()
+		if hop <= last and on_hit.is_valid():
+			on_hit.call(hop))
+	fx.play()
+	return fx
+
+
+## Plays any other maneki-vfx effect file (addons/maneki_vfx/examples/, or one of your own)
+## and frees it when it ends. Returns maneki's own player.
+static func play_file(path: String, parent: Node, position: Vector3, size := 1.0) -> Node3D:
+	var fx := _create_maneki(path)
+	fx.autofree = true
+	fx.scale = Vector3.ONE * size
+	parent.add_child(fx)
+	fx.global_position = position
+	fx.play()
+	return fx
+
+
+## How strong the full-screen flashes of these effects are, 0 to 1.
+static var screen_flash := 0.2
+
+
+static func _create_maneki(path: String) -> Node3D:
+	MANEKI.flash_scale = screen_flash
+	var fx: Node3D = MANEKI.create(path)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		# With glow on, the heat-haze layers read a black screen texture in this renderer.
+		var spec: Dictionary = fx.core.spec.duplicate()
+		spec["layers"] = spec["layers"].map(func(layer: Dictionary) -> Dictionary:
+			return layer.merged({"enabled": false}, true) if layer["type"] == "distortion" else layer)
+		fx.core.spec = spec
+	return fx
 
 
 ## Recolours a playing sword_wave, claw or other Binbun effect.
@@ -239,6 +316,10 @@ static func textures(id: String) -> PackedStringArray:
 			if only == "" or sheet["name"] == only:
 				for layer: Dictionary in sheet["layers"]:
 					out.append(folder.path_join(layer["file"]))
+		return out
+	if scene.ends_with(".json"):
+		for asset: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(scene)).get("assets", {}).values().filter(func(a: Variant) -> bool: return a is Dictionary):
+			out.append(asset["path"])
 		return out
 	_collect_textures(scene, out, {})
 	out.sort()

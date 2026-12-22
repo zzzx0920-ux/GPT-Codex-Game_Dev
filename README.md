@@ -39,7 +39,7 @@ Setup: [Quick start](#quick-start). Third-party effects are MIT or CC0, except t
 
 ## Attacks on an enemy
 
-![A knight fights skeletons: slashes, thrust, bolts, ice spikes, parry, lightning and explosions](docs/images/battle.gif)
+![A knight fights skeletons: sword trails, bolts, status effects, dash, ground slam, parry, blink, chain lightning, meteor and heal](docs/images/battle.gif)
 
 Open `demo/battle.tscn` and press F6. An attack is one call, from the attacker to the reaction of the enemy:
 
@@ -48,7 +48,7 @@ AttackVfx.strike("fire_slash", get_tree().current_scene, global_position, enemy.
 		func(point: Vector3, direction: Vector3) -> void: HitReaction.play(enemy, direction, 25))
 ```
 
-12 attacks (slashes, thrust, claw, bolts, ice spikes, lightning, explosion), with timing and limits: [docs/combat_effects.md](docs/combat_effects.md).
+17 attacks, a trail that follows the real weapon (`WeaponTrail`), poison, burn, frost and curse (`StatusVfx`), afterimages and blink (`BodyEcho`), with timing and limits: [docs/combat_effects.md](docs/combat_effects.md).
 
 ## Stylized effects with textures, position and direction
 
@@ -66,7 +66,7 @@ StylizedVfx.beam(get_tree().current_scene, tool.global_position, target_point) #
 StylizedVfx.textures("explosion")                                              # the image files behind it
 ```
 
-50 finished effects: slashes, thrust, sword wave, ice spikes, shield, level up, loot tiers, bullet hits, rain, claw, muzzle flashes, fire, dark and lightning magic, explosion, fire impact, rune circle, lightning strike, portal, loot beam, campfire, parry sparks, and painted laser, impact, ping and beam flipbooks. Open `demo/stylized_showcase.tscn` and press **F6**. List and sources: [docs/stylized_effects.md](docs/stylized_effects.md).
+69 finished effects: impacts, ground slam, meteor, ice burst, summoning circle, charge, heal, buff, coins, slashes, thrust, sword wave, ice spikes, shield, level up, loot tiers, bullet hits, rain, claw, muzzle flashes, fire, dark and lightning magic, explosion, fire impact, rune circle, lightning strike, portal, loot beam, campfire, parry sparks, and painted laser, impact, ping and beam flipbooks. Open `demo/stylized_showcase.tscn` and press **F6**. List and sources: [docs/stylized_effects.md](docs/stylized_effects.md).
 
 ## Element magic in one line
 
@@ -146,9 +146,10 @@ See the [texture management guide](docs/godot_3d_vfx_texture_guide.md) for asset
 | `vfx/fire/fire.tscn` | Looping campfire (PYROLUX); `fire_gdquest.tscn` is GDQuest's stylized fire with a CC0 mask |
 | `vfx/hit_impact/hit_impact.tscn` | Hit spark: flash, ring and sparks (EDGEFLUX) |
 | `vfx/slash/` | Sword slash and rising slash (EDGEFLUX), facing +X |
-| `vfx/combat/` | `AttackVfx.strike()`: a whole attack on an enemy; `HitReaction.play()`: flash, push, damage number, hit stop, camera shake |
+| `vfx/combat/` | `AttackVfx.strike()`: a whole attack on an enemy; `HitReaction.play()`: flash, push, damage number, hit stop, camera shake; `WeaponTrail`: a trail from the real blade; `BodyEcho`: afterimages and blink |
+| `vfx/status/` | `StatusVfx.apply()`: poison, burn, frost, curse on a character |
 | `vfx/telegraph/ground_warning.gd` | `GroundWarning.warn()`: fills until the hit, then calls you back |
-| `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / textures`: 50 effects by name, position and direction |
+| `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / chain / textures`: 69 effects by name, position and direction |
 | `vfx/vfx_sequence.gd` | Plays several finished presets as one effect, each after its own delay, then frees them |
 | `vfx/thrust/` | Thrust: twisted cone mesh (`thrust_cone_mesh.gd`) with the slash mask, speed-line cards, tip flash, sparks, light |
 | `vfx/slam/` | Ground slam: ring (BLASTLUX), three fissures (TERRALUX), spark (EDGEFLUX) |

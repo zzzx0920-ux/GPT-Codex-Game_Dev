@@ -1,8 +1,11 @@
 # Changelog
 
 ## Unreleased
-- **`demo/battle.tscn`**: a knight fights skeletons with 12 attacks. `AttackVfx.strike()` plays an attack from the attacker to the enemy, `HitReaction.play()` the reaction; `docs/combat_effects.md`. Characters: KayKit (CC0)
-- **`StylizedVfx`**: 50 finished stylized effects, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `beam()` between two moving points; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite, XSXB-Slash (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
+- **`WeaponTrail`**: a trail and sparks from the real blade of an animated character. **`StatusVfx`**: poison, burn, frost and curse. **`BodyEcho`**: dash afterimages and blink. `StylizedVfx.chain()`: lightning through up to three enemies
+- 19 more `StylizedVfx` effects (69 in all): impact, steel, ice and dark hits, blast, ground slam, meteor, ice burst, summoning circle, charge, heal, buff, level up beam, coins, water splash, four auras. New in `addons/`: maneki-vfx (MIT), Binbun's Status FX overlay (CC0)
+- `AttackVfx`: `weapon`, `weapon_heavy`, `ground_slam`, `ice_burst`, `meteor`; hits differ by element; the dark bolt is purple. The white flash of a hit is weaker in Forward+
+- **`demo/battle.tscn`**: a knight fights skeletons with 17 attacks. `AttackVfx.strike()` plays an attack from the attacker to the enemy, `HitReaction.play()` the reaction; `docs/combat_effects.md`. Characters: KayKit (CC0)
+- **`StylizedVfx`**: finished stylized effects, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `beam()` between two moving points; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite, XSXB-Slash (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
 - New in `addons/`: Binbun muzzle flashes and free Battle, Dark Magic, Electric and Elemental Magic FX (CC0), Priyansh Singh's fiery slash, Dezimos constructive telegraphs (MIT)
 - **`GroundWarning.warn()`**: finished circle, ring, cone, line and cross warnings with a callback at the hit; `demo/ground_warnings.tscn`
 - `StylizedVfx.shoot()` takes a kind: laser, fire, dark or wave; `tint()`, `hit_shield()` and `dissolve()`

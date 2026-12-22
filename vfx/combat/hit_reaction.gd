@@ -33,7 +33,8 @@ static func flash(body: Node3D) -> void:
 		_white = StandardMaterial3D.new()
 		_white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_white.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_white.albedo_color = Color(1, 1, 1, 0.3)
+		# Forward+ and Mobile blend in linear light, where the same alpha looks much whiter.
+		_white.albedo_color = Color(1, 1, 1, 0.3 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 0.1)
 	var meshes := body.find_children("*", "MeshInstance3D", true, false)
 	if body is MeshInstance3D:
 		meshes.append(body)
