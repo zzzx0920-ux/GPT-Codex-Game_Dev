@@ -73,6 +73,7 @@ func _run() -> void:
 			_check(flight != null and flight.get_parent() == carrier, n + " attach_flight")
 			carrier.free()
 	await _check_stylized(stage, from, to)
+	await _check_warnings(stage)
 	_check(stage.get_child_count() == 0, "nothing is left behind (%d nodes)" % stage.get_child_count())
 	print("RESULT effects_test checks=%d failed=%d" % [_checks, _failed])
 	quit(1 if _failed else 0)
@@ -81,7 +82,7 @@ func _run() -> void:
 func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 	for id in StylizedVfx.ids():
 		var files := StylizedVfx.textures(id)
-		_check(not files.is_empty(), id + " comes with textures")
+		_check(files.is_empty() == StylizedVfx.CATALOG[id].has("generated"), id + " comes with textures, or says it has none")
 		for file in files:
 			_check(load(file) is Texture2D, file + " loads")
 		var fx := StylizedVfx.play(id, stage, from, Vector3.RIGHT, 1.5)
@@ -95,6 +96,10 @@ func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 				_check(fx.global_basis.z.is_equal_approx(Vector3.RIGHT), id + " faces direction")
 			StylizedVfx.Aim.SWING:
 				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " swings along direction")
+			StylizedVfx.Aim.SLASH:
+				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " slashes along direction")
+			StylizedVfx.Aim.AHEAD:
+				_check(fx.global_basis.x.is_equal_approx(Vector3.RIGHT), id + " goes along direction")
 			StylizedVfx.Aim.SPRAY:
 				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " sprays along direction")
 			StylizedVfx.Aim.POINT:
@@ -113,10 +118,11 @@ func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 	_check(ratio.is_equal_approx(Vector3.ONE * 4.0), "size scales Emberset effects")
 	small.free()
 	large.free()
-	var hits: Array[Vector3] = []
-	StylizedVfx.shoot(stage, from, to, func(p: Vector3) -> void: hits.append(p))
-	await _wait(3.0)
-	_check(hits == [to], "shoot() reports one hit at the target")
+	for kind: String in StylizedVfx.BOLTS:
+		var hits: Array[Vector3] = []
+		StylizedVfx.shoot(stage, from, to, func(p: Vector3) -> void: hits.append(p), 18.0, 1.0, kind)
+		await _wait(3.0)
+		_check(hits == [to], "shoot() %s reports one hit at the target" % kind)
 	var link := StylizedVfx.beam(stage, from, to)
 	await _wait(1.0)
 	link.set_ends(from, to * 2.0)
@@ -125,3 +131,24 @@ func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 	link.stop()
 	await _wait(1.0)
 	_check(not is_instance_valid(link), "beam() frees itself after stop()")
+
+
+func _check_warnings(stage: Node3D) -> void:
+	for shape in GroundWarning.SHAPES:
+		var landed := [0]
+		var warning := GroundWarning.warn(stage, shape, Vector3(1, 0, 0), Vector3(1, 0.5, 0), 3.0, 0.5, func() -> void: landed[0] += 1)
+		_check((-warning.global_basis.z).is_equal_approx(Vector3.RIGHT), shape + " warning points along direction, flat on the ground")
+		await _wait(0.4)
+		_check(landed[0] == 0, shape + " warning waits")
+		await _wait(0.3)
+		_check(landed[0] == 1, shape + " warning reports the hit once")
+		await _wait(1.0)
+		_check(not is_instance_valid(warning), shape + " warning frees itself")
+	var ground := MeshInstance3D.new()
+	stage.add_child(ground)
+	GroundWarning.use_floor(ground)
+	var on_floor := GroundWarning.warn(stage, "circle", Vector3.ZERO)
+	_check(ground.material_overlay == GroundWarning.SURFACE, "use_floor() draws warnings on the floor")
+	_check(on_floor.find_children("*", "MeshInstance3D", true, false).is_empty(), "a warning brings no plane of its own then")
+	on_floor.free()
+	ground.free()

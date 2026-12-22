@@ -47,14 +47,30 @@
 ## 바꾸지 않은 것
 
 - **찌르기 (`vfx/thrust/`):** 재배포할 수 있는 완성 찌르기 이펙트를 찾지 못해 직접 만든 것을 유지했다.
-- **예고 원:** 이펙트라기보다 판정 표시다.
+- **`ground_blast`의 예고 원:** 이펙트라기보다 판정 표시다. 완성된 바닥 경고가 필요하면 `GroundWarning`을 쓴다.
 - **`ElementVfx.attach_flight()`:** 완성 투사체는 스스로 날아가서, 게임 코드가 직접 움직이는 투사체에는 붙일 수 없다. 이 함수만 `vfx/handmade/`의 비행 이펙트를 쓴다.
 
 직접 만든 옛 버전은 `vfx/handmade/`에 있고, 제작 과정은 [handmade_elements.md](handmade_elements.md), [slash_breakdown.md](slash_breakdown.md), [attack_breakdown.md](attack_breakdown.md)에 있습니다.
 
+## 완성작·유튜브 레퍼런스
+
+출시된 게임의 이펙트와 제작 영상입니다. 영상은 제목과 설명으로 골라 연결해 둔 것이고, 화면이나 파일을 가져오지는 않았습니다. 고도 튜토리얼에 딸린 텍스처는 대부분 재배포가 안 되거나 조건이 적혀 있지 않아 링크만 둡니다.
+
+| 볼 것 | 영상 | 어디에 참고할지 |
+| --- | --- | --- |
+| 출시작 | [Official League of Legends VFX (재생목록)](https://www.youtube.com/playlist?list=PLXily77ZuhLFtfm7SWpS6g7sOAnCFpuod) | 전직 라이엇 작업자가 만든 실제 게임 이펙트. 스킬의 시전·비행·명중 |
+| 출시작 해설 | [League of Legends: Real-Time 3D VFX (재생목록)](https://www.youtube.com/playlist?list=PLQD_sA-R5qVL-yPbKLyFCJBU-r2Nxlcbe) | 같은 게임 이펙트를 어떻게 만들었는지 |
+| 출시작 해설 | [Spirit Fire Brand VFX - Behind the Scenes](https://www.youtube.com/watch?v=OczfR1UhMPg) | 손불꽃과 머리 장식의 불. `fire_ring`, `dark_orb` 색 단계 |
+| 출시작 분석 | [Genshin Impact VFX: Mona Magic Breakdown](https://www.youtube.com/watch?v=IL4BCzW3bPs) | 원신 마법을 언리얼로 다시 만든 분해 |
+| 포트폴리오 | [League of Effects Breakdown](https://www.youtube.com/watch?v=YAEK3LWeONQ) | 케빈 르로이의 팬아트 연작 분해 |
+| 고도 완성작 | [Godot Can Look This Good?!](https://www.youtube.com/watch?v=qlw41KZ0SPQ) | 고도 4.7의 빔·폭발 등 스타일라이즈 모음 |
+| 고도 제작 | [Fiery Slash 튜토리얼 (Priyansh Singh)](https://youtu.be/xV3y3iBSbvI) | **실제로 사용:** `fire_slash`. 소스가 MIT로 공개돼 있다 |
+| 고도 제작 | [Muzzle Flash 미리보기 (Binbun)](https://www.youtube.com/watch?v=SUNMfRTa4Zc) | **실제로 사용:** `muzzle_flash`. CC0 |
+| 고도 제작 | [Slash Effect](https://www.youtube.com/watch?v=Q3V5HIrO11Y), [Hits and Impacts](https://www.youtube.com/watch?v=uDjR7F-aOsc), [Fireball Projectile](https://www.youtube.com/watch?v=ECw8kK7xBIg) | GPU 파티클과 비주얼 셰이더로 검기·타격·화염구를 만드는 과정 |
+
 ## 들어 있는 완성 에셋
 
-모두 MIT이며 각 폴더에 라이선스 파일이 있습니다. 이펙트 파일은 고치지 않았고, 씬에서 위치·크기와 Inspector 값만 바꿨습니다.
+아래 표는 `vfx/` 기본 이펙트에 쓴 것입니다. `StylizedVfx`와 `GroundWarning`에 쓴 에셋과 출처는 [stylized_effects.md](stylized_effects.md)에 있습니다. 모두 MIT이며 각 폴더에 라이선스 파일이 있습니다. 이펙트 파일은 고치지 않았고, 씬에서 위치·크기와 Inspector 값만 바꿨습니다.
 
 | 폴더 | 내용 | 출처 (커밋) |
 | --- | --- | --- |

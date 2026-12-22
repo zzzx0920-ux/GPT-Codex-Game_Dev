@@ -27,24 +27,29 @@
 | Area-of-effect telegraph | `vfx/ground_blast/ground_blast.tscn` | this repository, with an ARCFLUX pulse |
 | Rune circle, portal, loot beam, lightning strike | `StylizedVfx.play()`, `vfx/stylized/` | seloc0des, Emberset |
 | Textured slash, parry sparks | `StylizedVfx.play()`, `addons/xsxb_slash/` | XSXB-Slash |
+| Fire slash, claw, muzzle flash, dark orb, fire ring, ball lightning | `StylizedVfx.play()`, `addons/binbun_vfx*/` | Binbun, Priyansh Singh |
+| Attack warning on the ground: circle, ring, cone, line, cross | `GroundWarning.warn()`, `vfx/telegraph/` | Dezimos |
 | Painted laser, impact and beam flipbooks | `StylizedVfx.play()`, `effects/anvilfx-starter/` | AnvilFX |
 | Thrust | `vfx/thrust/thrust.tscn` | this repository |
 | Toon and dissolve shaders | `vfx/shared/shaders/` | this repository |
 
-Setup: [Quick start](#quick-start). Third-party effects are MIT licensed, except the two Rigmatik slashes (CC BY 4.0, credit required): [sources](#finished-third-party-effects).
+Setup: [Quick start](#quick-start). Third-party effects are MIT or CC0, except the two Rigmatik slashes (CC BY 4.0, credit required): [sources](#finished-third-party-effects).
 
 ## Stylized effects with textures, position and direction
 
 ![Each effect at three points and in three directions, with its textures](docs/images/stylized_effects.gif)
 
+![Fire slash, claw, muzzle flashes, fire, dark and lightning effects, and ground warnings](docs/images/stylized_effects_2.gif)
+
 ```gdscript
 StylizedVfx.play("slash_steel", self, hand.global_position, -global_basis.z)   # name, parent, position, direction
 StylizedVfx.shoot(get_tree().current_scene, muzzle.global_position, target_point, _on_hit)
+GroundWarning.warn(self, "cone", global_position, -global_basis.z, 6.0, 1.2, _on_hit)  # shape, reach, seconds until the hit
 StylizedVfx.beam(get_tree().current_scene, tool.global_position, target_point) # held until stop()
 StylizedVfx.textures("explosion")                                              # the image files behind it
 ```
 
-21 finished effects that ship with their own texture files: slashes, explosion, fire impact, rune circle, lightning strike, portal, loot beam, campfire, parry sparks, and painted laser, impact, ping and beam flipbooks. Open `demo/stylized_showcase.tscn` and press **F6**. List and sources: [docs/stylized_effects.md](docs/stylized_effects.md).
+32 finished effects, most with their own texture files: slashes, claw, muzzle flashes, fire, dark and lightning magic, explosion, fire impact, rune circle, lightning strike, portal, loot beam, campfire, parry sparks, and painted laser, impact, ping and beam flipbooks. Open `demo/stylized_showcase.tscn` and press **F6**. List and sources: [docs/stylized_effects.md](docs/stylized_effects.md).
 
 ## Element magic in one line
 
@@ -73,6 +78,8 @@ The effects are finished assets used as published. This repository adds the scen
 | [REEBOO Stylized VFX Free Sample](https://github.com/REEBO0/reeboo-stylized-vfx-free) | MIT | `addons/reeboo_vfx/` |
 | [AnvilFX starter](https://github.com/P51moustache/anvilfx), [Emberset Lite](https://github.com/jv18creator/emberset-lite), seloc0des [Explosion](https://github.com/seloc0des/godot-explosion-vfx-lite), [Elemental Impact](https://github.com/seloc0des/godot-elemental-impact-vfx-lite) and [Magic Cast](https://github.com/seloc0des/godot-magic-cast-vfx-lite) Lite | MIT | `addons/anvilfx/`, `effects/anvilfx-starter/`, `addons/emberset/`, `addons/*_lite/` |
 | [XSXB-Slash](https://github.com/sparklecatta-lang/XSXB-Slash) (one slash, one parry; textures made with tools or AI, per its author) | MIT | `addons/xsxb_slash/` |
+| [Binbun](https://binbun3d.itch.io/) Muzzle Flash, and the free Battle, Dark Magic, Electric and Elemental Magic FX | CC0 | `addons/binbun_vfx/`, `addons/binbun_vfx_vol2/` |
+| [Fiery Slash](https://github.com/priyanshsingh102005/Fiery-Slash-Shader-for-Godot-Dynamic-Sword-Trail-VFX-3D-), [Constructive telegraph decals](https://github.com/Dezimos/constructive-telegraph-decals-godot) | MIT | `addons/fiery_slash/`, `addons/constructive_telegraphs/` |
 | [Rigmatik Sword Slash VFX](https://github.com/aturkkan94/rigmatik-sword-slash-vfx) (two slashes) | **CC BY 4.0**: credit "VFX by Rigmatik, rigmatik.com" | `addons/rigmatik_sword_slash_vfx/` |
 | [GDQuest Godot Shaders](https://github.com/gdquest-demos/godot-shaders) "Stylized fire" | MIT (code) | `vfx/fire/fire_gdquest.tscn`, `vfx/shared/shaders/third_party/` |
 
@@ -119,7 +126,8 @@ See the [texture management guide](docs/godot_3d_vfx_texture_guide.md) for asset
 | `vfx/fire/fire.tscn` | Looping campfire (PYROLUX); `fire_gdquest.tscn` is GDQuest's stylized fire with a CC0 mask |
 | `vfx/hit_impact/hit_impact.tscn` | Hit spark: flash, ring and sparks (EDGEFLUX) |
 | `vfx/slash/` | Sword slash and rising slash (EDGEFLUX), facing +X |
-| `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / textures`: 21 textured effects by name, position and direction |
+| `vfx/telegraph/ground_warning.gd` | `GroundWarning.warn()`: fills until the hit, then calls you back |
+| `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / textures`: 32 effects by name, position and direction |
 | `vfx/vfx_sequence.gd` | Plays several finished presets as one effect, each after its own delay, then frees them |
 | `vfx/thrust/` | Thrust: twisted cone mesh (`thrust_cone_mesh.gd`) with the slash mask, speed-line cards, tip flash, sparks, light |
 | `vfx/slam/` | Ground slam: ring (BLASTLUX), three fissures (TERRALUX), spark (EDGEFLUX) |
@@ -209,4 +217,4 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Third-party parts keep their own licenses: the effects in `addons/` and `effects/` (MIT, except `addons/rigmatik_sword_slash_vfx`, which is CC BY 4.0 and needs credit; license files inside); the looping fire shader is GDQuest's (MIT, `vfx/shared/shaders/third_party/`); CC0 textures in `vfx/shared/textures/cc0_kenney` and the originals in `source_art/` (Kenney's Particle Pack, Raffaele Picca's Godot particle textures) from which `tools/cc0_textures.py` derives the lightning, impact-streak and orb textures. See `source_art/README.md`.
+[MIT](LICENSE). Third-party parts keep their own licenses: the effects in `addons/` and `effects/` (MIT or CC0, except `addons/rigmatik_sword_slash_vfx`, which is CC BY 4.0 and needs credit; license files inside); the looping fire shader is GDQuest's (MIT, `vfx/shared/shaders/third_party/`); CC0 textures in `vfx/shared/textures/cc0_kenney` and the originals in `source_art/` (Kenney's Particle Pack, Raffaele Picca's Godot particle textures) from which `tools/cc0_textures.py` derives the lightning, impact-streak and orb textures. See `source_art/README.md`.

@@ -18,9 +18,11 @@ extends RefCounted
 ## FACE    a flat effect that looks along direction (default: towards +Z)
 ## SWING   a blade sweep in front of the attacker, direction is where the attack goes
 ## SPRAY   a burst whose long sparks fly along direction
+## SLASH   a finished slash arc in front of the attacker, direction is where the attack goes
+## AHEAD   flies, fires or strikes along direction
 ## POINT   a flipbook drawn pointing right, turned on screen to follow direction
 ## NONE    always upright or the same from every side, direction is ignored
-enum Aim { UP, FACE, SWING, SPRAY, POINT, NONE }
+enum Aim { UP, FACE, SWING, SLASH, AHEAD, SPRAY, POINT, NONE }
 
 const _PARRY := "res://addons/xsxb_slash/examples/parry_fable/textures/"
 const PARRY_IMAGES: Array[String] = [_PARRY + "flash.png", _PARRY + "smoke.png", _PARRY + "spark.png", _PARRY + "star.png"]
@@ -39,6 +41,17 @@ const CATALOG := {
 	"slash_feather": {"scene": "res://vfx/stylized/feather_slash.tscn", "aim": Aim.SWING, "time": 1.4},
 	"parry": {"scene": "res://vfx/stylized/parry.tscn", "aim": Aim.SPRAY, "time": 2.2, "images": PARRY_IMAGES},
 	"parry_light": {"scene": "res://vfx/stylized/parry_light.tscn", "aim": Aim.NONE, "time": 2.2, "images": PARRY_IMAGES},
+	"fire_slash": {"scene": "res://vfx/stylized/fire_slash.tscn", "aim": Aim.SLASH, "time": 0.8},
+	"claw": {"scene": "res://addons/binbun_vfx_vol2/BattleFX/effects/claw/vfx_blank_claw.tscn", "aim": Aim.AHEAD, "time": 0.9, "generated": true},
+	"muzzle_flash": {"scene": "res://addons/binbun_vfx/muzzle_flash/effects/big_flash/big_flash_01.tscn", "aim": Aim.AHEAD, "time": 0.19},
+	"muzzle_flash_long": {"scene": "res://addons/binbun_vfx/muzzle_flash/effects/muzzle_flash/muzzle_flash_04.tscn", "aim": Aim.AHEAD, "time": 0.19},
+	"fire_bolt": {"scene": "res://addons/binbun_vfx_vol2/ElementalMagicFX/effects/projectile/vfx_fire_projectile_01.tscn", "aim": Aim.AHEAD, "generated": true},
+	"fire_ring": {"scene": "res://addons/binbun_vfx_vol2/ElementalMagicFX/effects/area/vfx_fire_area_01.tscn", "aim": Aim.UP, "generated": true},
+	"dark_bolt": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/projectile/vfx_evil_projectile_01.tscn", "aim": Aim.AHEAD, "generated": true},
+	"dark_orb": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/ball/vfx_ball_evil_01.tscn", "aim": Aim.NONE, "generated": true},
+	"dark_ring": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/area/vfx_evil_area_01.tscn", "aim": Aim.UP, "generated": true},
+	"ball_lightning": {"scene": "res://addons/binbun_vfx_vol2/ElectricFX/effects/ball/vfx_ball_lightning_01.tscn", "aim": Aim.NONE, "generated": true},
+	"zap": {"scene": "res://addons/binbun_vfx_vol2/ElectricFX/effects/zap/vfx_zap_lightning_01.tscn", "aim": Aim.UP, "time": 1.2, "generated": true},
 	"laser_muzzle": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-muzzle.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_flight": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-flight.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_hit": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-hit.tscn", "aim": Aim.POINT, "painted": true},
@@ -47,6 +60,13 @@ const CATALOG := {
 	"ping_attack": {"scene": "res://effects/anvilfx-starter/command-ping/command-ping-ping-attack.tscn", "aim": Aim.NONE, "painted": true},
 	"repair_beam": {"scene": "res://effects/anvilfx-starter/repair-beam/repair-beam-beam.tscn", "aim": Aim.POINT, "painted": true},
 	"repair_aura": {"scene": "res://effects/anvilfx-starter/repair-beam/repair-beam-aura.tscn", "aim": Aim.NONE, "painted": true},
+}
+
+## What shoot() plays at the start, on the way and at the target.
+const BOLTS := {
+	"laser": {"muzzle": "laser_muzzle", "flight": "laser_flight", "hit": "laser_hit"},
+	"fire": {"flight": "fire_bolt", "hit": "fire_impact"},
+	"dark": {"flight": "dark_bolt", "hit": "explosion"},
 }
 
 const SWING_TIME := 0.28
@@ -59,7 +79,8 @@ static func ids() -> PackedStringArray:
 
 
 static func is_looping(id: String) -> bool:
-	return id in ["campfire", "loot_beam", "portal", "laser_flight", "repair_beam", "repair_aura"]
+	return id in ["campfire", "loot_beam", "portal", "laser_flight", "fire_bolt", "fire_ring", "dark_bolt",
+			"dark_orb", "dark_ring", "ball_lightning", "repair_beam", "repair_aura"]
 
 
 ## Plays `id` at `position`. direction Vector3.ZERO keeps the effect's default.
@@ -76,6 +97,8 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 	for property: StringName in [&"autoplay", &"auto_play", &"loop", &"auto_free"]:
 		if property in fx:
 			fx.set(property, false)
+	if fx is VFXControllerBB:
+		fx.one_shot = true
 	var holder := Node3D.new()
 	holder.name = id.to_pascal_case()
 	parent.add_child(holder)
@@ -95,24 +118,36 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 			Aim.FACE:
 				if direction != Vector3.ZERO:
 					holder.global_basis = _facing(direction) * Basis(Vector3.UP, PI)
+			Aim.SLASH:
+				holder.global_basis = _tilted(holder, direction)
+			Aim.AHEAD:
+				# These are drawn along +X.
+				holder.global_basis = _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD) * Basis(Vector3.UP, PI / 2.0)
 			Aim.SPRAY:
 				holder.global_basis = _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
-		fx.play()
+		if fx.has_method("play"):
+			fx.play()
 	if entry.has("time"):
 		holder.create_tween().tween_callback(holder.queue_free).set_delay(entry["time"])
 	return holder
 
 
-## Muzzle flash, a bolt that flies from `from` to `to`, and the hit there. `on_hit` is
-## called with the point when the bolt arrives. Returns the flying bolt.
-static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable(), speed := 18.0, size := 1.0) -> Node3D:
+## A bolt that flies from `from` to `to`, and the hit there. `kind` is a key of BOLTS:
+## "laser" (with a muzzle flash), "fire" or "dark". `on_hit` is called with the point when
+## the bolt arrives. Returns the flying bolt.
+static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable(), speed := 18.0, size := 1.0, kind := "laser") -> Node3D:
+	if not BOLTS.has(kind):
+		push_error("StylizedVfx: unknown bolt \"%s\". Known: %s" % [kind, ", ".join(BOLTS.keys())])
+		return null
+	var parts: Dictionary = BOLTS[kind]
 	var direction := to - from
-	play("laser_muzzle", parent, from, direction, size)
-	var bolt := play("laser_flight", parent, from, direction, size)
+	if parts.has("muzzle"):
+		play(parts["muzzle"], parent, from, direction, size)
+	var bolt := play(parts["flight"], parent, from, direction, size)
 	var flight := bolt.create_tween()
 	flight.tween_property(bolt, "global_position", to, maxf(from.distance_to(to) / speed, 0.02))
 	flight.tween_callback(func() -> void:
-		play("laser_hit", parent, to, direction, size)
+		play(parts["hit"], parent, to, direction, size)
 		if on_hit.is_valid():
 			on_hit.call(to)
 		bolt.queue_free())
@@ -129,7 +164,8 @@ static func beam(parent: Node, from: Vector3, to: Vector3, width := 1.0) -> Styl
 	return node
 
 
-## Paths of the image files an effect is drawn with.
+## Paths of the image files an effect is drawn with. Empty for the ones marked "generated"
+## in CATALOG: their noise is made by Godot when they load.
 static func textures(id: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	if not CATALOG.has(id):
@@ -175,13 +211,7 @@ static func _play_painted(id: String, entry: Dictionary, parent: Node, position:
 ## The slash trails follow a moving weapon. This swings an invisible blade through an arc
 ## centred on `direction`, so the slash can be played from a point and a direction alone.
 static func _add_swing(holder: Node3D, fx: Node3D, direction: Vector3, size: float) -> void:
-	var facing := _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
-	# Tilt the sweep towards the camera, or a side view would see the slash edge-on.
-	var tilt := -SWING_TILT
-	var camera := holder.get_viewport().get_camera_3d()
-	if camera and (camera.global_position - holder.global_position).dot(facing.x) < 0.0:
-		tilt = SWING_TILT
-	holder.global_basis = facing * Basis(Vector3.BACK, deg_to_rad(tilt))
+	holder.global_basis = _tilted(holder, direction)
 	var arm := Node3D.new()
 	arm.rotation_degrees.y = SWING_HALF_ANGLE
 	holder.add_child(arm)
@@ -191,6 +221,17 @@ static func _add_swing(holder: Node3D, fx: Node3D, direction: Vector3, size: flo
 	fx.play()
 	arm.create_tween().tween_property(arm, "rotation_degrees:y", -SWING_HALF_ANGLE, SWING_TIME) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Facing along direction with the sweep tilted towards the camera: a side view would see
+## a level slash edge-on.
+static func _tilted(holder: Node3D, direction: Vector3) -> Basis:
+	var facing := _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
+	var tilt := -SWING_TILT
+	var camera := holder.get_viewport().get_camera_3d()
+	if camera and (camera.global_position - holder.global_position).dot(facing.x) < 0.0:
+		tilt = SWING_TILT
+	return facing * Basis(Vector3.BACK, deg_to_rad(tilt))
 
 
 static func _facing(direction: Vector3) -> Basis:

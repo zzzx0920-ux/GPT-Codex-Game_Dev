@@ -1,9 +1,12 @@
 # Changelog
 
 ## Unreleased
-- **`StylizedVfx`**: 21 finished stylized effects that ship with textures, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `beam()` between two moving points; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite, XSXB-Slash (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
+- **`StylizedVfx`**: 32 finished stylized effects, most with textures, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `beam()` between two moving points; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite, XSXB-Slash (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
+- New in `addons/`: Binbun muzzle flashes and free Battle, Dark Magic, Electric and Elemental Magic FX (CC0), Priyansh Singh's fiery slash, Dezimos constructive telegraphs (MIT)
+- **`GroundWarning.warn()`**: finished circle, ring, cone, line and cross warnings with a callback at the hit; `demo/ground_warnings.tscn`
+- `StylizedVfx.shoot()` takes a kind: laser, fire or dark
 - `demo/stylized_showcase.tscn` shows each effect's position, direction and textures; `docs/stylized_effects.md`
-- **Every main effect now uses finished MIT assets** instead of handmade ones: `vfx/hit_impact`, `slash`, `slam`, `extras`, `elements`, `fire` and the impact of `ground_blast`. Scene paths are unchanged; the earlier versions moved to `vfx/handmade/`. Thrust and the ground telegraph stay handmade
+- **Every main effect now uses finished MIT assets** instead of handmade ones: `vfx/hit_impact`, `slash`, `slam`, `extras`, `elements`, `fire` and the impact of `ground_blast`. Scene paths are unchanged; the earlier versions moved to `vfx/handmade/`. Thrust and the telegraph inside `ground_blast` stay handmade
 - New finished effects in `addons/`, unchanged: water bolt (UNDALUX), ice lance (GLACILUX), dark bolt (GLYPHLUX), lightning, laser and EMP pulse (ARCFLUX), ground fissures (TERRALUX), fireball and smoke (PYROLUX)
 - `ElementVfx.Element.LIGHTNING`; `launch()` takes `size`, and `speed` 0 keeps the published speed
 - **Changed:** `launch()` no longer has `arc_height`; projectiles fly straight. The roots of `vfx/slash` and `vfx/slam` are `VfxSequence`, not `VfxEffect` (same `play()`, `autoplay`, `auto_free`, `finished`). `vfx/` now needs `addons/`

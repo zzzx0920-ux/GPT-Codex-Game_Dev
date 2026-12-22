@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demo/ground_warnings.gd" id="1"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.11, 0.13, 0.19, 1)
+
+[sub_resource type="StandardMaterial3D" id="Ground"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.22, 0.28, 1)
+
+[sub_resource type="PlaneMesh" id="Plane"]
+size = Vector2(40, 40)
+
+[node name="GroundWarnings" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+fov = 60.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+material_override = SubResource("Ground")
+mesh = SubResource("Plane")
