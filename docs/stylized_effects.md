@@ -1,10 +1,12 @@
 # Stylized effects: position, direction, textures
 
-`StylizedVfx` plays 32 finished effects by name. Most ship with their own texture files (eight are drawn with noise that Godot generates, marked below), and each is played at a world position and, where it makes sense, in a direction. The effects are third-party work; the few edits are named under [Sources](#sources).
+`StylizedVfx` plays 50 finished effects by name. 25 ship with their own texture files; the other 25 are drawn by shaders and noise that Godot generates, marked below, and each is played at a world position and, where it makes sense, in a direction. The effects are third-party work; the few edits are named under [Sources](#sources).
 
 ![Each effect at three points and in three directions, with its textures](images/stylized_effects.gif)
 
 ![Fire slash, claw, muzzle flashes, fire, dark and lightning effects, and ground warnings](images/stylized_effects_2.gif)
+
+![Sword wave, thrust, ice spikes, level up, loot tiers, bullet hits, dust, fireworks, rain, fireflies, dissolve and shield](images/stylized_effects_3.gif)
 
 Run `demo/stylized_showcase.tscn` (**F6**): the dot is the position, the arrow is the direction, the images at the bottom are the texture files. The GIFs were recorded in the Compatibility renderer.
 
@@ -19,8 +21,18 @@ StylizedVfx.play("campfire", get_tree().current_scene, hit.position, hit.normal)
 # Muzzle flash, flying bolt and hit, from A to B
 StylizedVfx.shoot(get_tree().current_scene, muzzle.global_position, target_point, _on_hit)
 
-# Another bolt: "laser" (default), "fire" or "dark"
+# Another bolt: "laser" (default), "fire", "dark" or "wave"
 StylizedVfx.shoot(get_tree().current_scene, hand.global_position, target_point, _on_hit, 18.0, 0.7, "fire")
+
+# Recolour a Binbun effect (sword_wave, thrust, claw, fire, dark and electric ones)
+StylizedVfx.tint(StylizedVfx.play("claw", self, hand.global_position, -global_basis.z), Color.CRIMSON)
+
+# A shield around the player that ripples where it is hit
+var shield := StylizedVfx.play("shield", player, player.global_position, Vector3.ZERO, 2.0)
+StylizedVfx.hit_shield(shield, hit_point)
+
+# Burn a defeated enemy's mesh to ash, starting at the hit
+StylizedVfx.dissolve(enemy_mesh, hit_point)
 
 # A beam held between two points, until you let go
 var link := StylizedVfx.beam(get_tree().current_scene, tool.global_position, target_point)
@@ -62,6 +74,16 @@ One-shots free themselves. A looping effect returns a node: free it when you are
 | `dark_ring` | surface normal | generated noise | yes | Binbun Dark Magic FX |
 | `ball_lightning` | not used | generated noise | yes | Binbun Electric FX |
 | `zap` | surface normal | generated noise | | Binbun Electric FX |
+| `sword_wave` | where it flies | generated noise | yes | Binbun Battle FX |
+| `thrust` | where the stab goes | generated noise | | Binbun Battle FX, squeezed to a lance |
+| `ice_spikes` | where the spikes run | generated | | Frost Lance |
+| `level_up` | not used (faces the camera) | star burst, smoke puff, spark glint | | seloc0des Pickup & Buff Lite |
+| `shield` | not used | generated noise | yes | nojoule Energy Shield |
+| `loot_common`, `loot_uncommon`, `loot_rare`, `loot_epic`, `loot_legendary`, `loot_mythic` | surface normal | generated | yes | Binbun Loot VFX |
+| `bullet_concrete`, `bullet_metal`, `bullet_wood` | surface normal | generated | | gennai MUZZLUX |
+| `step_dust` | surface normal | generated | | gennai TERRALUX |
+| `fireworks` | not used | generated | yes | Didi's Godot Lab |
+| `rain`, `fireflies` | not used (fills the area around it) | generated | yes | gennai NIMBLUX, ATMOLUX |
 | `laser_muzzle` | where it points | painted flipbook, sparks | | AnvilFX starter |
 | `laser_flight` | where it points | painted flipbook | yes | AnvilFX starter |
 | `laser_hit` | where it points | painted flipbook | | AnvilFX starter |
@@ -80,9 +102,9 @@ The Muzzle Flash pack has 24 flashes; the other 22 are in `addons/binbun_vfx/muz
 `GroundWarning` shows where an attack will land: circle, ring, cone, line or cross. The shape fills until the hit, then calls you back.
 
 ```gdscript
-# Parent, shape, position, direction, reach in metres, seconds until the hit, callback, ally colour
+# Parent, shape, position, direction, reach in metres, seconds until the hit, callback, colour
 GroundWarning.warn(self, "cone", global_position, -global_basis.z, 6.0, 1.2, _on_hit)
-GroundWarning.warn(self, "circle", target.global_position, Vector3.ZERO, 3.0, 1.0, _on_hit, true)
+GroundWarning.warn(self, "circle", target.global_position, Vector3.ZERO, 3.0, 1.0, _on_hit, GroundWarning.ALLY)
 
 # Optional, once: draw them on slopes and stairs instead of on a flat plane
 GroundWarning.use_floor($Terrain)
@@ -92,6 +114,10 @@ Demo: `demo/ground_warnings.tscn`. The drawing is Dezimos' constructive telegrap
 
 ## Known limits
 
+- Every effect was run in Godot 4.4.1 in the Compatibility and the Forward+ renderer (Forward+ on a software Vulkan driver, so speed on a real GPU was not measured). Colours are richer in Forward+.
+- Bullet hits, dust and ice are lit by the scene; without a light they are dark.
+- `ice_spikes` builds its crystals in script when it is played: play it once behind a loading screen if the first cast stutters.
+- `dissolve()` has the ash style only; the other styles are in gennai's paid pack.
 - Without `use_floor()`, two warnings that overlap are drawn twice where their planes overlap, so they look brighter there.
 - The dark bolt's head and the fire bolt look very bright without tonemapping.
 
@@ -119,12 +145,21 @@ Demo: `demo/ground_warnings.tscn`. The drawing is Dezimos' constructive telegrap
 | `addons/constructive_telegraphs` | [Dezimos, Constructive telegraph decals](https://github.com/Dezimos/constructive-telegraph-decals-godot), MIT | 75a80dd |
 
 itch.io downloads could not be fetched directly, so the Binbun files come from the public repositories named above. Only the packs' free versions are used. Changes: folder paths, and the way animation libraries are written, so that Godot 4.4 reads them. Files that no included effect uses were left out.
+| `addons/binbun_vfx/loot_effects` | Binbun, [Loot VFX](https://binbun3d.itch.io/loot-vfx), CC0 (the free pack's six tiers, grounded) | copy in godot-3d-player-controller-v3 553ac38 |
+| `addons/frost_lance` | [358100557, godot-ice-spike-vfx](https://github.com/358100557/godot-ice-spike-vfx), MIT, adapted from LinearAbiltyCastingThreeJS (MIT, notice included). Changed: one call that Godot 4.4 lacks, paths, console messages removed | 937187c |
+| `addons/buff_pickup_vfx_lite` | [Sean Elovirta (seloc0des)](https://github.com/seloc0des/godot-pickup-buff-vfx-lite), MIT | 209f0ce |
+| `addons/nojoule-energy-shield` | [nojoule, Energy Shield](https://github.com/nojoule/energy-shield), MIT. Changed: it looks at the renderer in use instead of the project setting | cdd6d7f |
+| `addons/didi_fireworks` | [Didi-Dev-Lab](https://github.com/ffttasd/Didi-Dev-Lab) firework, CC0. The demo's screen overlay and environment were taken out | fe8bb31 |
+| `addons/muzzlux_fx`, `nimblux_fx`, `atmolux_fx`, footfall files in `terralux_fx` (one light colour written out, because the installed core is the fuller one) | [gennai](https://github.com/kai777123/godot-4-free-vfx), MIT; fog from [the fog sample](https://github.com/kai777123/godot-4-free-fog-vfx) (476e7b8) | 7549d83 |
+| dissolve files in `addons/cinelux_fx`, with that sample's `cinelux.gd` and `cinelux_meshes.gd` | [gennai, Dissolve](https://github.com/kai777123/godot-4-free-dissolve-vfx), MIT | a85f58c |
+
+In Binbun's Loot VFX one class was renamed (`VFXEffectBinbun`), because REEBOO's pack uses the same name.
 
 ### Looked at, not included
 
 - [KanaWorks SAKUGA VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx): 90 hand-drawn flipbooks with a Godot addon. Free to use inside a game with credit (for revenue under USD 1M), but its license forbids redistributing the images as an asset pack, so they cannot be in this repository.
 - GDQuest's Godot 4 VFX assets: the art is CC BY-NC-SA (non-commercial).
 - [maneki-vfx](https://github.com/francosae/maneki-vfx): MIT, but it needs Godot 4.7 or newer.
-- REEBOO's three effects and nojoule's energy shield: MIT, but they are drawn with noise only. REEBOO's are still in `addons/reeboo_vfx/`.
+- REEBOO's three effects: MIT, drawn with noise only. They are in `addons/reeboo_vfx/`.
 - Binbun's Hit FX, Explosion FX and Magic Projectiles (CC0): they work, but show large white discs in the Compatibility renderer.
 - gennai's effects (used elsewhere in this repository): drawn by shaders, without texture files.

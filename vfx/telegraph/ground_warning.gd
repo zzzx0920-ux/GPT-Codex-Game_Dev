@@ -12,18 +12,20 @@
 class_name GroundWarning
 extends Node3D
 
-const ENEMY := preload("res://addons/constructive_telegraphs/resources/demo_family_enemy_harmful.tres")
-const ALLY := preload("res://addons/constructive_telegraphs/resources/demo_family_ally_helpful.tres")
+const ENEMY := Color(1.0, 0.175, 0.1)
+const ALLY := Color(0.2, 0.9, 0.1)
+const STYLE := preload("res://addons/constructive_telegraphs/resources/demo_family_enemy_harmful.tres")
 const SURFACE := preload("res://addons/constructive_telegraphs/resources/con_telegraph_next_pass.tres")
 const SHAPES: Array[String] = ["circle", "ring", "cone", "line", "cross"]
 const LIFT := 0.03
 
 static var _manager: ConTelegraphManager
 static var _floors := 0
+static var _families := {}
 
 
 static func warn(parent: Node, shape: String, position: Vector3, direction := Vector3.ZERO, size := 3.0,
-		seconds := 1.0, on_hit := Callable(), friendly := false) -> GroundWarning:
+		seconds := 1.0, on_hit := Callable(), color := ENEMY) -> GroundWarning:
 	if shape not in SHAPES:
 		push_error("GroundWarning: unknown shape \"%s\". Known: %s" % [shape, ", ".join(SHAPES)])
 		return null
@@ -36,7 +38,7 @@ static func warn(parent: Node, shape: String, position: Vector3, direction := Ve
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	if flat.length() > 0.001:
 		warning.global_basis = Basis.looking_at(flat.normalized())
-	warning._build(shape, size, seconds, on_hit, friendly)
+	warning._build(shape, size, seconds, on_hit, color)
 	return warning
 
 
@@ -55,9 +57,9 @@ static func use_floor(surface: Node) -> void:
 			_floors -= 1, CONNECT_ONE_SHOT)
 
 
-func _build(shape: String, size: float, seconds: float, on_hit: Callable, friendly: bool) -> void:
+func _build(shape: String, size: float, seconds: float, on_hit: Callable, color: Color) -> void:
 	var telegraph := ConTelegraphInstance3D.new()
-	telegraph.family = ALLY if friendly else ENEMY
+	telegraph.family = _family(color)
 	telegraph.fill_duration = seconds
 	telegraph.has_pattern_noise = true
 	telegraph.has_effect_flicker = true
@@ -86,6 +88,18 @@ func _build(shape: String, size: float, seconds: float, on_hit: Callable, friend
 		telegraph.fill_completed.connect(on_hit, CONNECT_ONE_SHOT)
 	telegraph.fade_out_completed.connect(queue_free, CONNECT_ONE_SHOT)
 	telegraph.in_progress = true
+
+
+## One set of colours per team colour; the drawing tells them apart by name.
+static func _family(color: Color) -> ConTelegraphFamily:
+	if not _families.has(color):
+		var family: ConTelegraphFamily = STYLE.duplicate()
+		family.internal_name = StringName(color.to_html())
+		family.outline_group = family.internal_name
+		for property: StringName in [&"base_color", &"base_outline_color", &"fill_color", &"fill_highlight_color"]:
+			family.set(property, Color(color, family.get(property).a))
+		_families[color] = family
+	return _families[color]
 
 
 func _area(telegraph: Node, primitive: ConTelegraphArea3D.ShapePrimitive, radius: float) -> ConTelegraphArea3D:

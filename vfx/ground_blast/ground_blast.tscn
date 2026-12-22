@@ -1,30 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_telegraph.gdshader" id="3_telegraph"]
 [ext_resource type="Script" path="res://vfx/ground_blast/ground_blast.gd" id="4_script"]
 [ext_resource type="PackedScene" path="res://addons/arcflux_fx/presets/3d/emp_pulse_small.tscn" id="5_pulse"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_telegraph"]
-render_priority = 0
-shader = ExtResource("3_telegraph")
-shader_parameter/team_color = Color(1, 0.28, 0.2, 1)
-shader_parameter/progress = 0.0
-shader_parameter/ring_width = 0.06
-shader_parameter/area_alpha = 0.28
-shader_parameter/fill_alpha = 0.55
-shader_parameter/edge_width = 0.025
-shader_parameter/fade_out = 1.0
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_telegraph"]
-size = Vector2(2, 2)
-
 [node name="GroundBlast" type="Node3D"]
 script = ExtResource("4_script")
-
-[node name="Telegraph" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-mesh = SubResource("PlaneMesh_telegraph")
-material_override = SubResource("ShaderMaterial_telegraph")
 
 [node name="Pulse" parent="." instance=ExtResource("5_pulse")]
 one_shot = true

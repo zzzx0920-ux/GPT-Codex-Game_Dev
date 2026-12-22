@@ -24,13 +24,15 @@
 | Lightning bolt, laser, electric slash | `vfx/elements/lightning/`, `addons/arcflux_fx/presets/3d/`, `vfx/extras/electric_slash.tscn` | gennai ARCFLUX |
 | Item pickup, loot sparkle | `vfx/extras/item_pickup.tscn` | REEBOO |
 | Ground slam, ground crack | `vfx/slam/slam.tscn`, `addons/terralux_fx/presets/3d/` | gennai BLASTLUX, TERRALUX |
-| Area-of-effect telegraph | `vfx/ground_blast/ground_blast.tscn` | this repository, with an ARCFLUX pulse |
+| Area-of-effect telegraph | `vfx/ground_blast/ground_blast.tscn` | Dezimos, gennai ARCFLUX |
 | Rune circle, portal, loot beam, lightning strike | `StylizedVfx.play()`, `vfx/stylized/` | seloc0des, Emberset |
 | Textured slash, parry sparks | `StylizedVfx.play()`, `addons/xsxb_slash/` | XSXB-Slash |
 | Fire slash, claw, muzzle flash, dark orb, fire ring, ball lightning | `StylizedVfx.play()`, `addons/binbun_vfx*/` | Binbun, Priyansh Singh |
 | Attack warning on the ground: circle, ring, cone, line, cross | `GroundWarning.warn()`, `vfx/telegraph/` | Dezimos |
 | Painted laser, impact and beam flipbooks | `StylizedVfx.play()`, `effects/anvilfx-starter/` | AnvilFX |
-| Thrust | `vfx/thrust/thrust.tscn` | this repository |
+| Thrust, sword wave, ice spikes, shield, level up, loot tiers, bullet hits, dust, rain, fireworks | `StylizedVfx.play()` | Binbun, Frost Lance, nojoule, seloc0des, gennai, Didi |
+| Dissolve a mesh to ash | `StylizedVfx.dissolve()` | gennai CINELUX |
+| Thrust (handmade) | `vfx/thrust/thrust.tscn` | this repository |
 | Toon and dissolve shaders | `vfx/shared/shaders/` | this repository |
 
 Setup: [Quick start](#quick-start). Third-party effects are MIT or CC0, except the two Rigmatik slashes (CC BY 4.0, credit required): [sources](#finished-third-party-effects).
@@ -41,6 +43,8 @@ Setup: [Quick start](#quick-start). Third-party effects are MIT or CC0, except t
 
 ![Fire slash, claw, muzzle flashes, fire, dark and lightning effects, and ground warnings](docs/images/stylized_effects_2.gif)
 
+![Sword wave, thrust, ice spikes, level up, loot tiers, bullet hits, dust, fireworks, rain, fireflies, dissolve and shield](docs/images/stylized_effects_3.gif)
+
 ```gdscript
 StylizedVfx.play("slash_steel", self, hand.global_position, -global_basis.z)   # name, parent, position, direction
 StylizedVfx.shoot(get_tree().current_scene, muzzle.global_position, target_point, _on_hit)
@@ -49,7 +53,7 @@ StylizedVfx.beam(get_tree().current_scene, tool.global_position, target_point) #
 StylizedVfx.textures("explosion")                                              # the image files behind it
 ```
 
-32 finished effects, most with their own texture files: slashes, claw, muzzle flashes, fire, dark and lightning magic, explosion, fire impact, rune circle, lightning strike, portal, loot beam, campfire, parry sparks, and painted laser, impact, ping and beam flipbooks. Open `demo/stylized_showcase.tscn` and press **F6**. List and sources: [docs/stylized_effects.md](docs/stylized_effects.md).
+50 finished effects: slashes, thrust, sword wave, ice spikes, shield, level up, loot tiers, bullet hits, rain, claw, muzzle flashes, fire, dark and lightning magic, explosion, fire impact, rune circle, lightning strike, portal, loot beam, campfire, parry sparks, and painted laser, impact, ping and beam flipbooks. Open `demo/stylized_showcase.tscn` and press **F6**. List and sources: [docs/stylized_effects.md](docs/stylized_effects.md).
 
 ## Element magic in one line
 
@@ -78,8 +82,10 @@ The effects are finished assets used as published. This repository adds the scen
 | [REEBOO Stylized VFX Free Sample](https://github.com/REEBO0/reeboo-stylized-vfx-free) | MIT | `addons/reeboo_vfx/` |
 | [AnvilFX starter](https://github.com/P51moustache/anvilfx), [Emberset Lite](https://github.com/jv18creator/emberset-lite), seloc0des [Explosion](https://github.com/seloc0des/godot-explosion-vfx-lite), [Elemental Impact](https://github.com/seloc0des/godot-elemental-impact-vfx-lite) and [Magic Cast](https://github.com/seloc0des/godot-magic-cast-vfx-lite) Lite | MIT | `addons/anvilfx/`, `effects/anvilfx-starter/`, `addons/emberset/`, `addons/*_lite/` |
 | [XSXB-Slash](https://github.com/sparklecatta-lang/XSXB-Slash) (one slash, one parry; textures made with tools or AI, per its author) | MIT | `addons/xsxb_slash/` |
-| [Binbun](https://binbun3d.itch.io/) Muzzle Flash, and the free Battle, Dark Magic, Electric and Elemental Magic FX | CC0 | `addons/binbun_vfx/`, `addons/binbun_vfx_vol2/` |
+| [Binbun](https://binbun3d.itch.io/) Muzzle Flash and Loot VFX, and the free Battle, Dark Magic, Electric and Elemental Magic FX | CC0 | `addons/binbun_vfx/`, `addons/binbun_vfx_vol2/` |
 | [Fiery Slash](https://github.com/priyanshsingh102005/Fiery-Slash-Shader-for-Godot-Dynamic-Sword-Trail-VFX-3D-), [Constructive telegraph decals](https://github.com/Dezimos/constructive-telegraph-decals-godot) | MIT | `addons/fiery_slash/`, `addons/constructive_telegraphs/` |
+| [Ice spikes](https://github.com/358100557/godot-ice-spike-vfx), [Energy Shield](https://github.com/nojoule/energy-shield), seloc0des [Pickup & Buff Lite](https://github.com/seloc0des/godot-pickup-buff-vfx-lite) | MIT | `addons/frost_lance/`, `addons/nojoule-energy-shield/`, `addons/buff_pickup_vfx_lite/` |
+| [Didi-Dev-Lab](https://github.com/ffttasd/Didi-Dev-Lab) fireworks | CC0 | `addons/didi_fireworks/` |
 | [Rigmatik Sword Slash VFX](https://github.com/aturkkan94/rigmatik-sword-slash-vfx) (two slashes) | **CC BY 4.0**: credit "VFX by Rigmatik, rigmatik.com" | `addons/rigmatik_sword_slash_vfx/` |
 | [GDQuest Godot Shaders](https://github.com/gdquest-demos/godot-shaders) "Stylized fire" | MIT (code) | `vfx/fire/fire_gdquest.tscn`, `vfx/shared/shaders/third_party/` |
 
@@ -127,7 +133,7 @@ See the [texture management guide](docs/godot_3d_vfx_texture_guide.md) for asset
 | `vfx/hit_impact/hit_impact.tscn` | Hit spark: flash, ring and sparks (EDGEFLUX) |
 | `vfx/slash/` | Sword slash and rising slash (EDGEFLUX), facing +X |
 | `vfx/telegraph/ground_warning.gd` | `GroundWarning.warn()`: fills until the hit, then calls you back |
-| `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / textures`: 32 effects by name, position and direction |
+| `vfx/stylized/stylized_vfx.gd` | `StylizedVfx.play / shoot / beam / textures`: 50 effects by name, position and direction |
 | `vfx/vfx_sequence.gd` | Plays several finished presets as one effect, each after its own delay, then frees them |
 | `vfx/thrust/` | Thrust: twisted cone mesh (`thrust_cone_mesh.gd`) with the slash mask, speed-line cards, tip flash, sparks, light |
 | `vfx/slam/` | Ground slam: ring (BLASTLUX), three fissures (TERRALUX), spark (EDGEFLUX) |
@@ -195,6 +201,7 @@ python3 tools/check_assets.py
 ```
 
 Full details:
+- [Effect checklist: what is covered, what is missing](docs/effect_checklist.md) (Korean)
 - [Effect references](docs/effect_references.md)
 - [Texture production](docs/texture_production.md)
 - [Attack breakdown](docs/attack_breakdown.md)

@@ -11,5 +11,5 @@ func _ready() -> void:
 		for i in GroundWarning.SHAPES.size():
 			for row in 2:
 				GroundWarning.warn(self, GroundWarning.SHAPES[i], Vector3((i - 2) * 3.4, 0.0, row * 4.2 - 1.6),
-						Vector3(0.4, 0, -1), 2.0 if GroundWarning.SHAPES[i] == "line" else 1.4, SECONDS, Callable(), row == 1)
+						Vector3(0.4, 0, -1), 2.0 if GroundWarning.SHAPES[i] == "line" else 1.4, SECONDS, Callable(), GroundWarning.ALLY if row == 1 else GroundWarning.ENEMY)
 		await get_tree().create_timer(SECONDS + 0.8).timeout

@@ -9,7 +9,9 @@ const SHOTS := [
 	{"at": Vector3(2.6, 1.0, 0.0), "direction": Vector3(-1, 0, 0)},
 ]
 const SIZES := {"slash_steel": 1.7, "slash_blood": 1.7, "slash_feather": 1.3, "fire_slash": 0.8, "claw": 0.8,
-		"fire_ring": 0.8, "dark_ring": 0.7, "zap": 0.4, "ball_lightning": 0.9, "parry": 1.0, "parry_light": 1.0,
+		"fire_ring": 0.8, "sword_wave": 0.7, "thrust": 0.8, "ice_spikes": 0.16, "shield": 1.0,
+		"bullet_concrete": 3.0, "bullet_metal": 3.0, "bullet_wood": 3.0, "step_dust": 3.0, "fireworks": 0.25,
+		 "dark_ring": 0.7, "zap": 0.4, "ball_lightning": 0.9, "parry": 1.0, "parry_light": 1.0,
 		"ping_move": 2.4, "ping_attack": 2.4, "explosion": 0.8, "fire_impact": 1.0,
 		"rune_circle": 1.2, "lightning_strike": 0.32, "portal": 0.7, "loot_beam": 0.8, "campfire": 1.3,
 		"laser_muzzle": 3.0, "laser_hit": 3.0, "shell_impact": 2.4, "repair_beam": 2.0, "repair_aura": 1.6}
@@ -19,6 +21,7 @@ const AIMS := {
 	StylizedVfx.Aim.SWING: "direction = where the attack goes",
 	StylizedVfx.Aim.SLASH: "direction = where the attack goes",
 	StylizedVfx.Aim.AHEAD: "direction = where it goes",
+	StylizedVfx.Aim.FORWARD: "direction = where it goes",
 	StylizedVfx.Aim.SPRAY: "direction = where the sparks fly",
 	StylizedVfx.Aim.POINT: "direction = where it points",
 	StylizedVfx.Aim.NONE: "direction not used",
@@ -42,6 +45,7 @@ func _ready() -> void:
 	_queue.append("shoot() laser")
 	_queue.append("shoot() fire")
 	_queue.append("shoot() dark")
+	_queue.append("shoot() wave")
 	_queue.append("beam()")
 	$Camera3D.look_at_from_position(Vector3(0, 1.7, 6.4), Vector3(0, 0.85, 0))
 	for shot: Dictionary in SHOTS:

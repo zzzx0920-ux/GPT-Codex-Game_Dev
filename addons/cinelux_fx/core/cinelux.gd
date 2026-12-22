@@ -1,8 +1,8 @@
 class_name Cinelux
 extends RefCounted
 ## Global settings and helper functions for CINELUX.
-## Lite version: CineluxDeathBolt3D and its three presets. The full pack adds the dissolve,
-## shatter, soul, remains, slash, doom and miasma nodes, Cinelux.apply() and 2D.
+## Free Dissolve Shader version: CineluxDissolve3D (ASH style only) and its three presets.
+## The full pack adds petrify/acid/dust, the other 7 nodes and 2D.
 
 enum Quality { LOW, MEDIUM, HIGH }
 
@@ -71,6 +71,32 @@ static func spawn(parent: Node, preset: Variant, position: Variant = null) -> No
 	if node.has_method(&"trigger"):
 		node.call(&"trigger")
 	return node
+
+
+static func apply(mesh: MeshInstance3D, style: String, point: Vector3 = Vector3.ZERO) -> CineluxDissolve3D:
+	## One-line entry: dissolves `mesh` in `style` ("ash", "petrify", "acid" or "dust").
+	## `point` is the world-space start of the wavefront; the default (zero) starts at the mesh centre.
+	if mesh == null or not mesh.is_inside_tree():
+		push_warning("Cinelux.apply: mesh must be inside the tree")
+		return null
+	var styles: Dictionary = {
+		"ash": CineluxDissolve3D.Style.ASH,
+		"petrify": CineluxDissolve3D.Style.PETRIFY,
+		"acid": CineluxDissolve3D.Style.ACID,
+		"dust": CineluxDissolve3D.Style.DUST,
+	}
+	var key: String = style.to_lower()
+	if not styles.has(key):
+		push_warning("Cinelux.apply: unknown style '%s' (use ash, petrify, acid or dust)" % style)
+		key = "ash"
+	var fx: CineluxDissolve3D = CineluxDissolve3D.new()
+	fx.style = styles[key]
+	mesh.add_child(fx)
+	if point == Vector3.ZERO:
+		fx.dissolve()
+	else:
+		fx.dissolve(point)
+	return fx
 
 
 static func preset_names() -> Array[String]:
@@ -193,7 +219,10 @@ static func _quiet(node: Node) -> void:
 
 
 static func _start(fx: Node) -> void:
-	if fx.has_method(&"trigger"):
+	if fx.has_method(&"dissolve_instant"):
+		fx.call(&"dissolve_instant")
+		fx.call(&"restore", 0.1)
+	elif fx.has_method(&"trigger"):
 		fx.call(&"trigger")
 	elif fx.has_method(&"play"):
 		fx.call(&"play")

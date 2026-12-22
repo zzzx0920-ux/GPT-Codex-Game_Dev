@@ -74,6 +74,7 @@ func _run() -> void:
 			carrier.free()
 	await _check_stylized(stage, from, to)
 	await _check_warnings(stage)
+	await _check_helpers(stage)
 	_check(stage.get_child_count() == 0, "nothing is left behind (%d nodes)" % stage.get_child_count())
 	print("RESULT effects_test checks=%d failed=%d" % [_checks, _failed])
 	quit(1 if _failed else 0)
@@ -100,11 +101,11 @@ func _check_stylized(stage: Node3D, from: Vector3, to: Vector3) -> void:
 				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " slashes along direction")
 			StylizedVfx.Aim.AHEAD:
 				_check(fx.global_basis.x.is_equal_approx(Vector3.RIGHT), id + " goes along direction")
-			StylizedVfx.Aim.SPRAY:
+			StylizedVfx.Aim.SPRAY, StylizedVfx.Aim.FORWARD:
 				_check((-fx.global_basis.z).is_equal_approx(Vector3.RIGHT), id + " sprays along direction")
 			StylizedVfx.Aim.POINT:
 				_check(fx.aim.is_equal_approx(Vector3.RIGHT), id + " points along direction")
-		await _wait(4.0)
+		await _wait(4.2)
 		if StylizedVfx.is_looping(id):
 			_check(is_instance_valid(fx), id + " keeps looping")
 			fx.free()
@@ -152,3 +153,27 @@ func _check_warnings(stage: Node3D) -> void:
 	_check(on_floor.find_children("*", "MeshInstance3D", true, false).is_empty(), "a warning brings no plane of its own then")
 	on_floor.free()
 	ground.free()
+
+
+func _check_helpers(stage: Node3D) -> void:
+	var shield := StylizedVfx.play("shield", stage, Vector3.ZERO)
+	await _wait(0.2)
+	StylizedVfx.hit_shield(shield, Vector3(0.5, 0, 0))
+	await _wait(0.2)
+	_check(shield.get_child(0)._animate.has(true), "hit_shield() starts a ripple")
+	shield.free()
+	var first := StylizedVfx.play("claw", stage, Vector3.ZERO)
+	var second := StylizedVfx.play("claw", stage, Vector3.ZERO)
+	StylizedVfx.tint(first, Color.RED)
+	var reds: Array = [first, second].map(func(fx: Node) -> Variant:
+		return (fx.find_children("*", "GeometryInstance3D", true, false)[0].material_override as ShaderMaterial).get_shader_parameter("secondary_color"))
+	_check(reds[0] == Color.RED and reds[1] != Color.RED, "tint() recolours one effect, not its copies")
+	first.free()
+	second.free()
+	var body := MeshInstance3D.new()
+	body.mesh = BoxMesh.new()
+	stage.add_child(body)
+	var burn := StylizedVfx.dissolve(body)
+	await _wait(4.0)
+	_check(burn != null and burn.get_state() == CineluxDissolve3D.State.DISSOLVED, "dissolve() burns a mesh away")
+	body.free()

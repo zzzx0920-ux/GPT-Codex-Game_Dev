@@ -42,12 +42,12 @@
 
 ### 범위 공격 · `vfx/ground_blast/`
 - **레퍼런스:** [MOBA VFX 원칙](moba_vfx_principles.md)
-- **적용:** 예고 원은 판정 표시라 그대로 두고, 폭발만 ARCFLUX EMP로 바꿨다. 고리가 정확히 `radius`에서 멈추고 팀 색을 따른다.
+- **적용:** 예고는 `GroundWarning`(Dezimos), 폭발은 ARCFLUX EMP. 둘 다 정확히 `radius`에서 끝나고 팀 색을 따른다.
 
 ## 바꾸지 않은 것
 
 - **찌르기 (`vfx/thrust/`):** 재배포할 수 있는 완성 찌르기 이펙트를 찾지 못해 직접 만든 것을 유지했다.
-- **`ground_blast`의 예고 원:** 이펙트라기보다 판정 표시다. 완성된 바닥 경고가 필요하면 `GroundWarning`을 쓴다.
+- **`vfx/thrust`:** 장면을 이미 쓰는 곳이 있어 남겼다. 완성 에셋으로 만든 찌르기는 `StylizedVfx.play("thrust")`다.
 - **`ElementVfx.attach_flight()`:** 완성 투사체는 스스로 날아가서, 게임 코드가 직접 움직이는 투사체에는 붙일 수 없다. 이 함수만 `vfx/handmade/`의 비행 이펙트를 쓴다.
 
 직접 만든 옛 버전은 `vfx/handmade/`에 있고, 제작 과정은 [handmade_elements.md](handmade_elements.md), [slash_breakdown.md](slash_breakdown.md), [attack_breakdown.md](attack_breakdown.md)에 있습니다.

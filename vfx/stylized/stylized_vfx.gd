@@ -20,9 +20,10 @@ extends RefCounted
 ## SPRAY   a burst whose long sparks fly along direction
 ## SLASH   a finished slash arc in front of the attacker, direction is where the attack goes
 ## AHEAD   flies, fires or strikes along direction
+## FORWARD like AHEAD, for effects drawn along -Z
 ## POINT   a flipbook drawn pointing right, turned on screen to follow direction
 ## NONE    always upright or the same from every side, direction is ignored
-enum Aim { UP, FACE, SWING, SLASH, AHEAD, SPRAY, POINT, NONE }
+enum Aim { UP, FACE, SWING, SLASH, AHEAD, FORWARD, SPRAY, POINT, NONE }
 
 const _PARRY := "res://addons/xsxb_slash/examples/parry_fable/textures/"
 const PARRY_IMAGES: Array[String] = [_PARRY + "flash.png", _PARRY + "smoke.png", _PARRY + "spark.png", _PARRY + "star.png"]
@@ -52,6 +53,24 @@ const CATALOG := {
 	"dark_ring": {"scene": "res://addons/binbun_vfx_vol2/DarkMagicFX/effects/area/vfx_evil_area_01.tscn", "aim": Aim.UP, "generated": true},
 	"ball_lightning": {"scene": "res://addons/binbun_vfx_vol2/ElectricFX/effects/ball/vfx_ball_lightning_01.tscn", "aim": Aim.NONE, "generated": true},
 	"zap": {"scene": "res://addons/binbun_vfx_vol2/ElectricFX/effects/zap/vfx_zap_lightning_01.tscn", "aim": Aim.UP, "time": 1.2, "generated": true},
+	"sword_wave": {"scene": "res://addons/binbun_vfx_vol2/BattleFX/effects/slash/vfx_blank_slash.tscn", "aim": Aim.AHEAD, "flat": true, "generated": true, "tint": Color(0.25, 0.75, 1.0)},
+	"thrust": {"scene": "res://vfx/stylized/thrust.tscn", "aim": Aim.AHEAD, "time": 0.6, "flat": true, "generated": true, "tint": Color(0.25, 0.75, 1.0)},
+	"ice_spikes": {"scene": "res://vfx/stylized/ice_spikes.tscn", "aim": Aim.FORWARD, "time": 4.0, "generated": true},
+	"level_up": {"scene": "res://addons/buff_pickup_vfx_lite/scenes/buff_levelup.tscn", "aim": Aim.NONE, "time": 1.8},
+	"shield": {"scene": "res://addons/nojoule-energy-shield/shield_sphere.tscn", "aim": Aim.NONE, "generated": true},
+	"loot_common": {"scene": "res://addons/binbun_vfx/loot_effects/effects/ground/ground_loot_vfx_common.tscn", "aim": Aim.UP, "generated": true},
+	"loot_uncommon": {"scene": "res://addons/binbun_vfx/loot_effects/effects/ground/ground_loot_vfx_uncommon.tscn", "aim": Aim.UP, "generated": true},
+	"loot_rare": {"scene": "res://addons/binbun_vfx/loot_effects/effects/ground/ground_loot_vfx_rare.tscn", "aim": Aim.UP, "generated": true},
+	"loot_epic": {"scene": "res://addons/binbun_vfx/loot_effects/effects/ground/ground_loot_vfx_epic.tscn", "aim": Aim.UP, "generated": true},
+	"loot_legendary": {"scene": "res://addons/binbun_vfx/loot_effects/effects/ground/ground_loot_vfx_legendary.tscn", "aim": Aim.UP, "generated": true},
+	"loot_mythic": {"scene": "res://addons/binbun_vfx/loot_effects/effects/ground/ground_loot_vfx_mythic.tscn", "aim": Aim.UP, "generated": true},
+	"bullet_concrete": {"scene": "res://addons/muzzlux_fx/presets/3d/impact_concrete.tscn", "aim": Aim.UP, "time": 1.5, "generated": true},
+	"bullet_metal": {"scene": "res://addons/muzzlux_fx/presets/3d/impact_metal.tscn", "aim": Aim.UP, "time": 1.5, "generated": true},
+	"bullet_wood": {"scene": "res://addons/muzzlux_fx/presets/3d/impact_wood.tscn", "aim": Aim.UP, "time": 1.5, "generated": true},
+	"step_dust": {"scene": "res://addons/terralux_fx/presets/3d/footfall_dirt.tscn", "aim": Aim.UP, "time": 1.5, "generated": true},
+	"fireworks": {"scene": "res://addons/didi_fireworks/fireworks_billboard.tscn", "aim": Aim.NONE, "generated": true},
+	"rain": {"scene": "res://addons/nimblux_fx/presets/3d/rain_steady.tscn", "aim": Aim.NONE, "generated": true},
+	"fireflies": {"scene": "res://addons/atmolux_fx/presets/3d/fireflies_forest_night.tscn", "aim": Aim.NONE, "generated": true},
 	"laser_muzzle": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-muzzle.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_flight": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-flight.tscn", "aim": Aim.POINT, "painted": true},
 	"laser_hit": {"scene": "res://effects/anvilfx-starter/pulse-laser/pulse-laser-hit.tscn", "aim": Aim.POINT, "painted": true},
@@ -67,6 +86,7 @@ const BOLTS := {
 	"laser": {"muzzle": "laser_muzzle", "flight": "laser_flight", "hit": "laser_hit"},
 	"fire": {"flight": "fire_bolt", "hit": "fire_impact"},
 	"dark": {"flight": "dark_bolt", "hit": "explosion"},
+	"wave": {"flight": "sword_wave", "hit": "hit_spark"},
 }
 
 const SWING_TIME := 0.28
@@ -80,7 +100,9 @@ static func ids() -> PackedStringArray:
 
 static func is_looping(id: String) -> bool:
 	return id in ["campfire", "loot_beam", "portal", "laser_flight", "fire_bolt", "fire_ring", "dark_bolt",
-			"dark_orb", "dark_ring", "ball_lightning", "repair_beam", "repair_aura"]
+			"dark_orb", "dark_ring", "sword_wave", "shield", "loot_common", "loot_uncommon",
+			"loot_rare", "loot_epic", "loot_legendary", "loot_mythic", "fireworks", "rain", "fireflies",
+			"ball_lightning", "repair_beam", "repair_aura"]
 
 
 ## Plays `id` at `position`. direction Vector3.ZERO keeps the effect's default.
@@ -97,6 +119,8 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 	for property: StringName in [&"autoplay", &"auto_play", &"loop", &"auto_free"]:
 		if property in fx:
 			fx.set(property, false)
+	if entry.has("tint"):
+		tint(fx, entry["tint"])
 	if fx is VFXControllerBB:
 		fx.one_shot = true
 	var holder := Node3D.new()
@@ -122,8 +146,9 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 				holder.global_basis = _tilted(holder, direction)
 			Aim.AHEAD:
 				# These are drawn along +X.
-				holder.global_basis = _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD) * Basis(Vector3.UP, PI / 2.0)
-			Aim.SPRAY:
+				var ahead := _tilted(holder, direction) if entry.has("flat") else _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
+				holder.global_basis = ahead * Basis(Vector3.UP, PI / 2.0)
+			Aim.SPRAY, Aim.FORWARD:
 				holder.global_basis = _facing(direction if direction != Vector3.ZERO else Vector3.FORWARD)
 		if fx.has_method("play"):
 			fx.play()
@@ -133,7 +158,7 @@ static func play(id: String, parent: Node, position: Vector3, direction := Vecto
 
 
 ## A bolt that flies from `from` to `to`, and the hit there. `kind` is a key of BOLTS:
-## "laser" (with a muzzle flash), "fire" or "dark". `on_hit` is called with the point when
+## "laser" (with a muzzle flash), "fire", "dark" or "wave". `on_hit` is called with the point when
 ## the bolt arrives. Returns the flying bolt.
 static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable(), speed := 18.0, size := 1.0, kind := "laser") -> Node3D:
 	if not BOLTS.has(kind):
@@ -152,6 +177,30 @@ static func shoot(parent: Node, from: Vector3, to: Vector3, on_hit := Callable()
 			on_hit.call(to)
 		bolt.queue_free())
 	return bolt
+
+
+## Recolours sword_wave, claw and the other Binbun effects.
+static func tint(effect: Node, color: Color) -> void:
+	var colors := {"primary_color": color.lerp(Color.WHITE, 0.6), "secondary_color": color, "tertiary_color": color.darkened(0.7)}
+	for part in effect.find_children("*", "GeometryInstance3D", true, false):
+		var material := (part as GeometryInstance3D).material_override as ShaderMaterial
+		if material == null:
+			continue
+		material = material.duplicate()  # the copies of one effect share theirs
+		for parameter: String in colors:
+			material.set_shader_parameter(parameter, colors[parameter])
+		part.material_override = material
+
+
+## Ripples a playing "shield" where something hit it.
+static func hit_shield(shield: Node3D, point: Vector3) -> void:
+	shield.get_child(0).impact(point)
+
+
+## Burns a mesh away to ash from `point` (its centre by default). Works on animated
+## characters. The mesh node stays; restore() on the returned node brings it back.
+static func dissolve(mesh: MeshInstance3D, point := Vector3.ZERO) -> CineluxDissolve3D:
+	return Cinelux.apply(mesh, "ash", point)
 
 
 ## A painted beam held between two points. Call set_ends(from, to) on the returned node
