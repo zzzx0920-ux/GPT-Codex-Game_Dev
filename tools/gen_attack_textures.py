@@ -1,6 +1,6 @@
 """Masks for the thrust / slam attacks, made in code (all MIT, no external art).
 
-vfx/slam/crack_mask.png  (256 x 256): R = jagged radial cracks from the centre,
+vfx/handmade/slam/crack_mask.png  (256 x 256): R = jagged radial cracks from the centre,
                                       G = 1 at the centre -> 0 at the edge (for fade/glow)
 """
 import sys

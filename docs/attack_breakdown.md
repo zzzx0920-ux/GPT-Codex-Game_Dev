@@ -1,12 +1,14 @@
 # 공격 이펙트 분해 — 올려베기 · 찌르기 · 내려찍기
 
+> 이 문서는 직접 만든 버전(`vfx/handmade/`)의 분해입니다. 지금 `vfx/slash/`, `vfx/slam/`은 완성 에셋을 씁니다: [effect_references.md](effect_references.md)
+
 ![공격 단계별](images/attacks_overview.png)
 
 [검기](slash_breakdown.md)와 같은 방식(메시 + 마스크 + 카드 + 조명 + AnimationPlayer 타임라인)으로 만들었습니다. 데모: `demo/combo_showcase.tscn` — 한 캐릭터가 5타 콤보를 씁니다.
 
 ## 올려베기 — 에셋 재사용
 
-`vfx/slash/slash_rising.tscn`은 검기 씬을 **상속**하고 `Pivot`의 회전만 바꿉니다(아래에서 위로, 15° 비틀기). 메시·마스크·타임라인·조명이 전부 같고, 실제 게임에서 콤보 동작마다 같은 이펙트를 각도만 바꿔 쓰는 방식입니다.
+`vfx/handmade/slash/slash_rising.tscn`은 검기 씬을 **상속**하고 `Pivot`의 회전만 바꿉니다(아래에서 위로, 15° 비틀기). 메시·마스크·타임라인·조명이 전부 같고, 실제 게임에서 콤보 동작마다 같은 이펙트를 각도만 바꿔 쓰는 방식입니다.
 
 ## 찌르기 — `vfx/thrust/`
 
@@ -20,7 +22,7 @@
 
 휘두름 곡선은 검기보다 더 급하게(`sweep_power 0.35`) 해서 "찌르는" 속도감을 냅니다.
 
-## 내려찍기 — `vfx/slam/`
+## 내려찍기 — `vfx/handmade/slam/`
 
 | 레이어 | 방식 | 시작 |
 |---|---|---|

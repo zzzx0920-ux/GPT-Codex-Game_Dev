@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/stylized/feather_slash.gd" id="1"]
+[ext_resource type="Script" path="res://addons/xsxb_slash/xsxb_slash_trail.gd" id="2"]
+[ext_resource type="Texture2D" path="res://addons/xsxb_slash/examples/fable/textures/shape.png" id="3"]
+[ext_resource type="Texture2D" path="res://addons/xsxb_slash/examples/fable/textures/mask.png" id="4"]
+[ext_resource type="Texture2D" path="res://addons/xsxb_slash/examples/fable/textures/highlight.png" id="5"]
+
+[node name="FeatherSlash" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Hilt" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Tip" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="Trail" type="Node3D" parent="." node_paths=PackedStringArray("hilt", "tip")]
+script = ExtResource("2")
+recipe_path = "res://addons/xsxb_slash/examples/fable/recipe.json"
+hilt = NodePath("../Hilt")
+tip = NodePath("../Tip")
+shape_tex = ExtResource("3")
+mask_tex = ExtResource("4")
+highlight_tex = ExtResource("5")
+emitting = false

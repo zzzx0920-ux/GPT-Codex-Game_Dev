@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/nimblux_fx/nodes_3d/nimblux_fog_3d.gd" id="1"]
+
+[node name="Fog" type="Node3D"]
+script = ExtResource("1")
+color = Color(0.5, 0.62, 0.85, 1.0)
+emission = 0.9
+thickness = 1.0
+ground_density = 0.9
+coverage = 0.5
+patch_size = 9.0
+churn = 0.05
+drift = Vector3(1.5, 0, 0.5)
+halo_strength = 1.1
+halo_size = 0.35
+environment_fog = true
+environment_density = 0.006
+environment_height = 0.5
+environment_height_density = 0.25

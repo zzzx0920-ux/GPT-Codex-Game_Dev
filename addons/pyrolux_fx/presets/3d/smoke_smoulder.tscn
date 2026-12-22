@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/pyrolux_fx/nodes_3d/pyrolux_smoke_3d.gd" id="1"]
+
+[node name="Smoulder" type="Node3D"]
+script = ExtResource("1")
+color = Color(0.3, 0.29, 0.28, 0.5)
+puffs = 36
+source_radius = 1.5
+height = 2.5
+lifetime = 5.0
+puff_size = Vector2(0.6, 2.4)
+spread = 0.3
+opacity = 0.4
+fire_glow = 0.35

@@ -1,9 +1,9 @@
 """Generates game-ready element VFX presets (.tscn) from one shared set of templates.
 
-  vfx/elements/<element>/<element>_cast.tscn        one-shot, at the caster's hand
-  vfx/elements/<element>/<element>_projectile.tscn  looping flight visuals; parent it to a moving node
-  vfx/elements/<element>/<element>_hit.tscn         one-shot, at the impact point
-  vfx/extras/electric_slash.tscn, explosion.tscn, smoke_burst.tscn, item_pickup.tscn
+  vfx/handmade/elements/<element>/<element>_cast.tscn        one-shot, at the caster's hand
+  vfx/handmade/elements/<element>/<element>_projectile.tscn  looping flight visuals; parent it to a moving node
+  vfx/handmade/elements/<element>/<element>_hit.tscn         one-shot, at the impact point
+  vfx/handmade/extras/electric_slash.tscn, explosion.tscn, smoke_burst.tscn, item_pickup.tscn
 
 Every preset is built from the same parts (cards, toon meshes, ring waves, toon smoke,
 lights, one AnimationPlayer timeline); only the element spec below changes.
@@ -87,12 +87,12 @@ def ring_mat(s, e, energy=1.4):
 
 
 def ring_mesh(s, inner=0.8):
-    return s.sub("ArrayMesh", {"script": s.ext_res("Script", "res://vfx/slash/slash_arc_mesh.gd"), "inner_radius": inner, "outer_radius": 1.0,
+    return s.sub("ArrayMesh", {"script": s.ext_res("Script", "res://vfx/handmade/slash/slash_arc_mesh.gd"), "inner_radius": inner, "outer_radius": 1.0,
                                "arc_degrees": 350.0, "rise": 0.0, "dip": 0.0, "segments": 96, "rings": 2}, "ring")
 
 
 def crystal_mesh(s, length=0.5, radius=0.09, seed=1):
-    return s.sub("ArrayMesh", {"script": s.ext_res("Script", "res://vfx/elements/crystal_shard_mesh.gd"), "length": length, "radius": radius,
+    return s.sub("ArrayMesh", {"script": s.ext_res("Script", "res://vfx/handmade/elements/crystal_shard_mesh.gd"), "length": length, "radius": radius,
                                "sides": 6, "tip_fraction": 0.32, "twist_seed": seed}, "crystal")
 
 
@@ -258,7 +258,7 @@ def build_projectile(name, e, path):
                  scale_curve=curve(s, [(0, 1.0), (1, 0.3)]))
         particles(s, "Secondary", ".", m, mesh, pm, 14, 0.5, 0.0, one_shot=False, emitting=True)
     light(s, "Light", ".", e["light"], 2.5, 1.4)
-    s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/elements/element_flight.gd")})
+    s.write(path, name, "Node3D", {"script": s.ext_res("Script", "res://vfx/handmade/elements/element_flight.gd")})
 
 
 def build_hit(name, e, path, scale=1.0, extra_smoke=0):
@@ -335,10 +335,10 @@ def build_electric_slash(path):
     s = Scene()
     e = dict(ramp="electric_ramp.png", tint=(0.6, 0.8, 1.0), light=(0.5, 0.7, 1.0))
     s.node("Pivot", "Node3D", ".", {"transform": xform(rot_z(-28), (0, 0.9, 0))})
-    arc = s.sub("ArrayMesh", {"script": s.ext_res("Script", "res://vfx/slash/slash_arc_mesh.gd"), "inner_radius": 0.75, "outer_radius": 1.45,
+    arc = s.sub("ArrayMesh", {"script": s.ext_res("Script", "res://vfx/handmade/slash/slash_arc_mesh.gd"), "inner_radius": 0.75, "outer_radius": 1.45,
                               "arc_degrees": 200.0, "rise": 0.18, "dip": 0.08, "segments": 64, "rings": 4}, "arc")
     am = s.sub("ShaderMaterial", {"render_priority": 1, "shader": s.ext_res("Shader", SH + "vfx_slash_mask.gdshader"),
-                                  "shader_parameter/mask_tex": s.ext_res("Texture2D", "res://vfx/slash/slash_sdf_mask.png"),
+                                  "shader_parameter/mask_tex": s.ext_res("Texture2D", "res://vfx/handmade/slash/slash_sdf_mask.png"),
                                   "shader_parameter/ramp_tex": s.ext_res("Texture2D", T + "electric_ramp.png"),
                                   "shader_parameter/outline_color": col((0.05, 0.03, 0.25)), "shader_parameter/outline_width": 0.05,
                                   "shader_parameter/energy": 1.8, "shader_parameter/ramp_shift": 0.3, "shader_parameter/streak_strength": 0.3,
@@ -405,15 +405,15 @@ def build_item_pickup(path):
 
 if __name__ == "__main__":
     for el, e in ELEMENTS.items():
-        d = f"vfx/elements/{el}"
+        d = f"vfx/handmade/elements/{el}"
         os.makedirs(d, exist_ok=True)
         cap = el.capitalize()
         build_cast(f"{cap}Cast", e, f"{d}/{el}_cast.tscn")
         build_projectile(f"{cap}Projectile", e, f"{d}/{el}_projectile.tscn")
         build_hit(f"{cap}Hit", e, f"{d}/{el}_hit.tscn")
-    os.makedirs("vfx/extras", exist_ok=True)
-    build_electric_slash("vfx/extras/electric_slash.tscn")
-    build_hit("Explosion", ELEMENTS["fire"], "vfx/extras/explosion.tscn", scale=1.8, extra_smoke=10)
-    build_smoke_burst("vfx/extras/smoke_burst.tscn")
-    build_item_pickup("vfx/extras/item_pickup.tscn")
+    os.makedirs("vfx/handmade/extras", exist_ok=True)
+    build_electric_slash("vfx/handmade/extras/electric_slash.tscn")
+    build_hit("Explosion", ELEMENTS["fire"], "vfx/handmade/extras/explosion.tscn", scale=1.8, extra_smoke=10)
+    build_smoke_burst("vfx/handmade/extras/smoke_burst.tscn")
+    build_item_pickup("vfx/handmade/extras/item_pickup.tscn")
     print("ok")

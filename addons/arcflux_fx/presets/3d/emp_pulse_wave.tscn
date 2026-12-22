@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/arcflux_fx/nodes_3d/arcflux_emp_3d.gd" id="1"]
+[ext_resource type="Resource" path="res://addons/arcflux_fx/palettes/blue.tres" id="2"]
+
+[node name="EMPWave" type="Node3D"]
+script = ExtResource("1")
+palette = ExtResource("2")
+radius = 4.5
+duration = 1.1
+one_shot = false
+interval = 2.2
+dome = true
+dome_glow = 0.45
+ring_arcs = 14
+arc_width = 0.12
+flash_size = 4.0
+sparks = 60

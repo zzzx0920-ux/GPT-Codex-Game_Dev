@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://vfx/shared/shaders/vfx_toon_smoke.gdshader" id="1_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/toon_smoke_atlas.png" id="2_r"]
+[ext_resource type="Texture2D" path="res://vfx/shared/textures/smoke_ramp.png" id="3_r"]
+[ext_resource type="Script" path="res://vfx/vfx_effect.gd" id="4_r"]
+
+[sub_resource type="Curve" id="Curve_curve1"]
+max_value = 2
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 1.5), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_curvetex2"]
+curve = SubResource("Curve_curve1")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ppm3"]
+gravity = Vector3(0, 0.25, 0)
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.2
+damping_min = 0.5
+damping_max = 1.0
+anim_offset_max = 1.0
+angle_min = -25.0
+angle_max = 25.0
+scale_min = 0.8
+scale_max = 1.4
+scale_curve = SubResource("CurveTexture_curvetex2")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke4"]
+render_priority = 0
+shader = ExtResource("1_r")
+shader_parameter/atlas_tex = ExtResource("2_r")
+shader_parameter/ramp_tex = ExtResource("3_r")
+shader_parameter/frames_h = 2
+shader_parameter/frames_v = 2
+shader_parameter/light_dir = Vector3(-0.4, 0.8, 0.5)
+shader_parameter/band_light = 0.3
+shader_parameter/band_dark = -0.15
+shader_parameter/outline_color = Color(0.25, 0.22, 0.26, 1)
+shader_parameter/outline_width = 0.06
+shader_parameter/erode_start = 0.45
+shader_parameter/erode_amount = 0.95
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad5"]
+size = Vector2(1.1, 1.1)
+
+[sub_resource type="Animation" id="Animation_play"]
+resource_name = "play"
+length = 2.6
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Smoke")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"restart"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
+_data = {
+&"play": SubResource("Animation_play")
+}
+
+[node name="SmokeBurst" type="Node3D"]
+script = ExtResource("4_r")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+material_override = SubResource("ShaderMaterial_smoke4")
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 2.4
+one_shot = true
+explosiveness = 0.85
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("ParticleProcessMaterial_ppm3")
+draw_pass_1 = SubResource("QuadMesh_quad5")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_main")
+}

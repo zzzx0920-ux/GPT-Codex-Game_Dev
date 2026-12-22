@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/stylized/thrust.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/binbun_vfx_vol2/BattleFX/effects/slash/vfx_blank_slash.tscn" id="2"]
+
+[node name="Thrust" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Lance" parent="." instance=ExtResource("2")]

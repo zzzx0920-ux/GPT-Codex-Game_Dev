@@ -1,6 +1,26 @@
 # Changelog
 
 ## Unreleased
+- **`WeaponTrail`**: a trail and sparks from the real blade of an animated character. **`StatusVfx`**: poison, burn, frost and curse. **`BodyEcho`**: dash afterimages and blink. `StylizedVfx.chain()`: lightning through up to three enemies
+- 19 more `StylizedVfx` effects (69 in all): impact, steel, ice and dark hits, blast, ground slam, meteor, ice burst, summoning circle, charge, heal, buff, level up beam, coins, water splash, four auras. New in `addons/`: maneki-vfx (MIT), Binbun's Status FX overlay (CC0)
+- `AttackVfx`: `weapon`, `weapon_heavy`, `ground_slam`, `ice_burst`, `meteor`; hits differ by element; the dark bolt is purple. The white flash of a hit is weaker in Forward+
+- **`demo/battle.tscn`**: a knight fights skeletons with 17 attacks. `AttackVfx.strike()` plays an attack from the attacker to the enemy, `HitReaction.play()` the reaction; `docs/combat_effects.md`. Characters: KayKit (CC0)
+- **`StylizedVfx`**: finished stylized effects, played by name at a position and in a direction; `shoot()` for muzzle, flight and hit; `beam()` between two moving points; `textures()` lists the image files. New in `addons/` and `effects/`: AnvilFX starter, Emberset Lite, seloc0des Explosion, Elemental Impact and Magic Cast Lite, XSXB-Slash (MIT), two Rigmatik slashes (CC BY 4.0, credit required)
+- New in `addons/`: Binbun muzzle flashes and free Battle, Dark Magic, Electric and Elemental Magic FX (CC0), Priyansh Singh's fiery slash, Dezimos constructive telegraphs (MIT)
+- **`GroundWarning.warn()`**: finished circle, ring, cone, line and cross warnings with a callback at the hit; `demo/ground_warnings.tscn`
+- `StylizedVfx.shoot()` takes a kind: laser, fire, dark or wave; `tint()`, `hit_shield()` and `dissolve()`
+- New in `addons/`: Frost Lance ice spikes, nojoule Energy Shield, seloc0des Pickup & Buff Lite, gennai bullet hits, footfall dust, rain, fog, fireflies and dissolve (MIT); Binbun loot tiers, Didi fireworks (CC0)
+- `ground_blast` warns with `GroundWarning`; its `Telegraph` node is gone
+- `docs/effect_checklist.md`: which kinds of effect are covered and what is still missing
+- `demo/stylized_showcase.tscn` shows each effect's position, direction and textures; `docs/stylized_effects.md`
+- **Every main effect now uses finished MIT assets** instead of handmade ones: `vfx/hit_impact`, `slash`, `slam`, `extras`, `elements`, `fire` and the impact of `ground_blast`. Scene paths are unchanged; the earlier versions moved to `vfx/handmade/`. `vfx/thrust` stays handmade; `StylizedVfx.play("thrust")` is the finished one
+- New finished effects in `addons/`, unchanged: water bolt (UNDALUX), ice lance (GLACILUX), dark bolt (GLYPHLUX), lightning, laser and EMP pulse (ARCFLUX), ground fissures (TERRALUX), fireball and smoke (PYROLUX)
+- `ElementVfx.Element.LIGHTNING`; `launch()` takes `size`, and `speed` 0 keeps the published speed
+- **Changed:** `launch()` no longer has `arc_height`; projectiles fly straight. The roots of `vfx/slash` and `vfx/slam` are `VfxSequence`, not `VfxEffect` (same `play()`, `autoplay`, `auto_free`, `finished`). `vfx/` now needs `addons/`
+- `VfxSequence`: plays several presets as one effect
+- `tests/effects_test.gd`, run in CI
+- `docs/effect_references.md`: the reference behind each effect, and the source and commit of each asset
+- Brighter demo scenes, so smoke and water are visible
 - README: effect finder by type, Korean summary, CI and license badges, third-party license note
 
 ## 0.2.0 - 2026-12-22

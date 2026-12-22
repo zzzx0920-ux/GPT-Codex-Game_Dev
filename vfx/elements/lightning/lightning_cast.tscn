@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vfx/vfx_sequence.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/arcflux_fx/presets/3d/emp_pulse_small.tscn" id="2"]
+
+[node name="LightningCast" type="Node3D"]
+script = ExtResource("1")
+duration = 1.2
+
+[node name="Pulse" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0, 0, 0)
+one_shot = true
+autoplay = false

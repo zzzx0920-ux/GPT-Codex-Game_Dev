@@ -1,7 +1,7 @@
-## Demo: a looping 3D toon fire; every second a hit impact, a sword slash or a
+## Demo: a looping campfire; every second a hit impact, a sword slash or a
 ## MOBA-style ground blast (enemy red / ally blue) is
 ## spawned from code with VfxSpawner (one-shot, self-freeing). The camera orbits
-## so you can see the effects are real 3D meshes, not flat sprites.
+## so you can see the effects from every side.
 extends Node3D
 
 const HIT_IMPACT := preload("res://vfx/hit_impact/hit_impact.tscn")
@@ -33,7 +33,7 @@ func _process(delta: float) -> void:
 		var spot := Vector3(1.3, 0.7, 0.0)
 		match _count % 3:
 			0:
-				VfxSpawner.spawn(SLASH, self, spot)
+				VfxSpawner.spawn(SLASH, self, Vector3(0.9, 0.2, 0.0)).scale = Vector3.ONE * 0.5
 			1:
 				VfxSpawner.spawn(HIT_IMPACT, self, spot)
 			2:
